@@ -213,9 +213,10 @@ def profile_modules(name, slots, coupe, rail, temporary):
     modules = [rail] if use_rail else []
     if use_slots and use_coupe:
         modules.insert(0, SOURCE/"reader.json")
+        economy = SOURCE/"economy" if use_rail else slots/"Source/Economy"
         modules += [
             SOURCE/"dealer/dealer.json", SOURCE/"vehicles/vehicles.json",
-            slots/"Source/Bridge/bridge.json", slots/"Source/Economy/paydirt_economy.json",
+            slots/"Source/Bridge/bridge.json", economy/"paydirt_economy.json",
         ]
     elif use_slots:
         cabinet = slots/"Source/Cabinet"
@@ -262,16 +263,24 @@ def main():
             rail = work/"rail/rail_modules.json"
         for profile in args.profile:
             modules = profile_modules(profile, slots, coupe, rail, work)
+            selected_output = output/f"{profile}.json"
             if args.selector_exe:
                 build_delta(
-                    args.selector_exe, modules, args.staging, output/f"{profile}.json",
+                    args.selector_exe, modules, args.staging, selected_output,
                     symbols_path=report(profile),
                 )
             if args.stock_exe and profile == "slots-coupe":
+                stock_output = work/"slots-coupe-stock.json" if args.selector_exe else selected_output
                 build_delta(
-                    args.stock_exe, modules, args.staging, output/"slots-coupe-stock.json",
+                    args.stock_exe, modules, args.staging, stock_output,
                     input_kind="original", symbols_path=report("slots-coupe-stock"),
                 )
+                if args.selector_exe:
+                    selected = json.loads(selected_output.read_text())
+                    stock = json.loads(stock_output.read_text())
+                    assert selected["assets"] == stock["assets"]
+                    selected["variants"] = stock["variants"] + selected["variants"]
+                    selected_output.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

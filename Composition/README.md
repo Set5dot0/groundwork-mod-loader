@@ -16,6 +16,7 @@ already applied.
 ```sh
 python3 -B build_profile_deltas.py \
   --selector-exe /path/to/selector/game.exe \
+  --stock-exe /path/to/stock/game.exe \
   --railway-zip /path/to/railway.zip \
   --slots /path/to/extracted/slots \
   --coupe /path/to/extracted/coupe \
@@ -27,6 +28,7 @@ python3 -B build_profile_deltas.py \
 The builder uses temporary space for model compilation. Pass
 `--railway-assets /path/to/extracted/railway` to reuse existing model
 files after verification.
+`--stock-exe` adds a second Slots+Coupe variant for a stock installation.
 
 The single-product profiles come from the original mod packages.
 The `dealer` and `vehicles` sources implement shared shop entries,

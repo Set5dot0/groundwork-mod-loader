@@ -11,15 +11,15 @@ from zipfile import ZipFile
 
 def verify(manifest_path, executable, archives, fixture):
     manifest = json.loads(manifest_path.read_text())
-    variant, = manifest["variants"]
     assets = manifest["assets"]
     digest = hashlib.sha256()
-    packed = bytes.fromhex(variant["append"])
     expanded_size = 0
     present = {name: archive for archive in archives for name in archive.namelist()}
     with executable.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as base:
+        base_hash = hashlib.sha256(base).hexdigest()
+        variant, = (item for item in manifest["variants"] if item["inputSha256"] == base_hash)
+        packed = bytes.fromhex(variant["append"])
         assert len(base) == variant["inputSize"]
-        assert hashlib.sha256(base).hexdigest() == variant["inputSha256"]
         cursor = 0
         for edit in variant["changes"]:
             offset = edit["offset"]
@@ -61,7 +61,7 @@ def verify(manifest_path, executable, archives, fixture):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--selector-exe", required=True, type=Path)
+    parser.add_argument("--game-exe", "--selector-exe", required=True, type=Path)
     parser.add_argument("--archive", action="append", required=True, type=Path)
     parser.add_argument("--fixture", type=Path, help="Also match a prebuilt fixture, for one profile.")
     parser.add_argument("manifests", nargs="+", type=Path)
@@ -71,7 +71,7 @@ def main():
     with ExitStack() as cleanup:
         archives = [cleanup.enter_context(ZipFile(archive)) for archive in args.archive]
         for manifest in args.manifests:
-            verify(manifest, args.selector_exe, archives, args.fixture)
+            verify(manifest, args.game_exe, archives, args.fixture)
 
 
 if __name__ == "__main__":

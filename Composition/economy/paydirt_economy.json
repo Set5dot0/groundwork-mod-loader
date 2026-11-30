@@ -1,0 +1,20 @@
+{
+  "sources": [
+    "paydirt_economy.c",
+    "paydirt_economy_hook.S"
+  ],
+  "symbols": {
+    "stock_economy_resume": 5435644769,
+    "stock_company_balance": 5447446064,
+    "stock_add_ledger_detail": 5447446432,
+    "stock_reserve_posting": 5523768432
+  },
+  "hooks": [
+    {
+      "symbol": "paydirt_economy_hook",
+      "transfer": "jmp",
+      "address": 5435644762,
+      "original": "0fb686fa200000"
+    }
+  ]
+}
