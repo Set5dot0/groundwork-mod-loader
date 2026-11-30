@@ -1,0 +1,220 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+type Mod struct {
+	ID          string
+	Name        string
+	Version     string
+	Description string
+	Requires    []string
+	Available   bool
+}
+
+type Launcher struct {
+	GameDir  string
+	Mods     []Mod
+	Selected []string
+
+	catalog      modCatalog
+	settingsPath string
+}
+
+type launcherSettings struct {
+	GameDir  string   `json:"gameDir"`
+	Selected []string `json:"selected"`
+}
+
+func OpenLauncher() (*Launcher, error) {
+	program, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	catalog, err := openCatalog(filepath.Join(filepath.Dir(program), "Mods"))
+	if err != nil {
+		return nil, fmt.Errorf("keep the Mods folder next to Groundwork Mod Launcher.exe: %w", err)
+	}
+	settingsDir, err := os.UserConfigDir()
+	if err != nil {
+		return nil, err
+	}
+	launcher := &Launcher{
+		catalog:      catalog,
+		settingsPath: filepath.Join(settingsDir, "SetAName", "GroundworkModLauncher", "settings.json"),
+		Mods: []Mod{
+			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.2", Description: "Choose custom maps from the New Game menu.", Available: true},
+			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
+			{ID: railID, Name: "Railway Shuttle", Version: "0.1.8", Description: "Drive the No. 17 freight train and try its two maps.", Requires: []string{menuID}, Available: true},
+		},
+	}
+	var settings launcherSettings
+	if err := readJSON(launcher.settingsPath, &settings); err == nil {
+		launcher.Selected = settings.Selected
+		if dir, err := validGameDir(settings.GameDir); err == nil {
+			launcher.GameDir = dir
+		}
+	}
+	if launcher.GameDir == "" {
+		launcher.GameDir = launcher.DetectGameDir()
+	}
+	return launcher, nil
+}
+
+func validGameDir(path string) (string, error) {
+	if strings.TrimSpace(path) == "" {
+		return "", fmt.Errorf("choose your Groundwork Simulator folder")
+	}
+	path = strings.Trim(strings.TrimSpace(path), "\"")
+	if strings.EqualFold(filepath.Base(path), "game.exe") {
+		path = filepath.Dir(path)
+	}
+	absolute, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Stat(filepath.Join(absolute, "game.exe"))
+	if err != nil || !info.Mode().IsRegular() {
+		return "", fmt.Errorf("game.exe was not found in %s", absolute)
+	}
+	return absolute, nil
+}
+
+func (launcher *Launcher) SetGameDir(path string) error {
+	dir, err := validGameDir(path)
+	if err != nil {
+		return err
+	}
+	launcher.GameDir = dir
+	return nil
+}
+
+func (launcher *Launcher) saveSettings() error {
+	if launcher.settingsPath == "" {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(launcher.settingsPath), 0700); err != nil {
+		return err
+	}
+	settings := launcherSettings{GameDir: launcher.GameDir, Selected: launcher.Selected}
+	return writeJSON(launcher.settingsPath, &settings)
+}
+
+func (launcher *Launcher) Apply(selected []string) error {
+	if err := launcher.apply(selected); err != nil {
+		return err
+	}
+	launcher.Selected = slices.Clone(selected)
+	if err := launcher.saveSettings(); err != nil {
+		return fmt.Errorf("mods were applied, but the launcher could not save your selection: %w", err)
+	}
+	return nil
+}
+
+func (launcher *Launcher) Play() error {
+	dir, err := validGameDir(launcher.GameDir)
+	if err != nil {
+		return err
+	}
+	if err := ensureGameClosed(dir); err != nil {
+		return err
+	}
+	if steam := findSteamApp(dir); steam != "" {
+		return startGameCommand(exec.Command(steam, "-applaunch", "5306540"))
+	}
+	game := exec.Command(filepath.Join(dir, "game.exe"))
+	game.Dir = dir
+	return startGameCommand(game)
+}
+
+func (launcher *Launcher) PlayVanilla() error {
+	if err := launcher.apply(nil); err != nil {
+		return err
+	}
+	return launcher.Play()
+}
+
+func startGameCommand(command *exec.Cmd) error {
+	if err := command.Start(); err != nil {
+		return err
+	}
+	return command.Process.Release()
+}
+
+func readJSON(path string, value any) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, value)
+}
+
+func writeJSON(path string, value any) error {
+	data, err := json.MarshalIndent(value, "", "  ")
+	if err != nil {
+		return err
+	}
+	return placeFile(path, func(file *os.File) error {
+		_, err := file.Write(data)
+		return err
+	})
+}
+
+// placeFile fully writes and flushes a sibling file before replacing its destination.
+func placeFile(path string, write func(*os.File) error) error {
+	file, err := os.CreateTemp(filepath.Dir(path), ".groundwork-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	defer file.Close()
+	if err := write(file); err != nil {
+		return err
+	}
+	if err := file.Sync(); err != nil {
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return moveReplace(file.Name(), path)
+}
+
+func copyToFile(source string, output *os.File) error {
+	input, err := os.Open(source)
+	if err != nil {
+		return err
+	}
+	defer input.Close()
+	_, err = io.Copy(output, input)
+	return err
+}
+
+func copyFile(source, destination string) error {
+	return placeFile(destination, func(file *os.File) error {
+		return copyToFile(source, file)
+	})
+}
+
+func currentHash(path string) (string, error) {
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("expected a regular file at %s", path)
+	}
+	return fileDigest(path)
+}
