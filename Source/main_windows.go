@@ -242,7 +242,7 @@ func (window *launcherWindow) open() error {
 	if y < int(work.top) {
 		y = int(work.top)
 	}
-	title := utf16Pointer("Groundwork Mod Launcher")
+	title := utf16Pointer("Groundwork Mod Launcher v" + launcherVersion)
 	window.window, _, err = procCreateWindow.Call(
 		0, uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(title)), style,
 		uintptr(x), uintptr(y), uintptr(width), uintptr(height), 0, 0, window.instance, 0,

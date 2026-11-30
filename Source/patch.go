@@ -24,6 +24,7 @@ const (
 	railID    = "railway-shuttle"
 	slotsID   = "paydirt-slots"
 	coupeID   = "orange-road-coupe"
+	tankerID  = "ready-set-gas-semi"
 )
 
 type menuManifest struct {
@@ -45,7 +46,11 @@ type nativeManifest struct {
 	PreviousRailwaySHA256 []string
 	Assets                []nativeAsset
 	Variants              []nativeVariant
-	SupportFiles          []struct {
+	LegacyVariants        []struct {
+		InputSHA256  string
+		OutputSHA256 string
+	}
+	SupportFiles []struct {
 		File   string
 		SHA256 string
 	}
@@ -111,12 +116,13 @@ type modCatalog struct {
 	profiles      map[profile]string
 	files         []managedFile
 	olderRailway  []string
+	olderTanker   map[string]string
 	railMapHelper []byte
 	railMapDelta  []byte
 }
 
 type profile struct {
-	menu, railway, slots, coupe bool
+	menu, railway, slots, coupe, tanker bool
 }
 
 func digest(data []byte) string {
@@ -377,6 +383,7 @@ func openCatalog(dir string) (modCatalog, error) {
 	const railChecksum = "6d3bd91a21c426b7bc090d697973528c0251bed70d03618e942fbceac5d1c176"
 	const slotsChecksum = "e2d01cc8c163c8bf5e7eea9a0247d7d77a75a8a2bafeeec204a85888c2a210f5"
 	const coupeChecksum = "5a7d937da0ce69afa4167750752a3db202b2788c49e5feb7d21ce60269577a88"
+	const tankerChecksum = "dad7f734a212bc280b04d9a67db1fe59fcc5c240d9176b369fa602f49ec8d061"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
@@ -392,6 +399,10 @@ func openCatalog(dir string) (modCatalog, error) {
 		return modCatalog{}, err
 	}
 	coupe, err := openModArchive(dir, "coupe.zip", coupeChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
+	tanker, err := openModArchive(dir, "tanker.zip", tankerChecksum)
 	if err != nil {
 		return modCatalog{}, err
 	}
@@ -439,7 +450,23 @@ func openCatalog(dir string) (modCatalog, error) {
 	}
 	catalog.files = append(catalog.files, coupeFiles...)
 
-	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe}); err != nil {
+	tankerManifest, err := readNative(tanker, "Ready_Set_Gas_Patch.json")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.addProfiles(tankerManifest, []modArchive{tanker}, profile{tanker: true}); err != nil {
+		return modCatalog{}, err
+	}
+	catalog.olderTanker = make(map[string]string, len(tankerManifest.LegacyVariants))
+	for _, variant := range tankerManifest.LegacyVariants {
+		if (variant.InputSHA256 != stockHash && variant.InputSHA256 != menuHash) || variant.OutputSHA256 == "" ||
+			!validDigestOrEmpty(variant.OutputSHA256) || catalog.knows(variant.OutputSHA256) {
+			return modCatalog{}, fmt.Errorf("unexpected previous Ready-Set-Gas executable %s", variant.OutputSHA256)
+		}
+		catalog.olderTanker[variant.OutputSHA256] = variant.InputSHA256
+	}
+
+	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker}); err != nil {
 		return modCatalog{}, err
 	}
 	if err := catalog.openRailwayAudio(dir, rail); err != nil {
@@ -490,6 +517,13 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 		{"rail-coupe.json", profile{railway: true, coupe: true}},
 		{"slots-coupe.json", profile{slots: true, coupe: true}},
 		{"rail-slots-coupe.json", profile{railway: true, slots: true, coupe: true}},
+		{"rail-tanker.json", profile{railway: true, tanker: true}},
+		{"slots-tanker.json", profile{slots: true, tanker: true}},
+		{"coupe-tanker.json", profile{coupe: true, tanker: true}},
+		{"rail-slots-tanker.json", profile{railway: true, slots: true, tanker: true}},
+		{"rail-coupe-tanker.json", profile{railway: true, coupe: true, tanker: true}},
+		{"slots-coupe-tanker.json", profile{slots: true, coupe: true, tanker: true}},
+		{"rail-slots-coupe-tanker.json", profile{railway: true, slots: true, coupe: true, tanker: true}},
 	}
 	for _, combo := range combinations {
 		path := filepath.Join(dir, "Compatibility", combo.file)
@@ -509,7 +543,7 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 
 func (catalog modCatalog) knows(hash string) bool {
 	_, known := catalog.patches[hash]
-	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash) || previousCoupeBuilds[hash]
+	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash) || previousCoupeBuilds[hash] || catalog.olderTanker[hash] != ""
 }
 
 func (patch binaryPatch) payloadSize() int64 {
@@ -615,6 +649,7 @@ func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 		railway: slices.Contains(selected, railID),
 		slots:   slices.Contains(selected, slotsID),
 		coupe:   slices.Contains(selected, coupeID),
+		tanker:  slices.Contains(selected, tankerID),
 	}
 	key.menu = key.menu || key.railway
 	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {

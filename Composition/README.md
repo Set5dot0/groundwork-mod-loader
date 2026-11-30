@@ -1,17 +1,17 @@
 # Combined profile source
 
-The profile builder uses the 0.1.4.7 Menu Map Selector v0.3.2 executable
-as the base for the four combinations of Railway Shuttle v0.2.6, Paydirt
-Slots v0.1.0 and Orange Lambo Campaign. It checks the SHA-256 of
-the base and each embedded model, checks the original bytes at each hook
-and generates a reversible delta. The delta references the existing mod
-ZIP assets by filename and SHA-256.
+The profile builder composes Railway Shuttle v0.2.6, Paydirt Slots v0.1.0,
+Orange Lambo and Ready-Set-Gas Semi v0.2.0 for Groundwork Simulator 0.1.4.7.
+It checks the hash of the base executable and each embedded model, checks
+the original bytes at each hook and generates a reversible delta. Each delta
+references the existing mod ZIP assets by filename and SHA-256.
 
 Use Python 3.11 or newer, GCC and GNU binutils on x86-64 Linux or WSL.
-Extract Paydirt Slots and Orange Lambo to separate folders. The
-builder reads the Railway Shuttle ZIP directly. Supply a copy of your
-own Groundwork Simulator 0.1.4.7 game.exe with Menu Map Selector v0.3.2
-already applied.
+Extract Paydirt Slots and Orange Lambo to separate folders. The builder reads
+the Railway Shuttle and Ready-Set-Gas Semi ZIPs directly. Railway profiles
+use a copy of your Groundwork Simulator 0.1.4.7 game.exe with Menu Map
+Selector v0.3.2 applied. Pass `--stock-exe` to include a stock variant in
+each profile without Railway.
 
 ```sh
 python3 -B build_profile_deltas.py \
@@ -20,22 +20,28 @@ python3 -B build_profile_deltas.py \
   --railway-zip /path/to/railway.zip \
   --slots /path/to/extracted/slots \
   --coupe /path/to/extracted/coupe \
+  --tanker-zip /path/to/tanker.zip \
   --output profiles \
+  --symbols symbols \
   --profile rail-slots --profile rail-coupe \
-  --profile slots-coupe --profile rail-slots-coupe
+  --profile slots-coupe --profile rail-slots-coupe \
+  --profile slots-tanker --profile coupe-tanker \
+  --profile slots-coupe-tanker --profile rail-tanker \
+  --profile rail-slots-tanker --profile rail-coupe-tanker \
+  --profile rail-slots-coupe-tanker
 ```
 
-The builder uses temporary space for model compilation. Pass
-`--railway-assets /path/to/extracted/railway` to reuse existing model
-files after verification.
-`--stock-exe` adds a second Slots+Coupe variant for a stock installation.
+The builder uses temporary space for model compilation. Pass `--staging` to
+use another filesystem or `--railway-assets /path/to/extracted/railway` to
+reuse existing model files after verification. The automatic Railway Sound
+builder reads the `--symbols` output for new Railway combinations.
 
 The single-product profiles come from the original mod packages.
 The `dealer` and `vehicles` sources implement shared shop entries,
 purchases, delivery, and two products using distinct save identities.
-The shared reader resolves both product model paths and Railway
-assets. Railway reserves Shift+F6 and Shift+F7 for Paydirt's panel in
-combined builds.
+The shared reader resolves all model paths. The tanker module supplies its
+capacity, semi-trailer rig, fifth-wheel and fuel quote changes. Railway
+reserves Shift+F6 and Shift+F7 for Paydirt's panel in combined builds.
 
 Reconstruct and verify the output hashes without writing game files.
 
@@ -45,5 +51,6 @@ python3 -B verify_profile_deltas.py \
   --archive /path/to/railway.zip \
   --archive /path/to/slots.zip \
   --archive /path/to/coupe.zip \
+  --archive /path/to/tanker.zip \
   profiles/*.json
 ```

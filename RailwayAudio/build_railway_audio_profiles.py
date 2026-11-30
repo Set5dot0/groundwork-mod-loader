@@ -1,4 +1,4 @@
-"""Build reversible automatic-audio transitions for the four published Railway profiles."""
+"""Build reversible automatic-audio transitions for published Railway profiles."""
 
 import argparse
 import hashlib
@@ -32,6 +32,8 @@ PROFILES = {
     "rail-slots-coupe": ("c177ef5c21bc7927a5686692c17c0b5b51dbe60b5c22a9320c06e12cc3dbaa85",
                          0x14CED7760, 491675936),
 }
+
+TANKER_PROFILES = ("rail-tanker", "rail-slots-tanker", "rail-coupe-tanker", "rail-slots-coupe-tanker")
 
 IAT = {
     "railway_audio_iat_module_name": (0x1497E2BA8, b"GetModuleFileNameW"),
@@ -351,11 +353,15 @@ def main():
     parser.add_argument("--paydirt", type=Path, required=True)
     parser.add_argument("--coupe", type=Path, required=True)
     parser.add_argument("--compatibility", type=Path, required=True)
+    parser.add_argument("--tanker", type=Path, help="Include this verified Ready-Set-Gas archive.")
+    parser.add_argument("--tanker-symbols", type=Path, help="Linked symbol reports for the four tanker Railway profiles.")
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--output", type=Path, help="Build the four audio transitions.")
+    action.add_argument("--output", type=Path, help="Build the audio transitions.")
     action.add_argument("--verify", type=Path, help="Verify forward and reverse patch replay.")
     args = parser.parse_args()
     assert sys.byteorder == "little"
+    if bool(args.tanker) != bool(args.tanker_symbols):
+        parser.error("--tanker and --tanker-symbols go together")
     with ExitStack() as stack:
         stock = stack.enter_context(args.original.open("rb"))
         menu = stack.enter_context(args.selector.open("rb"))
@@ -367,14 +373,26 @@ def main():
         railway, paydirt, coupe = (
             stack.enter_context(ZipFile(path)) for path in (args.railway, args.paydirt, args.coupe)
         )
-        bundles = {name: archive for archive in (railway, paydirt, coupe) for name in archive.namelist()}
+        profiles = dict(PROFILES)
+        archives = [railway, paydirt, coupe]
+        if args.tanker:
+            archives.append(stack.enter_context(ZipFile(args.tanker)))
+            for name in TANKER_PROFILES:
+                package = json.loads((args.compatibility / f"{name}.json").read_bytes())
+                native = json.loads((args.tanker_symbols / f"{name}.json").read_bytes())
+                variant, = (item for item in package["variants"] if item["inputSha256"] == SELECTOR)
+                profiles[name] = (
+                    variant["outputSha256"], native["train_sound_camera"],
+                    native["train_sound_telemetry"] - 0x140000000,
+                )
+        bundles = {name: archive for archive in archives for name in archive.namelist()}
         existing = {}
         if args.verify:
             document = json.loads(args.verify.read_bytes())
             existing = {item["kind"]: item for item in document["variants"]}
-            assert len(existing) == len(document["variants"]) and existing.keys() == PROFILES.keys()
+            assert len(existing) == len(document["variants"]) and existing.keys() == profiles.keys()
         result = []
-        for name, (expected, camera, telemetry) in PROFILES.items():
+        for name, (expected, camera, telemetry) in profiles.items():
             if name == "rail-only":
                 package = json.loads(railway.read("Rail_Patch_Data.json"))
                 base = original

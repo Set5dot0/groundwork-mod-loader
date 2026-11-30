@@ -254,6 +254,12 @@ func (install installation) buildExecutable(change fileChange, before, after str
 				baseFile, baseHash = manual, hash
 			}
 		}
+		if expected := install.catalog.olderTanker[baseHash]; expected != "" {
+			manual := filepath.Join(install.root, "Ready_Set_Gas", "game.before-ready-set-gas.bak")
+			if hash, err := currentHash(manual); err == nil && hash == expected {
+				baseFile, baseHash = manual, hash
+			}
+		}
 		rebuilt := after + ".stock"
 		if err := install.catalog.restoreStock(baseFile, rebuilt, baseHash); err != nil {
 			return err
@@ -270,7 +276,8 @@ func (install installation) buildExecutable(change fileChange, before, after str
 
 func managedFileMatches(file managedFile, hash string) bool {
 	return hash == file.hash || (file.name == railwayAudioDir+"RailwaySound.json" &&
-		hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18")
+		(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
+			hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f"))
 }
 
 func changeBlob(stage string, index int, before bool) string {

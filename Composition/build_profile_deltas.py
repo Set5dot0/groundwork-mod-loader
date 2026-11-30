@@ -13,9 +13,14 @@ from build_combination import (
 )
 from pe_tools import ORIGINAL_SHA256, PE, SELECTOR_SHA256, align, assert_no_relocations, sha256
 from rail.prepare_rail import prepare
+from tanker import prepare_tanker
 
 SOURCE = Path(__file__).resolve().parent
-PROFILE_NAMES = ("rail-slots", "rail-coupe", "slots-coupe", "rail-slots-coupe")
+PROFILE_NAMES = (
+    "rail-slots", "rail-coupe", "slots-coupe", "rail-slots-coupe",
+    "rail-tanker", "slots-tanker", "coupe-tanker", "rail-slots-tanker",
+    "rail-coupe-tanker", "slots-coupe-tanker", "rail-slots-coupe-tanker",
+)
 
 
 def stream_image(base, edits, start, payload):
@@ -136,6 +141,22 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
             branch = opcode + struct.pack("<i", names[hook["symbol"]] - address_at - 5)
             edit(at, branch.ljust(len(before), b"\x90"))
 
+        for module_path in module_paths:
+            module = json.loads(module_path.read_text())
+            for change in module.get("edits", ()):
+                at = pe.offset(change["address"])
+                before, after = (bytes.fromhex(change[field]) for field in ("before", "after"))
+                if len(before) != len(after) or base[at:at + len(before)] != before:
+                    raise ValueError(f"Unexpected original bytes at {change['address']:#x}.")
+                edit(at, after)
+            for reference in module.get("references", ()):
+                address_at = reference["address"]
+                at = pe.offset(address_at)
+                before = struct.pack("<i", reference["originalTarget"] - address_at - 4)
+                if base[at:at + len(before)] != before:
+                    raise ValueError(f"Unexpected original RIP-relative reference at {address_at:#x}.")
+                edit(at, struct.pack("<i", names[reference["symbol"]] - address_at - 4))
+
         table_end = pe.table + pe.n_sections * 40
         assert table_end + len(table) <= pe.header_size
         assert not any(base[table_end:table_end + len(table)])
@@ -206,11 +227,19 @@ def product_assets(slots, coupe):
     }
 
 
-def profile_modules(name, slots, coupe, rail, temporary):
-    use_rail, use_slots, use_coupe = (entry in name.split("-") for entry in ("rail", "slots", "coupe"))
-    if (use_slots and not slots) or (use_coupe and not coupe) or (use_rail and not rail):
-        raise ValueError(f"Inputs are missing for profile {name}.")
+def profile_modules(name, slots, coupe, rail, tanker, temporary):
+    selection = name.split("-")
+    use_rail, use_slots, use_coupe, use_tanker = (
+        entry in selection for entry in ("rail", "slots", "coupe", "tanker")
+    )
+    for selected, input_path in (
+        (use_rail, rail), (use_slots, slots), (use_coupe, coupe), (use_tanker, tanker),
+    ):
+        if selected and input_path is None:
+            raise ValueError(f"Inputs are missing for profile {name}.")
     modules = [rail] if use_rail else []
+    if use_tanker and not (use_slots or use_coupe):
+        modules.insert(0, SOURCE/"reader.json")
     if use_slots and use_coupe:
         modules.insert(0, SOURCE/"reader.json")
         economy = SOURCE/"economy" if use_rail else slots/"Source/Economy"
@@ -228,24 +257,25 @@ def profile_modules(name, slots, coupe, rail, temporary):
         modules += module_order(coupe/"Source")
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
-    return [*modules, assets]
+    return [*modules, assets, tanker] if use_tanker else [*modules, assets]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selector-exe", type=Path)
-    parser.add_argument("--stock-exe", type=Path, help="Also build Slots+Coupe without the selector.")
+    parser.add_argument("--stock-exe", type=Path, help="Build non-Railway variants without the selector.")
     parser.add_argument("--symbols", type=Path, help="Directory for linked symbol reports.")
     parser.add_argument("--railway-zip", type=Path)
     parser.add_argument("--railway-assets", type=Path)
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.2.0 archive.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
     parser.add_argument("--profile", action="append", choices=PROFILE_NAMES, required=True)
     args = parser.parse_args()
-    if not args.selector_exe and (not args.stock_exe or set(args.profile) != {"slots-coupe"}):
+    if not args.selector_exe and (not args.stock_exe or any("rail" in name.split("-") for name in args.profile)):
         parser.error("--selector-exe is required for Railway profiles")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -255,25 +285,27 @@ def main():
         return args.symbols/f"{name}.json" if args.symbols else None
     slots = args.slots.resolve() if args.slots else None
     coupe = args.coupe.resolve() if args.coupe else None
-    with TemporaryDirectory(prefix="groundwork-deltas-") as path:
+    with TemporaryDirectory(prefix="groundwork-deltas-", dir=args.staging) as path:
         work = Path(path)
         rail = args.railway_manifest.resolve() if args.railway_manifest else None
         if args.railway_zip and rail is None:
             prepare(args.railway_zip.resolve(), work/"rail", args.railway_assets)
             rail = work/"rail/rail_modules.json"
+        tanker = prepare_tanker(args.tanker_zip.resolve(), work) if args.tanker_zip else None
         for profile in args.profile:
-            modules = profile_modules(profile, slots, coupe, rail, work)
+            modules = profile_modules(profile, slots, coupe, rail, tanker, work)
             selected_output = output/f"{profile}.json"
             if args.selector_exe:
                 build_delta(
                     args.selector_exe, modules, args.staging, selected_output,
                     symbols_path=report(profile),
                 )
-            if args.stock_exe and profile == "slots-coupe":
-                stock_output = work/"slots-coupe-stock.json" if args.selector_exe else selected_output
+            if args.stock_exe and "rail" not in profile.split("-"):
+                stock_name = profile + "-stock"
+                stock_output = work/f"{stock_name}.json" if args.selector_exe else selected_output
                 build_delta(
                     args.stock_exe, modules, args.staging, stock_output,
-                    input_kind="original", symbols_path=report("slots-coupe-stock"),
+                    input_kind="original", symbols_path=report(stock_name),
                 )
                 if args.selector_exe:
                     selected = json.loads(selected_output.read_text())

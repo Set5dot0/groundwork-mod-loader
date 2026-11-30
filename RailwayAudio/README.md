@@ -1,18 +1,22 @@
 # Automatic Railway Sound
 
-The four railway profiles call the audio bridge from the existing native train telemetry publisher. The bridge launches the windowless sound player once per game process when No. 17 is active. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
+The railway profiles call the audio bridge from the existing native train telemetry publisher. The bridge launches the windowless sound player once per game process when No. 17 is active. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
 
 ## Build the patch profiles
 
-Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock 0.1.4.7 executable and a copy patched with Menu Map Selector v0.3.2.
+Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock 0.1.4.7 executable and a copy patched with Menu Map Selector v0.3.2. Generate the four Railway and tanker combinations first using `Composition/build_profile_deltas.py`, with `--symbols` set to the directory passed below.
 
 ```sh
 python3 RailwayAudio/build_railway_audio_profiles.py \
   --original /path/to/stock/game.exe \
   --selector /path/to/selector/game.exe \
   --railway Mods/railway.zip --paydirt Mods/paydirt.zip --coupe Mods/coupe.zip \
+  --tanker Mods/tanker.zip --tanker-symbols /path/to/profile/symbols \
   --compatibility Mods/Compatibility --output Mods/RailwayAudio/profiles.json
 ```
+
+Pass `--verify Mods/RailwayAudio/profiles.json` in place of `--output` to
+reconstruct all eight executable hashes and verify that the patches reverse.
 
 The sound player uses the existing Railway WAVs. Build it with a .NET Framework C# compiler using the two C# files in this folder.
 
