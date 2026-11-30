@@ -2,13 +2,13 @@
 
 The profile builder uses the 0.1.4.7 Menu Map Selector v0.3.2 executable
 as the base for the four combinations of Railway Shuttle v0.2.6, Paydirt
-Slots v0.1.0 and Orange Road Coupe Campaign. It checks the SHA-256 of
+Slots v0.1.0 and Orange Lambo Campaign. It checks the SHA-256 of
 the base and each embedded model, checks the original bytes at each hook
 and generates a reversible delta. The delta references the existing mod
 ZIP assets by filename and SHA-256.
 
 Use Python 3.11 or newer, GCC and GNU binutils on x86-64 Linux or WSL.
-Extract Paydirt Slots and Orange Road Coupe to separate folders. The
+Extract Paydirt Slots and Orange Lambo to separate folders. The
 builder reads the Railway Shuttle ZIP directly. Supply a copy of your
 own Groundwork Simulator 0.1.4.7 game.exe with Menu Map Selector v0.3.2
 already applied.

@@ -376,7 +376,7 @@ func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "7e6d50be1cb77b706d25a9aafa64bbc92a16eeb31c8914591dd0978f242eccc0"
 	const railChecksum = "6d3bd91a21c426b7bc090d697973528c0251bed70d03618e942fbceac5d1c176"
 	const slotsChecksum = "e2d01cc8c163c8bf5e7eea9a0247d7d77a75a8a2bafeeec204a85888c2a210f5"
-	const coupeChecksum = "95f8e6e8e89ef403426e5b511c240d597c8fe9bba0247d87780eb0c39a3fdb3d"
+	const coupeChecksum = "5a7d937da0ce69afa4167750752a3db202b2788c49e5feb7d21ce60269577a88"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
@@ -509,7 +509,7 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 
 func (catalog modCatalog) knows(hash string) bool {
 	_, known := catalog.patches[hash]
-	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash)
+	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash) || previousCoupeBuilds[hash]
 }
 
 func (patch binaryPatch) payloadSize() int64 {
@@ -651,7 +651,7 @@ func (catalog modCatalog) restoreStock(source, destination, active string) error
 	}
 	patch, exists := catalog.patches[active]
 	if !exists {
-		return fmt.Errorf("restore the previous Railway Shuttle build with its original installer before switching profiles")
+		return fmt.Errorf("restore the previous mod build with its original launcher or installer before switching profiles")
 	}
 	if patch.inputHash == stockHash {
 		return patch.transform(source, destination, true)

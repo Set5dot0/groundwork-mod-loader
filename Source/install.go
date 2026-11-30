@@ -81,7 +81,7 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		if err != nil {
 			return nil, err
 		}
-		if before != "" && before != file.hash {
+		if before != "" && !managedFileMatches(file, before) {
 			if want {
 				return nil, fmt.Errorf("a different file already uses %s. Move or rename it before enabling this mod", file.name)
 			}
@@ -147,8 +147,8 @@ func (install installation) validChange(change fileChange) bool {
 	}
 	for _, file := range install.catalog.files {
 		if change.Name == file.name {
-			return (change.Before == "" || change.Before == file.hash) &&
-				(change.After == "" || change.After == file.hash)
+			return (change.Before == "" || managedFileMatches(file, change.Before)) &&
+				(change.After == "" || managedFileMatches(file, change.After))
 		}
 	}
 	return false
@@ -248,6 +248,12 @@ func (install installation) buildExecutable(change fileChange, before, after str
 				baseFile, baseHash = manual, hash
 			}
 		}
+		if previousCoupeBuilds[baseHash] {
+			manual := filepath.Join(install.root, "Orange_Road_Coupe", "game.before-coupe.bak")
+			if hash, err := currentHash(manual); err == nil && (hash == stockHash || hash == menuHash) {
+				baseFile, baseHash = manual, hash
+			}
+		}
 		rebuilt := after + ".stock"
 		if err := install.catalog.restoreStock(baseFile, rebuilt, baseHash); err != nil {
 			return err
@@ -260,6 +266,11 @@ func (install installation) buildExecutable(change fileChange, before, after str
 		}
 	}
 	return install.catalog.realize(stock, after, change.After)
+}
+
+func managedFileMatches(file managedFile, hash string) bool {
+	return hash == file.hash || (file.name == railwayAudioDir+"RailwaySound.json" &&
+		hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18")
 }
 
 func changeBlob(stage string, index int, before bool) string {

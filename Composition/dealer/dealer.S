@@ -397,8 +397,9 @@ coupe_delivery_format_gate:
 
 .section .rodata
 .Lcoupe_title:
-    .ascii "Orange Road Coupe"
+    .ascii "Orange Lambo"
 .Lcoupe_title_end:
+    .zero 5
 .Lpaydirt_title:
     .ascii "Paydirt Slot Machine"
 .Lpaydirt_title_end:

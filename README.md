@@ -2,7 +2,7 @@
 
 A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.7** single-player mods.
 
-[Download v0.2.1 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.1) · [Launcher source](Source/) · [Combined patch source](Composition/)
+[Downloads in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases) · [Launcher source](Source/) · [Combined patch source](Composition/)
 
 | Launcher option | Included version | Where to find it |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.7** single-play
 | Silverpine Reach | 2.4 | New Game map menu, Old Survey Trail |
 | Railway Shuttle | 0.2.6 | New Game map menu, MAIN MAP v2 Perimeter Railway (Loading Stops) and two quarry entries |
 | Paydirt Slots | 0.1.0 | Machine Dealer, €1,000 |
-| Orange Road Coupe | Campaign edition | Machine Dealer, €100,000 |
+| Orange Lambo | Campaign edition | Machine Dealer, €100,000 |
 
 The six toggles work in one installation. Train, slots and coupe use verified combined executable patches when selected together. The two custom maps and Railway Shuttle enable Menu Map Selector automatically.
 
@@ -37,4 +37,4 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the v0.2.1 release archive beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages. The [railway audio source](RailwayAudio/) covers the automatic sound bridge and sound player.
+Copy `Mods` and `Tools` from the v0.2.2 release archive beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages. The [railway audio source](RailwayAudio/) covers the automatic sound bridge and sound player.

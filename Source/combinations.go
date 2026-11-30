@@ -2,7 +2,7 @@ package main
 
 var combinationChecksums = map[string]string{
 	"rail-slots.json":       "f94ef31fe28984f77c3eccbb61ee31be846aab099b3ed1cbbb69776a214362ca",
-	"rail-coupe.json":       "d9307d503388465383b4cace5aa3ae9ef3e56a499f1c95700e5e327e85cc1b45",
-	"slots-coupe.json":      "b55c36d8950f8bb39a92b11db168ac739072698d15d89ee244030d2c51bca0ec",
-	"rail-slots-coupe.json": "2767e5d3938ba557f907ee50317ad87da26869941096221b4e253dde49e8a2ea",
+	"rail-coupe.json":       "5d8e2d06e87bbaa8d2598502703253abcec681df61a1ebd94439ec218bf4c136",
+	"slots-coupe.json":      "f6570fe25dc9ab162961a4c5bd3f42d0888d0f50c17967aa046ac02f3adb3ded",
+	"rail-slots-coupe.json": "a446234e1bd89632e718fa70c6856995241e431e939829a13f3b73463efcfa24",
 }

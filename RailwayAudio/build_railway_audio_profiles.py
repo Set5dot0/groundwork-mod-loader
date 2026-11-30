@@ -27,9 +27,9 @@ PROFILES = {
                   0x14CED60A0, 483942688),
     "rail-slots": ("5d6dab330236223ebc8be33c67eebb12eeea6828d86b9946b42d6e820a7162bc",
                    0x14CED6800, 485163296),
-    "rail-coupe": ("ae834b31e2933a998fd28273d8afa7280103d6c541c3dae34702bdd7f4d9061b",
-                   0x14CED7780, 490455328),
-    "rail-slots-coupe": ("3269cbd4fbbd304f631659142f49ee0eaf72173d699c031fdc9bb213594361be",
+    "rail-coupe": ("a8cee281c96485c474d10c163e859bc94cc15df4342c978ca20c700b944c4792",
+                   0x14CED7760, 490455328),
+    "rail-slots-coupe": ("c177ef5c21bc7927a5686692c17c0b5b51dbe60b5c22a9320c06e12cc3dbaa85",
                          0x14CED7760, 491675936),
 }
 
