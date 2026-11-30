@@ -40,10 +40,13 @@ const (
 	idApply
 	idPlay
 	idVanilla
+	idSaveEditor
+	idRailwaySound
 	idFirstMod
 )
 
 const launcherWindowClass = "GroundworkModLauncherWindow"
+const modRowHeight = 55
 
 const (
 	colorBackground = 0x00F7F5F2
@@ -220,7 +223,7 @@ func (window *launcherWindow) open() error {
 
 	const style = wsCaption | wsSystemMenu | wsMinimizeBox | wsClipChildren
 	const clientWidth = 708
-	clientHeight := 276 + 63*len(window.launcher.Mods)
+	clientHeight := 276 + modRowHeight*len(window.launcher.Mods)
 	var work winRect
 	workFound, _, _ := procWorkArea.Call(0x0030, 0, uintptr(unsafe.Pointer(&work)), 0)
 	if workFound != 0 {
@@ -339,10 +342,15 @@ func (window *launcherWindow) layout() {
 		selected[id] = true
 	}
 	for i, mod := range window.launcher.Mods {
-		y := 190 + i*63
+		y := 190 + i*modRowHeight
 		caption := mod.Name
 		if mod.Version != "" {
-			caption += "  v" + strings.TrimLeft(mod.Version, "vV")
+			version := strings.TrimLeft(mod.Version, "vV")
+			if version != "" && version[0] >= '0' && version[0] <= '9' {
+				caption += "  v" + version
+			} else {
+				caption += "  (" + mod.Version + ")"
+			}
 		}
 		if !mod.Available {
 			caption += "  (package unavailable)"
@@ -353,14 +361,16 @@ func (window *launcherWindow) layout() {
 		if !mod.Available {
 			procEnableWindow.Call(checkbox, 0)
 		}
-		window.label(mod.Description, 52, y+24, 626, 37, window.bodyFont)
+		window.label(mod.Description, 52, y+24, 626, 30, window.bodyFont)
 	}
 
-	footer := 197 + 63*len(window.launcher.Mods)
+	footer := 197 + modRowHeight*len(window.launcher.Mods)
 	window.status = window.label("", 31, footer, 647, 22, window.bodyFont)
-	window.button("Apply", idApply, 30, footer+32, 104, 33)
-	window.button("Play Vanilla", idVanilla, 389, footer+32, 125, 33)
-	window.button("Play Groundwork", idPlay, 526, footer+32, 152, 33)
+	window.button("Open Save Editor", idSaveEditor, 30, footer+32, 148, 33)
+	window.button("Railway Sound", idRailwaySound, 186, footer+32, 127, 33)
+	window.button("Apply", idApply, 336, footer+32, 62, 33)
+	window.button("Play Vanilla", idVanilla, 406, footer+32, 110, 33)
+	window.button("Play Groundwork", idPlay, 524, footer+32, 154, 33)
 	if gameDir == "" {
 		window.showStatus("Browse for game.exe or detect the Steam installation.", false)
 	}
@@ -421,7 +431,7 @@ func (window *launcherWindow) command(id int) {
 		}
 		setControlText(window.path, path)
 		window.showStatus("Steam installation detected.", false)
-	case idApply, idPlay, idVanilla:
+	case idApply, idPlay, idVanilla, idSaveEditor, idRailwaySound:
 		window.startAction(id)
 	default:
 		index := id - idFirstMod
@@ -536,21 +546,28 @@ func (window *launcherWindow) setChecked(index int, checked bool) {
 
 func (window *launcherWindow) startAction(action int) {
 	path := gameDirectory(controlText(window.path))
-	if path == "" {
+	if action != idSaveEditor && path == "" {
 		window.showStatus("Choose the Groundwork Simulator installation first.", true)
 		procSetFocus.Call(window.path)
 		return
 	}
 	var selected []string
-	for i, mod := range window.launcher.Mods {
-		if mod.Available && window.checked(i) {
-			selected = append(selected, mod.ID)
+	if action == idApply || action == idPlay {
+		for i, mod := range window.launcher.Mods {
+			if mod.Available && window.checked(i) {
+				selected = append(selected, mod.ID)
+			}
 		}
 	}
 	window.setBusy(true)
-	if action == idVanilla {
+	switch action {
+	case idSaveEditor:
+		window.showStatus("Opening the save editor…", false)
+	case idRailwaySound:
+		window.showStatus("Opening Railway Sound…", false)
+	case idVanilla:
 		window.showStatus("Preparing a vanilla launch…", false)
-	} else {
+	default:
 		window.showStatus("Applying mod selection…", false)
 	}
 	go func() {
@@ -560,10 +577,22 @@ func (window *launcherWindow) startAction(action int) {
 }
 
 func (window *launcherWindow) runAction(action int, path string, selected []string) launcherResult {
+	if action == idSaveEditor {
+		if err := window.launcher.OpenSaveEditor(); err != nil {
+			return launcherResult{"Could not open the save editor.", err}
+		}
+		return launcherResult{message: "Save editor launch requested."}
+	}
 	if !strings.EqualFold(filepath.Clean(path), filepath.Clean(window.launcher.GameDir)) || window.launcher.GameDir == "" {
 		if err := window.launcher.SetGameDir(path); err != nil {
 			return launcherResult{"Could not use this game folder.", err}
 		}
+	}
+	if action == idRailwaySound {
+		if err := window.launcher.OpenRailwaySound(); err != nil {
+			return launcherResult{"Could not open Railway Sound.", err}
+		}
+		return launcherResult{message: "Railway Sound launch requested."}
 	}
 	if action == idVanilla {
 		if err := window.launcher.PlayVanilla(); err != nil {

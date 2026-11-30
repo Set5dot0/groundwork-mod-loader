@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -43,41 +44,46 @@ func (launcher *Launcher) apply(selected []string) error {
 	if err := install.recover(); err != nil {
 		return fmt.Errorf("recover the previous mod change: %w", err)
 	}
-	rail := slices.Contains(selected, railID)
-	titan := slices.Contains(selected, titanID)
-	menu := rail || titan || slices.Contains(selected, menuID)
-	changes, err := install.plan(menu, rail, titan)
+	key, err := install.catalog.profileFor(selected)
+	if err != nil {
+		return err
+	}
+	changes, err := install.plan(key, selected)
 	if err != nil || len(changes) == 0 {
 		return err
 	}
 	return install.execute(changes)
 }
 
-func (install installation) plan(menu, rail, titan bool) ([]fileChange, error) {
+func (install *installation) plan(key profile, selected []string) ([]fileChange, error) {
 	var changes []fileChange
 	active, err := currentHash(install.destination("game.exe"))
 	if err != nil {
 		return nil, err
 	}
-	if active != stockHash && active != menuHash && active != railHash {
-		return nil, fmt.Errorf("this game.exe does not match a supported Groundwork Simulator 0.1.4.7 build. If it was changed outside the launcher, restore it or verify the game through Steam and try again")
+	if !install.catalog.knows(active) {
+		return nil, fmt.Errorf("the selected game.exe is outside this release's supported Groundwork Simulator 0.1.4.7 builds. Restore the original 0.1.4.7 executable before applying mods")
 	}
-	desired := stockHash
-	if menu {
-		desired = menuHash
+	desired := install.catalog.profiles[key]
+	railMapPath := install.destination(railwayMainMapName)
+	if key.railway {
+		generated, err := install.catalog.railwayMainMap(install.root)
+		if err != nil {
+			return nil, fmt.Errorf("prepare the Railway Loading Stops map: %w", err)
+		}
+		install.catalog.files = append(slices.Clone(install.catalog.files), generated)
+	} else if existing, err := railwayMapHash(railMapPath); err == nil && existing != "" {
+		changes = append(changes, fileChange{Name: railwayMainMapName, Before: existing})
 	}
-	if rail {
-		desired = railHash
-	}
-	for _, file := range install.catalog.maps {
-		want := (file.modID == titanID && titan) || (file.modID == railID && rail)
+	for _, file := range install.catalog.files {
+		want := slices.Contains(selected, file.modID)
 		before, err := currentHash(install.destination(file.name))
 		if err != nil {
 			return nil, err
 		}
 		if before != "" && before != file.hash {
 			if want {
-				return nil, fmt.Errorf("a different file already uses the name %s in assets\\maps. Move or rename it before enabling this mod", file.name)
+				return nil, fmt.Errorf("a different file already uses %s. Move or rename it before enabling this mod", file.name)
 			}
 			continue
 		}
@@ -96,10 +102,7 @@ func (install installation) plan(menu, rail, titan bool) ([]fileChange, error) {
 }
 
 func (install installation) destination(name string) string {
-	if name == "game.exe" {
-		return filepath.Join(install.root, name)
-	}
-	return filepath.Join(install.root, "assets", "maps", name)
+	return filepath.Join(install.root, filepath.FromSlash(name))
 }
 
 func (install installation) recover() error {
@@ -111,7 +114,15 @@ func (install installation) recover() error {
 		}
 		return err
 	}
-	for _, change := range changes {
+	for index, change := range changes {
+		// Version 0.1.0 stored these map names without a directory.
+		for _, file := range install.catalog.files {
+			if file.name == "assets/maps/"+change.Name {
+				change.Name = file.name
+				changes[index] = change
+				break
+			}
+		}
 		if !install.validChange(change) {
 			return fmt.Errorf("invalid file in saved mod transaction")
 		}
@@ -125,17 +136,27 @@ func (install installation) recover() error {
 }
 
 func (install installation) validChange(change fileChange) bool {
-	if change.Name == "game.exe" {
-		h := []string{stockHash, menuHash, railHash}
-		return slices.Contains(h, change.Before) && slices.Contains(h, change.After)
+	if !isSafeManagedPath(change.Name) {
+		return false
 	}
-	for _, file := range install.catalog.maps {
+	if change.Name == "game.exe" {
+		return install.catalog.knows(change.Before) && install.catalog.knows(change.After)
+	}
+	if change.Name == railwayMainMapName {
+		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
+	}
+	for _, file := range install.catalog.files {
 		if change.Name == file.name {
 			return (change.Before == "" || change.Before == file.hash) &&
 				(change.After == "" || change.After == file.hash)
 		}
 	}
 	return false
+}
+
+func validDigestOrEmpty(hash string) bool {
+	decoded, err := hex.DecodeString(hash)
+	return hash == "" || (err == nil && len(decoded) == 32)
 }
 
 func (install installation) execute(changes []fileChange) error {
@@ -185,8 +206,12 @@ func (install installation) prepare(staged string, index int, change fileChange)
 	target := install.destination(change.Name)
 	if change.Before != "" {
 		before := changeBlob(staged, index, true)
-		if err := copyFile(target, before); err != nil {
-			return err
+		// Replacements use a new file. A same-volume link keeps the prior
+		// bytes available for rollback without duplicating the executable.
+		if err := os.Link(target, before); err != nil {
+			if err := copyFile(target, before); err != nil {
+				return err
+			}
 		}
 		if err := verifyFile(before, change.Before); err != nil {
 			return err
@@ -199,7 +224,7 @@ func (install installation) prepare(staged string, index int, change fileChange)
 	if change.Name == "game.exe" {
 		return install.buildExecutable(change, changeBlob(staged, index, true), after)
 	}
-	for _, file := range install.catalog.maps {
+	for _, file := range install.catalog.files {
 		if file.name == change.Name {
 			return placeFile(after, func(output *os.File) error {
 				_, err := output.Write(file.data)
@@ -207,7 +232,7 @@ func (install installation) prepare(staged string, index int, change fileChange)
 			})
 		}
 	}
-	return fmt.Errorf("missing packaged map")
+	return fmt.Errorf("missing managed file")
 }
 
 func (install installation) buildExecutable(change fileChange, before, after string) error {
@@ -216,34 +241,25 @@ func (install installation) buildExecutable(change fileChange, before, after str
 		if !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("verify the launcher backup: %w", err)
 		}
-		if change.Before == stockHash {
-			if err := copyFile(before, stock); err != nil {
-				return err
-			}
-		} else {
-			patch := install.catalog.menu
-			if change.Before == railHash {
-				patch = install.catalog.railway
-			}
-			rebuilt := after + ".stock"
-			if err := patch.transform(before, rebuilt, true); err != nil {
-				return err
-			}
-			if err := moveReplace(rebuilt, stock); err != nil {
-				return err
+		baseFile, baseHash := before, change.Before
+		if slices.Contains(install.catalog.olderRailway, baseHash) {
+			manual := filepath.Join(install.root, "game.exe.before-railway-shuttle-0.1.4.7.bak")
+			if hash, err := currentHash(manual); err == nil && (hash == stockHash || hash == menuHash) {
+				baseFile, baseHash = manual, hash
 			}
 		}
+		rebuilt := after + ".stock"
+		if err := install.catalog.restoreStock(baseFile, rebuilt, baseHash); err != nil {
+			return err
+		}
+		if err := verifyFile(rebuilt, stockHash); err != nil {
+			return err
+		}
+		if err := moveReplace(rebuilt, stock); err != nil {
+			return err
+		}
 	}
-	switch change.After {
-	case stockHash:
-		return copyFile(stock, after)
-	case menuHash:
-		return install.catalog.menu.transform(stock, after, false)
-	case railHash:
-		return install.catalog.railway.transform(stock, after, false)
-	default:
-		return fmt.Errorf("unsupported executable target")
-	}
+	return install.catalog.realize(stock, after, change.After)
 }
 
 func changeBlob(stage string, index int, before bool) string {
@@ -291,5 +307,10 @@ func (install installation) put(stage string, index int, change fileChange, roll
 	if err := verifyFile(blob, desired); err != nil {
 		return err
 	}
-	return copyFile(blob, path)
+	if change.Name == railwayMainMapName {
+		if hash, err := railwayMapHash(blob); err != nil || hash != desired {
+			return fmt.Errorf("verify the staged railway map: %v", err)
+		}
+	}
+	return moveReplace(blob, path)
 }

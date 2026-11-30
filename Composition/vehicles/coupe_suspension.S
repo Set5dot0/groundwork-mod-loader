@@ -1,0 +1,103 @@
+.intel_syntax noprefix
+.section .train_code,"ax",@progbits
+
+# The pickup chassis wrapper calls the substep here with RCX = MachineState+0x44c.
+# Win64 gives the substep a private, unused home area. Tag one byte of that
+# invocation only, including when different machines tick on different threads.
+.global coupe_suspension_substep
+coupe_suspension_substep:
+    mov byte ptr [rsp+8], 0
+    cmp byte ptr [rcx + 0x616 - 0x44c], 11
+    jne .Lbegin
+    push rcx
+    sub rsp, 0x20
+    lea rcx, [rcx-0x44c]
+    call coupe_identity_matches
+    add rsp, 0x20
+    pop rcx
+    mov byte ptr [rsp+8], al
+.Lbegin:
+    jmp suspension_native_substep
+
+# The machine is classified once for this solver invocation. Its original
+# stack home is at RSP+0xcc0 after the native pushes and local allocation.
+# The native load instructions do not change flags; some continuations use
+# the carry/zero/parity state from their preceding floating point comparisons.
+.macro select_constant name, instruction, reg, size, road, stock
+.global coupe_suspension_\name
+coupe_suspension_\name:
+    pushfq
+    cmp byte ptr [rsp+0xcc8], 1
+    jne .Lstock\@
+    \instruction \reg, \size ptr [rip+.L\road]
+    popfq
+    jmp suspension_after_\name
+.Lstock\@:
+    \instruction \reg, \size ptr [rip+suspension_stock_\stock]
+    popfq
+    jmp suspension_after_\name
+.endm
+
+select_constant lower_probe, movss, xmm9, dword, extension, extension
+select_constant upper_probe, movss, xmm10, dword, compression, compression
+select_constant midpoint, movss, xmm7, dword, midpoint, midpoint
+select_constant lower_bracket, movss, xmm10, dword, extension, extension
+select_constant quarters, lea, rcx, byte, quarters, quarters
+select_constant lower_contact, movss, xmm9, dword, extension, extension
+select_constant upper_contact, movss, xmm10, dword, compression, compression
+select_constant lower_sweep, movss, xmm1, dword, extension, extension
+select_constant upper_sweep, movss, xmm0, dword, compression, compression
+select_constant full_extension, movss, xmm13, dword, extension, extension
+select_constant lower_pair, movsd, xmm4, qword, lower_pair, lower_pair
+select_constant upper_pair, movsd, xmm2, qword, upper_pair, upper_pair
+select_constant speed_damping, lea, rax, byte, high_damping, high_damping
+
+# Select the native support calculation's axle inputs. The weight share and
+# gravitational preload retain native static equilibrium at the stock chassis
+# mass. The front and rear use separately tuned rates throughout the stroke.
+.global coupe_suspension_axle
+coupe_suspension_axle:
+    cmp byte ptr [rsp+0xcc0], 1
+    jne .Lstock_axle
+    cmp r12, 2
+    jae .Lrear_axle
+    movss xmm0, dword ptr [rip+.Lfront_bump_start]
+    movss xmm1, dword ptr [rip+.Lfront_damping]
+    movss xmm2, dword ptr [rip+.Lfront_fast_rate]
+    movss xmm3, dword ptr [rip+.Lfront_spring]
+    movss xmm14, dword ptr [rip+suspension_stock_front_share]
+    movss xmm15, dword ptr [rip+.Lfront_progression]
+    jmp suspension_apply_axle
+.Lrear_axle:
+    movss xmm0, dword ptr [rip+.Lrear_bump_start]
+    movss xmm1, dword ptr [rip+.Lrear_damping]
+    movss xmm2, dword ptr [rip+.Lrear_fast_rate]
+    movss xmm3, dword ptr [rip+.Lrear_spring]
+    movss xmm14, dword ptr [rip+suspension_stock_rear_share]
+    movss xmm15, dword ptr [rip+.Lrear_progression]
+    jmp suspension_apply_axle
+.Lstock_axle:
+    movss xmm2, dword ptr [rip+suspension_stock_front_fast_rate]
+    jmp suspension_after_axle
+
+.section .rodata.coupe_suspension,"a",@progbits
+.p2align 3
+.Lextension:          .float -0.090
+.Lcompression:        .float 0.075
+.Lmidpoint:           .float -0.0075
+.Lquarters:           .float -0.04875, 0.03375
+.Llower_pair:         .float -8.0, -0.090
+.Lupper_pair:         .float 8.0, 0.075
+.Lfront_spring:       .float 45500.0
+.Lrear_spring:        .float 51500.0
+.Lfront_damping:      .float 0.475
+.Lrear_damping:       .float 0.530
+.Lhigh_damping:       .float 0.66, 0.72
+.Lfront_bump_start:   .float 0.052
+.Lrear_bump_start:    .float 0.055
+.Lfront_progression:  .float 28000.0
+.Lrear_progression:   .float 32000.0
+.Lfront_fast_rate:    .float 68000.0
+.Lrear_fast_rate:     .float 76000.0
+
+.section .note.GNU-stack,"",@progbits

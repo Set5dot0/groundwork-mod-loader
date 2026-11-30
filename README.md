@@ -1,20 +1,40 @@
 # Groundwork Mod Launcher
 
-A Windows x64 launcher for Groundwork Simulator 0.1.4.7. Version 0.1.0 lets you enable Menu Map Selector v0.3.2, Titan Canyon v0.36, and Railway Shuttle v0.1.8 from one window.
+A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.7** single-player mods.
 
-[Download v0.1.0](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.1.0) · [Browse the launcher source](Source/)
+[Download v0.2.0 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.0) · [Launcher source](Source/) · [Combined patch source](Composition/)
+
+| Launcher option | Included version | Where to find it |
+| --- | --- | --- |
+| Menu Map Selector | 0.3.2 | New Game map menu |
+| Titan Canyon | 0.36 | New Game map menu |
+| Silverpine Reach | 2.4 | New Game map menu, Old Survey Trail |
+| Railway Shuttle | 0.2.6 | New Game map menu, MAIN MAP v2 Perimeter Railway (Loading Stops) and two quarry entries |
+| Paydirt Slots | 0.1.0 | Machine Dealer, €1,000 |
+| Orange Road Coupe | Campaign edition | Machine Dealer, €100,000 |
+
+The six toggles work in one installation. Train, slots and coupe use verified combined executable patches when selected together. The two custom maps and Railway Shuttle enable Menu Map Selector automatically.
 
 ## Run the launcher
 
-Extract the release ZIP and keep the `Mods/` folder beside `Groundwork Mod Launcher.exe`. Open the launcher, select your Groundwork installation, and choose the mods you want to enable.
+1. Extract the whole release ZIP. Keep `Mods` and `Tools` beside `Groundwork Mod Launcher.exe`.
+2. Close the game, open the launcher and select your Steam installation. Browse to its `game.exe` if detection misses it.
+3. Choose mods and click **Play Groundwork**. **Apply** switches the mod files and saves your choices. **Play Vanilla** restores the verified stock executable and removes the managed mod files, with your choices available for next time.
+4. Use an appropriate single-player save. Start a new slot for a custom map. Re-enable that map before opening the matching save.
+
+Railway Shuttle builds its Loading Stops map from the stock MAIN MAP v2 in your installation. Use **Railway Sound** after applying a railway profile to open the optional sound companion. **Open Save Editor** starts the separate Save Editor v0.1.0.
+
+The release ZIP also includes Model Spawner v0.3 and Sandbox Controls v0.1 in `Extras/Legacy`, with their original instructions for the supported **0.1.3.3** builds.
+
+Supported patches are pinned to exact 0.1.4.7 game files. If Steam replaces them in an update, a new game build needs its own mod patches. Use a clean original MAIN MAP v2 file for Railway. Clear earlier `--map` and `--no-menu` Steam launch options.
 
 ## Build from source
 
-On Windows x64 with Go 1.24 or newer, run these commands from the repository root.
+With Go 1.24 or newer on Windows x64, run these commands from the repository root.
 
 ```powershell
 cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy the `Mods/` folder from the v0.1.0 release ZIP next to the executable to use the bundled mods. The launcher uses the Go standard library.
+Copy `Mods` and `Tools` from the v0.2.0 release archive beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages.

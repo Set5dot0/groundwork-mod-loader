@@ -27,6 +27,7 @@ type Launcher struct {
 	Selected []string
 
 	catalog      modCatalog
+	bundleDir    string
 	settingsPath string
 }
 
@@ -40,7 +41,8 @@ func OpenLauncher() (*Launcher, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog, err := openCatalog(filepath.Join(filepath.Dir(program), "Mods"))
+	bundleDir := filepath.Dir(program)
+	catalog, err := openCatalog(filepath.Join(bundleDir, "Mods"))
 	if err != nil {
 		return nil, fmt.Errorf("keep the Mods folder next to Groundwork Mod Launcher.exe: %w", err)
 	}
@@ -50,11 +52,15 @@ func OpenLauncher() (*Launcher, error) {
 	}
 	launcher := &Launcher{
 		catalog:      catalog,
+		bundleDir:    bundleDir,
 		settingsPath: filepath.Join(settingsDir, "SetAName", "GroundworkModLauncher", "settings.json"),
 		Mods: []Mod{
 			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.2", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
-			{ID: railID, Name: "Railway Shuttle", Version: "0.1.8", Description: "Drive the No. 17 freight train and try its two maps.", Requires: []string{menuID}, Available: true},
+			{ID: silverID, Name: "Silverpine Reach", Version: "2.4", Description: "Follow the old survey trail across a 2 km custom map.", Requires: []string{menuID}, Available: true},
+			{ID: railID, Name: "Railway Shuttle", Version: "0.2.6", Description: "Drive No. 17 on the Main Map v2 loading loop or quarry tracks.", Requires: []string{menuID}, Available: true},
+			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.0", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
+			{ID: coupeID, Name: "Orange Road Coupe", Version: "campaign", Description: "Buy and drive the orange coupe in a regular single-player campaign.", Available: true},
 		},
 	}
 	var settings launcherSettings
@@ -141,6 +147,17 @@ func (launcher *Launcher) PlayVanilla() error {
 		return err
 	}
 	return launcher.Play()
+}
+
+func (launcher *Launcher) OpenSaveEditor() error {
+	path := filepath.Join(launcher.bundleDir, "Tools", "Save Editor", "Groundwork_Save_Editor.exe")
+	const editorHash = "c45960d80195d9b0eacbf6b6c41d55a36bbccb307d2e913add74603bd7275581"
+	if err := verifyFile(path, editorHash); err != nil {
+		return fmt.Errorf("keep the Tools folder next to the launcher: %w", err)
+	}
+	command := exec.Command(path)
+	command.Dir = filepath.Dir(path)
+	return startGameCommand(command)
 }
 
 func startGameCommand(command *exec.Cmd) error {

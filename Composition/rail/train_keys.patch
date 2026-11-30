@@ -1,0 +1,100 @@
+--- train_drive.c
++++ train_drive.c
+@@ -31,6 +31,8 @@
+ extern unsigned train_read_interact(uint64_t) HIDDEN;
+ extern uint64_t train_clock(void) HIDDEN;
+ static unsigned last_park_press;
++static uint8_t train_auto_blocked;
++static uint8_t train_ride_blocked;
+ 
+ enum TrainKeys {
+     TRAIN_FORWARD = 1,
+@@ -181,10 +183,26 @@
+     return (rail_async_key(key) & 0x8000) != 0;
+ }
+ 
++/* Paydirt uses Shift+F6 and Shift+F7. Once a chord is seen, keep
++ * suppressing the train shortcut until its function key is released. */
++static unsigned unshifted_key_down(int key, uint8_t *blocked)
++{
++    if (!key_down(key)) {
++        __atomic_store_n(blocked, 0, __ATOMIC_RELAXED);
++        return 0;
++    }
++    if (key_down(0x10)) {
++        __atomic_store_n(blocked, 1, __ATOMIC_RELAXED);
++        return 0;
++    }
++    return !__atomic_load_n(blocked, __ATOMIC_RELAXED);
++}
++
+ unsigned train_ride_button(void)
+ {
+     if (!game_focused()) return 2;
+-    return train_read_interact(train_clock()) || key_down(0x76);
++    unsigned shortcut = unshifted_key_down(0x76, &train_ride_blocked);
++    return train_read_interact(train_clock()) || shortcut;
+ }
+ 
+ /* Read only under the drive lock. Input freshness uses the simulation's
+@@ -221,7 +239,7 @@
+             keys = key_down(0x68) * TRAIN_FORWARD
+                  | key_down(0x62) * TRAIN_REVERSE
+                  | key_down(0x65) * TRAIN_BRAKE
+-                 | key_down(0x75) * TRAIN_AUTO_TOGGLE;
++                 | unshifted_key_down(0x75, &train_auto_blocked) * TRAIN_AUTO_TOGGLE;
+             uint64_t rider_tick = __atomic_load_n(&train_rider_last_active, __ATOMIC_ACQUIRE);
+             if (rider_tick && now >= rider_tick && now-rider_tick <= 2500000 &&
+                 __atomic_load_n(&train_has_rider, __ATOMIC_ACQUIRE)) {
+--- test_train_drive.c
++++ test_train_drive.c
+@@ -67,6 +67,40 @@
+         *time += 1000000;
+         digital_step(drive, *time, keys, 1);
+     }
++}
++
++static void test_paydirt_shortcuts(void)
++{
++    uint64_t time = 500000000;
++    qpc_time = -1;
++    train_has_rider = 0;
++    train_drive_state = (TrainDrive){0};
++    train_drive_tick(time);
++
++    keys_down[0x10] = 0x8000;
++    keys_down[0x75] = 0x8000;
++    keys_down[0x76] = 0x8000;
++    assert(train_ride_button() == 0);
++    interact = 1;
++    assert(train_ride_button() == 1); /* Native E binding still works. */
++    interact = 0;
++    train_drive_tick(time += 1000000);
++    assert(!train_drive_state.automatic);
++
++    keys_down[0x10] = 0; /* Releasing Shift first must stay blocked. */
++    assert(train_ride_button() == 0);
++    train_drive_tick(time += 1000000);
++    assert(!train_drive_state.automatic);
++
++    keys_down[0x75] = 0;
++    keys_down[0x76] = 0;
++    assert(train_ride_button() == 0);
++    train_drive_tick(time += 1000000);
++    keys_down[0x75] = 0x8000;
++    keys_down[0x76] = 0x8000;
++    assert(train_ride_button() == 1);
++    train_drive_tick(time += 1000000);
++    assert(train_drive_state.automatic);
+ }
+ 
+ int main(void)
+@@ -188,6 +222,7 @@
+         assert(current < preceding);
+         preceding = current;
+     }
+-    puts("PASS: drive acceleration, reverse, brake, end stops, auto reversal, foreground input, and matching curve pose");
++    test_paydirt_shortcuts();
++    puts("PASS: train motion, boarding, foreground input, and Shift+F6/F7 isolation");
+     return 0;
+ }

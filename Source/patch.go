@@ -10,17 +10,20 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 )
 
 const (
 	stockHash = "2651a16bac519ed5c8d9838aec82a4d8dc225f092bdadbe17349aa9702e9975d"
 	menuHash  = "a38bdcc1677db822acac7c1df755462deae5b0e696f056eb261fd738465b6a2b"
-	railHash  = "6a1702f46e782799322a13e6716102a029e9c08f7eb5fc745aab44d99b224e97"
+	railHash  = "9051c056735a0122b1f3a048da12d3a6e47e0cb582fcbf6656fa53a7ff771823"
 	menuID    = "menu-map-selector"
 	titanID   = "titan-canyon"
+	silverID  = "silverpine-reach"
 	railID    = "railway-shuttle"
+	slotsID   = "paydirt-slots"
+	coupeID   = "orange-road-coupe"
 )
 
 type menuManifest struct {
@@ -37,28 +40,40 @@ type menuManifest struct {
 	}
 }
 
-type railwayManifest struct {
-	Assets []struct {
-		AssetFile   string
-		AssetSHA256 string
+type nativeManifest struct {
+	GameVersion           string
+	PreviousRailwaySHA256 []string
+	Assets                []nativeAsset
+	Variants              []nativeVariant
+	SupportFiles          []struct {
+		File   string
+		SHA256 string
 	}
-	Variants []struct {
-		Kind         string
-		InputSHA256  string
-		OutputSHA256 string
-		InputSize    int64
-		OutputSize   int64
-		InsertOffset int64
-		Append       string
-		Changes      []struct {
-			Offset int64
-			Before string
-			After  string
-		}
-		ModelParts []struct {
-			AssetIndex      int
-			OffsetInPayload int
-		}
+}
+
+type nativeAsset struct {
+	AssetFile   string
+	AssetSHA256 string
+}
+
+type nativeVariant struct {
+	Kind         string
+	InputSHA256  string
+	OutputSHA256 string
+	InputSize    int64
+	OutputSize   int64
+	InsertOffset int64
+	Append       string
+	AppendFile   string
+	AppendSHA256 string
+	Changes      []struct {
+		Offset int64
+		Before string
+		After  string
+	}
+	ModelParts []struct {
+		AssetIndex      int
+		OffsetInPayload int64
 	}
 }
 
@@ -68,6 +83,11 @@ type byteEdit struct {
 	after  []byte
 }
 
+type payloadPart struct {
+	size int64
+	open func() (io.ReadCloser, error)
+}
+
 type binaryPatch struct {
 	inputHash  string
 	outputHash string
@@ -75,10 +95,10 @@ type binaryPatch struct {
 	outputSize int64
 	insertAt   int64
 	edits      []byteEdit
-	payload    []byte
+	payload    []payloadPart
 }
 
-type mapPackage struct {
+type managedFile struct {
 	modID string
 	name  string
 	hash  string
@@ -86,9 +106,16 @@ type mapPackage struct {
 }
 
 type modCatalog struct {
-	menu    binaryPatch
-	railway binaryPatch
-	maps    []mapPackage
+	patches       map[string]binaryPatch
+	profiles      map[profile]string
+	files         []managedFile
+	olderRailway  []string
+	railMapHelper []byte
+	railMapDelta  []byte
+}
+
+type profile struct {
+	menu, railway, slots, coupe bool
 }
 
 func digest(data []byte) string {
@@ -109,41 +136,76 @@ func fileDigest(path string) (string, error) {
 	return hex.EncodeToString(hash.Sum(nil)), nil
 }
 
-func readArchive(path, expectedHash string, wanted func(string) bool) (map[string][]byte, error) {
-	pack, err := os.Open(path)
+type modArchive struct {
+	path string
+	size map[string]int64
+}
+
+func openModArchive(dir, filename, expectedHash string) (modArchive, error) {
+	path := filepath.Join(dir, filename)
+	if err := verifyFile(path, expectedHash); err != nil {
+		return modArchive{}, fmt.Errorf("open %s: %w", filename, err)
+	}
+	archive, err := zip.OpenReader(path)
 	if err != nil {
-		return nil, err
+		return modArchive{}, err
 	}
-	defer pack.Close()
-	hash := sha256.New()
-	size, err := io.Copy(hash, pack)
-	if err != nil {
-		return nil, err
-	}
-	if hex.EncodeToString(hash.Sum(nil)) != expectedHash {
-		return nil, fmt.Errorf("%s failed the integrity check", filepath.Base(path))
-	}
-	archive, err := zip.NewReader(pack, size)
-	if err != nil {
-		return nil, err
-	}
-	entries := make(map[string][]byte)
-	for _, file := range archive.File {
-		if !wanted(file.Name) {
-			continue
+	defer archive.Close()
+	result := modArchive{path: path, size: make(map[string]int64)}
+	for _, entry := range archive.File {
+		if _, duplicate := result.size[entry.Name]; duplicate {
+			return modArchive{}, fmt.Errorf("duplicate %s in %s", entry.Name, filename)
 		}
-		stream, err := file.Open()
-		if err != nil {
+		result.size[entry.Name] = int64(entry.UncompressedSize64)
+	}
+	return result, nil
+}
+
+type archiveStream struct {
+	io.ReadCloser
+	archive *zip.ReadCloser
+}
+
+func (stream archiveStream) Close() error {
+	err := stream.ReadCloser.Close()
+	if closeErr := stream.archive.Close(); err == nil {
+		return closeErr
+	}
+	return err
+}
+
+func (archive modArchive) open(name string) (io.ReadCloser, error) {
+	handle, err := zip.OpenReader(archive.path)
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range handle.File {
+		if entry.Name == name {
+			stream, err := entry.Open()
+			if err == nil {
+				return archiveStream{stream, handle}, nil
+			}
+			handle.Close()
 			return nil, err
 		}
-		data, err := io.ReadAll(stream)
-		stream.Close()
-		if err != nil {
-			return nil, err
-		}
-		entries[file.Name] = data
 	}
-	return entries, nil
+	handle.Close()
+	return nil, fmt.Errorf("%s is missing from %s", name, filepath.Base(archive.path))
+}
+
+func (archive modArchive) read(name string) ([]byte, error) {
+	stream, err := archive.open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer stream.Close()
+	return io.ReadAll(stream)
+}
+
+func bytesPart(data []byte) payloadPart {
+	return payloadPart{int64(len(data)), func() (io.ReadCloser, error) {
+		return io.NopCloser(bytes.NewReader(data)), nil
+	}}
 }
 
 func decodeEdit(offset int64, original, patched string) (byteEdit, error) {
@@ -161,21 +223,27 @@ func decodeEdit(offset int64, original, patched string) (byteEdit, error) {
 	return byteEdit{offset: offset, before: before, after: after}, nil
 }
 
-const menuPrefix = "Groundwork_Menu_Map_Selector_v0.3.2/builds/0.1.4.7/"
-
-func openMenu(entries map[string][]byte) (binaryPatch, error) {
+func openMenu(archive modArchive) (binaryPatch, error) {
+	const prefix = "Groundwork_Menu_Map_Selector_v0.3.2/builds/0.1.4.7/"
 	var manifest menuManifest
-	if err := json.Unmarshal(entries[menuPrefix+"menu-patch-data.json"], &manifest); err != nil {
+	raw, err := archive.read(prefix + "menu-patch-data.json")
+	if err != nil {
 		return binaryPatch{}, err
 	}
-	payload := entries[menuPrefix+"menu-payload.bin"]
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		return binaryPatch{}, err
+	}
+	payload, err := archive.read(prefix + "menu-payload.bin")
+	if err != nil {
+		return binaryPatch{}, err
+	}
 	if manifest.StockHash != stockHash || manifest.PatchedHash != menuHash || digest(payload) != manifest.PayloadHash {
 		return binaryPatch{}, fmt.Errorf("menu patch failed the integrity check")
 	}
 	patch := binaryPatch{
 		inputHash: stockHash, outputHash: menuHash,
 		inputSize: manifest.StockSize, outputSize: manifest.PatchedSize,
-		insertAt: manifest.PayloadOffset, payload: payload,
+		insertAt: manifest.PayloadOffset, payload: []payloadPart{bytesPart(payload)},
 	}
 	for _, item := range manifest.Patches {
 		edit, err := decodeEdit(item.Offset, item.Original, item.Patched)
@@ -187,103 +255,287 @@ func openMenu(entries map[string][]byte) (binaryPatch, error) {
 	return patch, nil
 }
 
-func openRailway(entries map[string][]byte) (binaryPatch, error) {
-	var manifest railwayManifest
-	if err := json.Unmarshal(entries["Rail_Patch_Data.json"], &manifest); err != nil {
+func readNative(archive modArchive, name string) (nativeManifest, error) {
+	raw, err := archive.read(name)
+	if err != nil {
+		return nativeManifest{}, err
+	}
+	var manifest nativeManifest
+	err = json.Unmarshal(raw, &manifest)
+	return manifest, err
+}
+
+func makeNativePatch(manifest nativeManifest, variant nativeVariant, archives []modArchive) (binaryPatch, error) {
+	base, err := hex.DecodeString(variant.Append)
+	if err != nil {
 		return binaryPatch{}, err
 	}
-	for _, variant := range manifest.Variants {
-		if variant.Kind != "original" || variant.InputSHA256 != stockHash || variant.OutputSHA256 != railHash {
-			continue
-		}
-		base, err := hex.DecodeString(variant.Append)
+	if variant.AppendFile != "" {
+		base, err = archives[0].read(variant.AppendFile)
 		if err != nil {
 			return binaryPatch{}, err
 		}
-		var payload bytes.Buffer
-		sort.Slice(variant.ModelParts, func(i, j int) bool {
-			return variant.ModelParts[i].OffsetInPayload < variant.ModelParts[j].OffsetInPayload
-		})
-		basePos := 0
-		for _, part := range variant.ModelParts {
-			count := part.OffsetInPayload - payload.Len()
-			if count < 0 || count > len(base)-basePos || part.AssetIndex < 0 || part.AssetIndex >= len(manifest.Assets) {
-				return binaryPatch{}, fmt.Errorf("invalid railway model position")
-			}
-			asset := manifest.Assets[part.AssetIndex]
-			model := entries[asset.AssetFile]
-			if len(model) == 0 || digest(model) != asset.AssetSHA256 {
-				return binaryPatch{}, fmt.Errorf("railway model failed the integrity check: %s", asset.AssetFile)
-			}
-			payload.Write(base[basePos : basePos+count])
-			basePos += count
-			payload.Write(model)
+		if digest(base) != variant.AppendSHA256 {
+			return binaryPatch{}, fmt.Errorf("%s failed the integrity check", variant.AppendFile)
 		}
-		payload.Write(base[basePos:])
-		patch := binaryPatch{
-			inputHash: stockHash, outputHash: railHash,
-			inputSize: variant.InputSize, outputSize: variant.OutputSize,
-			insertAt: variant.InsertOffset, payload: payload.Bytes(),
-		}
-		if patch.insertAt == 0 {
-			patch.insertAt = patch.inputSize
-		}
-		for _, item := range variant.Changes {
-			edit, err := decodeEdit(item.Offset, item.Before, item.After)
-			if err != nil {
-				return binaryPatch{}, err
-			}
-			patch.edits = append(patch.edits, edit)
-		}
-		return patch, nil
 	}
-	return binaryPatch{}, fmt.Errorf("railway patch does not match Groundwork Simulator 0.1.4.7")
+	patch := binaryPatch{
+		inputHash: variant.InputSHA256, outputHash: variant.OutputSHA256,
+		inputSize: variant.InputSize, outputSize: variant.OutputSize, insertAt: variant.InsertOffset,
+	}
+	if patch.insertAt == 0 {
+		patch.insertAt = patch.inputSize
+	}
+	insertionSize := int64(0)
+	basePos := int64(0)
+	parts := slices.Clone(variant.ModelParts)
+	slices.SortFunc(parts, func(a, b struct {
+		AssetIndex      int
+		OffsetInPayload int64
+	}) int {
+		if a.OffsetInPayload < b.OffsetInPayload {
+			return -1
+		}
+		if a.OffsetInPayload > b.OffsetInPayload {
+			return 1
+		}
+		return 0
+	})
+	for _, part := range parts {
+		count := part.OffsetInPayload - insertionSize
+		if count < 0 || count > int64(len(base))-basePos || part.AssetIndex < 0 || part.AssetIndex >= len(manifest.Assets) {
+			return binaryPatch{}, fmt.Errorf("invalid native asset position")
+		}
+		patch.payload = append(patch.payload, bytesPart(base[basePos:basePos+count]))
+		basePos += count
+		asset, err := assetPart(manifest.Assets[part.AssetIndex], archives)
+		if err != nil {
+			return binaryPatch{}, err
+		}
+		patch.payload = append(patch.payload, asset)
+		insertionSize = part.OffsetInPayload + asset.size
+	}
+	patch.payload = append(patch.payload, bytesPart(base[basePos:]))
+	for _, item := range variant.Changes {
+		edit, err := decodeEdit(item.Offset, item.Before, item.After)
+		if err != nil {
+			return binaryPatch{}, err
+		}
+		patch.edits = append(patch.edits, edit)
+	}
+	return patch, nil
+}
+
+func assetPart(asset nativeAsset, archives []modArchive) (payloadPart, error) {
+	for _, archive := range archives {
+		if size := archive.size[asset.AssetFile]; size > 0 {
+			return payloadPart{size, func() (io.ReadCloser, error) {
+				return archive.open(asset.AssetFile)
+			}}, nil
+		}
+	}
+	return payloadPart{}, fmt.Errorf("native asset %s is missing", asset.AssetFile)
+}
+
+func addSupportFiles(archive modArchive, manifest nativeManifest, modID, dir string) ([]managedFile, error) {
+	var files []managedFile
+	for _, item := range manifest.SupportFiles {
+		data, err := archive.read(item.File)
+		if err != nil {
+			return nil, err
+		}
+		if digest(data) != item.SHA256 || !filepath.IsLocal(filepath.FromSlash(item.File)) {
+			return nil, fmt.Errorf("companion file %s failed the integrity check", item.File)
+		}
+		files = append(files, managedFile{modID, dir + "/" + item.File, item.SHA256, data})
+	}
+	return files, nil
+}
+
+func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArchive, key profile) error {
+	for _, variant := range manifest.Variants {
+		if variant.InputSHA256 != stockHash && variant.InputSHA256 != menuHash {
+			return fmt.Errorf("unexpected patch input %s", variant.InputSHA256)
+		}
+		patch, err := makeNativePatch(manifest, variant, archives)
+		if err != nil {
+			return err
+		}
+		// Railway includes the map selector in both published patch variants.
+		key.menu = key.railway || patch.inputHash == menuHash
+		catalog.profiles[key] = patch.outputHash
+		if _, exists := catalog.patches[patch.outputHash]; !exists {
+			catalog.patches[patch.outputHash] = patch
+		}
+	}
+	return nil
 }
 
 func openCatalog(dir string) (modCatalog, error) {
-	const menuArchiveHash = "7e6d50be1cb77b706d25a9aafa64bbc92a16eeb31c8914591dd0978f242eccc0"
-	const railArchiveHash = "7db7bcf3effa64b6e68390c74cf35363c6127d7c2769ace977ffc0c7f89ac75a"
-	const freight = "Flat_Railway_No_17_Freight.groundwork-simulator-map"
-	const quarry = "Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map"
-	menuEntries, err := readArchive(filepath.Join(dir, "menu.zip"), menuArchiveHash, func(name string) bool {
-		return name == menuPrefix+"menu-patch-data.json" || name == menuPrefix+"menu-payload.bin"
-	})
-	if err != nil {
-		return modCatalog{}, fmt.Errorf("open Menu Map Selector: %w", err)
-	}
-	menu, err := openMenu(menuEntries)
+	const menuChecksum = "7e6d50be1cb77b706d25a9aafa64bbc92a16eeb31c8914591dd0978f242eccc0"
+	const railChecksum = "6d3bd91a21c426b7bc090d697973528c0251bed70d03618e942fbceac5d1c176"
+	const slotsChecksum = "e2d01cc8c163c8bf5e7eea9a0247d7d77a75a8a2bafeeec204a85888c2a210f5"
+	const coupeChecksum = "95f8e6e8e89ef403426e5b511c240d597c8fe9bba0247d87780eb0c39a3fdb3d"
+	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
+	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
+	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err
 	}
-	railEntries, err := readArchive(filepath.Join(dir, "railway.zip"), railArchiveHash, func(name string) bool {
-		return name == "Rail_Patch_Data.json" || name == freight || name == quarry || strings.HasSuffix(name, ".glb")
-	})
-	if err != nil {
-		return modCatalog{}, fmt.Errorf("open Railway Shuttle: %w", err)
-	}
-	rail, err := openRailway(railEntries)
+	rail, err := openModArchive(dir, "railway.zip", railChecksum)
 	if err != nil {
 		return modCatalog{}, err
 	}
-	titanName := "Titan_Canyon_v0.36.groundwork-simulator-map"
+	slots, err := openModArchive(dir, "paydirt.zip", slotsChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
+	coupe, err := openModArchive(dir, "coupe.zip", coupeChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
+
+	menu, err := openMenu(menuArchive)
+	if err != nil {
+		return modCatalog{}, err
+	}
+	catalog := modCatalog{
+		patches:  map[string]binaryPatch{menuHash: menu},
+		profiles: map[profile]string{{}: stockHash, {menu: true}: menuHash},
+	}
+	railManifest, err := readNative(rail, "Rail_Patch_Data.json")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	catalog.olderRailway = railManifest.PreviousRailwaySHA256
+	if err := catalog.addProfiles(railManifest, []modArchive{rail}, profile{railway: true}); err != nil {
+		return modCatalog{}, err
+	}
+
+	slotsManifest, err := readNative(slots, "Paydirt_Patch_Data.json")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.addProfiles(slotsManifest, []modArchive{slots}, profile{slots: true}); err != nil {
+		return modCatalog{}, err
+	}
+	slotsFiles, err := addSupportFiles(slots, slotsManifest, slotsID, "Paydirt_Slots")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	catalog.files = append(catalog.files, slotsFiles...)
+
+	coupeManifest, err := readNative(coupe, "Campaign_Patch_Data.json")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.addProfiles(coupeManifest, []modArchive{coupe}, profile{coupe: true}); err != nil {
+		return modCatalog{}, err
+	}
+	coupeFiles, err := addSupportFiles(coupe, coupeManifest, coupeID, "Orange_Road_Coupe")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	catalog.files = append(catalog.files, coupeFiles...)
+
+	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe}); err != nil {
+		return modCatalog{}, err
+	}
 	titanData, err := os.ReadFile(filepath.Join(dir, titanName))
 	if err != nil {
-		return modCatalog{}, fmt.Errorf("open Titan Canyon: %w", err)
+		return modCatalog{}, err
 	}
-	maps := []mapPackage{
-		{titanID, titanName, "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed", titanData},
-		{railID, freight, "9978c1cce529f2ea735de74e255706dd542987495e7adb68753d1439b97ee827", railEntries[freight]},
-		{railID, quarry, "ccaa5fd888afb4354a50456a99ed64133a26506bd63eee894e3db8ff019777d6", railEntries[quarry]},
+	silverData, err := os.ReadFile(filepath.Join(dir, silverName))
+	if err != nil {
+		return modCatalog{}, err
 	}
-	for _, entry := range maps {
+	catalog.files = append(catalog.files,
+		managedFile{titanID, "assets/maps/" + titanName, "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed", titanData},
+		managedFile{silverID, "assets/maps/" + silverName, "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a", silverData},
+	)
+	railMaps := []struct{ name, hash string }{
+		{"Flat_Railway_No_17_Freight.groundwork-simulator-map", "9978c1cce529f2ea735de74e255706dd542987495e7adb68753d1439b97ee827"},
+		{"Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map", "ccaa5fd888afb4354a50456a99ed64133a26506bd63eee894e3db8ff019777d6"},
+	}
+	for _, item := range railMaps {
+		data, err := rail.read(item.name)
+		if err != nil {
+			return modCatalog{}, err
+		}
+		catalog.files = append(catalog.files, managedFile{railID, "assets/maps/" + item.name, item.hash, data})
+	}
+	for _, entry := range catalog.files {
 		if digest(entry.data) != entry.hash {
-			return modCatalog{}, fmt.Errorf("map failed the integrity check: %s", entry.name)
+			return modCatalog{}, fmt.Errorf("%s failed the integrity check", entry.name)
 		}
 	}
-	return modCatalog{menu: menu, railway: rail, maps: maps}, nil
+	catalog.railMapHelper, err = rail.read("Main_Railway_Map.exe")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	catalog.railMapDelta, err = rail.read("Main_Perimeter_Loading_Stops_Map_Delta.json")
+	return catalog, err
 }
 
-// transform writes an exact executable variant without changing the input.
+func (catalog modCatalog) openCombinations(dir string, archives []modArchive) error {
+	combinations := []struct {
+		file string
+		key  profile
+	}{
+		{"rail-slots.json", profile{railway: true, slots: true}},
+		{"rail-coupe.json", profile{railway: true, coupe: true}},
+		{"slots-coupe.json", profile{slots: true, coupe: true}},
+		{"rail-slots-coupe.json", profile{railway: true, slots: true, coupe: true}},
+	}
+	for _, combo := range combinations {
+		path := filepath.Join(dir, "Compatibility", combo.file)
+		if err := verifyFile(path, combinationChecksums[combo.file]); err != nil {
+			return fmt.Errorf("verify %s: %w", combo.file, err)
+		}
+		var manifest nativeManifest
+		if err := readJSON(path, &manifest); err != nil {
+			return err
+		}
+		if err := catalog.addProfiles(manifest, archives, combo.key); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (catalog modCatalog) knows(hash string) bool {
+	_, known := catalog.patches[hash]
+	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash)
+}
+
+func (patch binaryPatch) payloadSize() int64 {
+	var n int64
+	for _, part := range patch.payload {
+		n += part.size
+	}
+	return n
+}
+
+func (part payloadPart) copyTo(output io.Writer) error {
+	if part.size == 0 {
+		return nil
+	}
+	stream, err := part.open()
+	if err != nil {
+		return err
+	}
+	defer stream.Close()
+	n, err := io.Copy(output, stream)
+	if err != nil {
+		return err
+	}
+	if n != part.size {
+		return fmt.Errorf("unexpected patch payload size")
+	}
+	return nil
+}
+
+// transform creates a verified executable variant from a verified input copy.
 func (patch binaryPatch) transform(source, destination string, reverse bool) error {
 	input, err := os.Open(source)
 	if err != nil {
@@ -298,7 +550,7 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 	if reverse {
 		size, expectedHash = patch.outputSize, patch.inputHash
 	}
-	payloadSize := int64(len(patch.payload))
+	payloadSize := patch.payloadSize()
 	if info.Size() != size || patch.insertAt < 0 || patch.insertAt > patch.inputSize ||
 		patch.inputSize+payloadSize != patch.outputSize {
 		return fmt.Errorf("unexpected executable size")
@@ -312,15 +564,15 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 		return err
 	}
 	if reverse {
-		inserted := make([]byte, len(patch.payload))
-		if _, err := io.ReadFull(input, inserted); err != nil {
+		if _, err := input.Seek(payloadSize, io.SeekCurrent); err != nil {
 			return err
 		}
-		if !bytes.Equal(inserted, patch.payload) {
-			return fmt.Errorf("unexpected executable patch payload")
+	} else {
+		for _, part := range patch.payload {
+			if err := part.copyTo(output); err != nil {
+				return err
+			}
 		}
-	} else if _, err := output.Write(patch.payload); err != nil {
-		return err
 	}
 	if _, err := io.Copy(output, input); err != nil {
 		return err
@@ -350,12 +602,64 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 	if err := output.Close(); err != nil {
 		return err
 	}
-	actual, err := fileDigest(destination)
-	if err != nil {
+	return verifyFile(destination, expectedHash)
+}
+
+func (catalog modCatalog) profileFor(selected []string) (profile, error) {
+	key := profile{
+		menu:    slices.Contains(selected, menuID) || slices.Contains(selected, titanID) || slices.Contains(selected, silverID),
+		railway: slices.Contains(selected, railID),
+		slots:   slices.Contains(selected, slotsID),
+		coupe:   slices.Contains(selected, coupeID),
+	}
+	key.menu = key.menu || key.railway
+	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {
+		key.menu = true
+	}
+	if _, exists := catalog.profiles[key]; !exists {
+		return profile{}, fmt.Errorf("this mod combination is unavailable for the game build")
+	}
+	return key, nil
+}
+
+func (catalog modCatalog) realize(source, destination, desired string) error {
+	if desired == stockHash {
+		return copyFile(source, destination)
+	}
+	patch, exists := catalog.patches[desired]
+	if !exists {
+		return fmt.Errorf("cannot construct executable variant %.12s", desired)
+	}
+	if patch.inputHash == stockHash {
+		return patch.transform(source, destination, false)
+	}
+	intermediate := destination + ".base"
+	defer os.Remove(intermediate)
+	if err := catalog.realize(source, intermediate, patch.inputHash); err != nil {
 		return err
 	}
-	if actual != expectedHash {
-		return fmt.Errorf("rebuilt executable failed the integrity check")
+	return patch.transform(intermediate, destination, false)
+}
+
+func (catalog modCatalog) restoreStock(source, destination, active string) error {
+	if active == stockHash {
+		return copyFile(source, destination)
 	}
-	return nil
+	patch, exists := catalog.patches[active]
+	if !exists {
+		return fmt.Errorf("restore the previous Railway Shuttle build with its original installer before switching profiles")
+	}
+	if patch.inputHash == stockHash {
+		return patch.transform(source, destination, true)
+	}
+	intermediate := destination + ".base"
+	defer os.Remove(intermediate)
+	if err := patch.transform(source, intermediate, true); err != nil {
+		return err
+	}
+	return catalog.restoreStock(intermediate, destination, patch.inputHash)
+}
+
+func isSafeManagedPath(path string) bool {
+	return path == "game.exe" || (!strings.Contains(path, `\`) && filepath.IsLocal(filepath.FromSlash(path)))
 }
