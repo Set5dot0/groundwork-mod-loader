@@ -58,7 +58,7 @@ func OpenLauncher() (*Launcher, error) {
 			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.2", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
 			{ID: silverID, Name: "Silverpine Reach", Version: "2.4", Description: "Follow the old survey trail across a 2 km custom map.", Requires: []string{menuID}, Available: true},
-			{ID: railID, Name: "Railway Shuttle", Version: "0.2.6", Description: "Drive No. 17 on the Main Map v2 loading loop or quarry tracks.", Requires: []string{menuID}, Available: true},
+			{ID: railID, Name: "Railway Shuttle", Version: "0.2.6", Description: "Drive No. 17 on the loading loop or quarry tracks with automatic steam audio.", Requires: []string{menuID}, Available: true},
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.0", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
 			{ID: coupeID, Name: "Orange Road Coupe", Version: "campaign", Description: "Buy and drive the orange coupe in a regular single-player campaign.", Available: true},
 		},

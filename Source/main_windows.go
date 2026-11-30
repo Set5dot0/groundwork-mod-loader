@@ -41,7 +41,6 @@ const (
 	idPlay
 	idVanilla
 	idSaveEditor
-	idRailwaySound
 	idFirstMod
 )
 
@@ -367,7 +366,6 @@ func (window *launcherWindow) layout() {
 	footer := 197 + modRowHeight*len(window.launcher.Mods)
 	window.status = window.label("", 31, footer, 647, 22, window.bodyFont)
 	window.button("Open Save Editor", idSaveEditor, 30, footer+32, 148, 33)
-	window.button("Railway Sound", idRailwaySound, 186, footer+32, 127, 33)
 	window.button("Apply", idApply, 336, footer+32, 62, 33)
 	window.button("Play Vanilla", idVanilla, 406, footer+32, 110, 33)
 	window.button("Play Groundwork", idPlay, 524, footer+32, 154, 33)
@@ -431,7 +429,7 @@ func (window *launcherWindow) command(id int) {
 		}
 		setControlText(window.path, path)
 		window.showStatus("Steam installation detected.", false)
-	case idApply, idPlay, idVanilla, idSaveEditor, idRailwaySound:
+	case idApply, idPlay, idVanilla, idSaveEditor:
 		window.startAction(id)
 	default:
 		index := id - idFirstMod
@@ -563,8 +561,6 @@ func (window *launcherWindow) startAction(action int) {
 	switch action {
 	case idSaveEditor:
 		window.showStatus("Opening the save editor…", false)
-	case idRailwaySound:
-		window.showStatus("Opening Railway Sound…", false)
 	case idVanilla:
 		window.showStatus("Preparing a vanilla launch…", false)
 	default:
@@ -587,12 +583,6 @@ func (window *launcherWindow) runAction(action int, path string, selected []stri
 		if err := window.launcher.SetGameDir(path); err != nil {
 			return launcherResult{"Could not use this game folder.", err}
 		}
-	}
-	if action == idRailwaySound {
-		if err := window.launcher.OpenRailwaySound(); err != nil {
-			return launcherResult{"Could not open Railway Sound.", err}
-		}
-		return launcherResult{message: "Railway Sound launch requested."}
 	}
 	if action == idVanilla {
 		if err := window.launcher.PlayVanilla(); err != nil {

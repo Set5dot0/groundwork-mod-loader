@@ -66,6 +66,7 @@ type nativeVariant struct {
 	Append       string
 	AppendFile   string
 	AppendSHA256 string
+	SoundRVA     uint32
 	Changes      []struct {
 		Offset int64
 		Before string
@@ -441,6 +442,9 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe}); err != nil {
 		return modCatalog{}, err
 	}
+	if err := catalog.openRailwayAudio(dir, rail); err != nil {
+		return modCatalog{}, err
+	}
 	titanData, err := os.ReadFile(filepath.Join(dir, titanName))
 	if err != nil {
 		return modCatalog{}, err
@@ -652,7 +656,7 @@ func (catalog modCatalog) restoreStock(source, destination, active string) error
 	if patch.inputHash == stockHash {
 		return patch.transform(source, destination, true)
 	}
-	intermediate := destination + ".base"
+	intermediate := destination + ".base-" + active[:12]
 	defer os.Remove(intermediate)
 	if err := patch.transform(source, intermediate, true); err != nil {
 		return err

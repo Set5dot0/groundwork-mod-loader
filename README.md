@@ -2,7 +2,7 @@
 
 A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.7** single-player mods.
 
-[Download v0.2.0 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.0) · [Launcher source](Source/) · [Combined patch source](Composition/)
+[Download v0.2.1 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.1) · [Launcher source](Source/) · [Combined patch source](Composition/)
 
 | Launcher option | Included version | Where to find it |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ The six toggles work in one installation. Train, slots and coupe use verified co
 3. Choose mods and click **Play Groundwork**. **Apply** switches the mod files and saves your choices. **Play Vanilla** restores the verified stock executable and removes the managed mod files, with your choices available for next time.
 4. Use an appropriate single-player save. Start a new slot for a custom map. Re-enable that map before opening the matching save.
 
-Railway Shuttle builds its Loading Stops map from the stock MAIN MAP v2 in your installation. Use **Railway Sound** after applying a railway profile to open the optional sound companion. **Open Save Editor** starts the separate Save Editor v0.1.0.
+Railway Shuttle builds its Loading Stops map from the stock MAIN MAP v2 in your installation. Sound starts automatically when No. 17 loads, including when you launch from Steam after applying Railway Shuttle. Press **0** on the top number row while in the cab to blow the whistle. **Open Save Editor** starts the separate Save Editor v0.1.0.
 
 The release ZIP also includes Model Spawner v0.3 and Sandbox Controls v0.1 in `Extras/Legacy`, with their original instructions for the supported **0.1.3.3** builds.
 
@@ -37,4 +37,4 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the v0.2.0 release archive beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages.
+Copy `Mods` and `Tools` from the v0.2.1 release archive beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages. The [railway audio source](RailwayAudio/) covers the automatic sound bridge and sound player.
