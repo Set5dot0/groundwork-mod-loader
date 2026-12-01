@@ -395,7 +395,7 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "d5e0006059204a2adbb1199912c80178822a9e44865b7fe9a3ef465c67062602"
 	const railChecksum = "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572"
-	const slotsChecksum = "e8eac8d5bcb2e2a868009df64b6e76163e8b87583b80da862767662f0ba30062"
+	const slotsChecksum = "c19f095424c9d0cf077b51cc70f6d49f2c4dce5266bb5d85c104ac6af6cf486e"
 	const coupeChecksum = "379d44df09b32e8431017c281724af00649bcab5db0036ccccaabf91c530277f"
 	const tankerChecksum = "98ae550192b849e4c82f0245d9d1e431377254d8223d7d51d8c4931ba1daecfb"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"

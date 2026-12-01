@@ -279,7 +279,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 			hash == launcherV0211RailwayAudioConfigSHA || hash == launcherV0212RailwayAudioConfigSHA ||
 			hash == launcherV0214RailwayAudioConfigSHA || hash == launcherV0215RailwayAudioConfigSHA ||
 			hash == launcherV0216RailwayAudioConfigSHA ||
-			hash == launcherV0217RailwayAudioConfigSHA || hash == launcherV0218RailwayAudioConfigSHA || hash == launcherV0219RailwayAudioConfigSHA || hash == launcherV0220RailwayAudioConfigSHA || hash == launcherV0221RailwayAudioConfigSHA || hash == launcherLamboV0214RailwayAudioConfigSHA ||
+			hash == launcherV0217RailwayAudioConfigSHA || hash == launcherV0218RailwayAudioConfigSHA || hash == launcherV0219RailwayAudioConfigSHA || hash == launcherV0220RailwayAudioConfigSHA || hash == launcherV0221RailwayAudioConfigSHA || hash == launcherV0222RailwayAudioConfigSHA || hash == launcherLamboV0214RailwayAudioConfigSHA ||
 			hash == "43d845d38ab18cf4aa4beff6e94b0202ee5891f75a08c43d78f9590c8947ee5f" || hash == "f82210c575db7bf31b2e89b0deda9351b8788390e34da423db60c994a229b610") {
 		return true
 	}

@@ -1,6 +1,6 @@
 # Combined profile source
 
-The profile builder composes Railway Shuttle v0.2.10, Paydirt Slots v0.1.5,
+The profile builder composes Railway Shuttle v0.2.10, Paydirt Slots v0.1.6,
 Orange Lambo v0.1.8, Ready-Set-Gas Semi v0.3.4 and Quarry Side Dump v0.1.6
 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks

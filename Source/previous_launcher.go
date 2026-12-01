@@ -23,6 +23,7 @@ const (
 	launcherV0219RailwayAudioConfigSHA      = "486e4d08fe31734ce829824601b17ac26c725df0d52a5bc9d03891cc4fc0a6f8"
 	launcherV0220RailwayAudioConfigSHA      = "f3de035478817e8eacf67f24fa811c568f132300d727d53effedb0e563e2e564"
 	launcherV0221RailwayAudioConfigSHA      = "3527e60cb0661afa6d6a31bbde653b125d4dc7c8ed2c2b919e7790b592d1733f"
+	launcherV0222RailwayAudioConfigSHA      = "0c9d8c667eebd1ef219ca4137c16342008ae34f487302d08a5f87eaced97f8b8"
 	launcherLamboV0214RailwayAudioConfigSHA = "5bf53ed5922882dc7688f4bb5bf2efab5b9692c8ec69de7103211886be81c7a8"
 	launcherV0211PaydirtPanelSHA            = "774b08f50434ddd1264240bd6f7de3be42af3516305e323b3dc8e46aaa35e2b3"
 	launcherV0221PaydirtPanelSHA            = "71c3dc8c008a8b1fc1aa1b96786522cf24ca4daef5b4a883888de273ff442b6d"

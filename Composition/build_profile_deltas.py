@@ -312,7 +312,8 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
             SOURCE/"vehicles/vehicles.json",
             *shared_hitch_modules(coupe, slots, temporary),
             coupe/"Source/driver_seat.json", coupe/"Source/road_powertrain.json",
-            slots/"Source/Cabinet/exit.json", slots/"Source/Bridge/bridge.json",
+            slots/"Source/Cabinet/exit.json", slots/"Source/Cabinet/entry_prompt.json",
+            slots/"Source/Bridge/bridge.json",
             economy/"paydirt_economy.json",
         ]
     elif use_slots:
