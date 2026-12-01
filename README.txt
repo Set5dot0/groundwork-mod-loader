@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.28
+GROUNDWORK MOD LAUNCHER v0.2.29
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -20,7 +20,7 @@ Later game executables need matching patches.
 INCLUDED MODS
 
 Menu Map Selector v0.3.3, Titan Canyon v0.36, Silverpine Reach v2.6,
-Railway Shuttle v0.2.10, Paydirt Slots v0.1.6, Orange Lambo v0.1.9,
+Railway Shuttle v0.2.10, Paydirt Slots v0.1.6, Orange Lambo v0.1.10,
 Ready-Set-Gas Semi v0.3.5, and Quarry Side Dump v0.1.7.
 
 Silverpine Reach v2.6 has smoother slopes at the former pads and rutted
@@ -38,7 +38,8 @@ dealer thumbnail, name, and Machine Transport placement model.
 Paydirt Slots has €500, €2,500, and €5,000 bets. Aim at the cabinet to
 see Play Slots, then press E. Leave cabinet or Esc returns you to its controls.
 
-Orange Lambo lights line up with the lamp housings. The car has tinted
+Orange Lambo service brakes target a 25% reduction in stopping time.
+The lights line up with the lamp housings. The car has tinted
 glass, lower seats, firmer suspension, V10 audio, and a 120 km/h speed limit.
 
 Railway Shuttle keeps the driver seated through render gaps. Rails,
