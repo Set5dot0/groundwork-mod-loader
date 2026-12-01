@@ -1,18 +1,79 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const railwayAudioDir = "Railway_Sound/"
 
 type railwayAudioConfig struct {
-	Volume     float64           `json:"volume"`
-	WhistleKey string            `json:"whistle_key"`
-	Profiles   map[string]uint32 `json:"profiles"`
+	Volume          float64           `json:"volume"`
+	WhistleKey      string            `json:"whistle_key"`
+	Profiles        map[string]uint32 `json:"profiles"`
+	AssetsDirectory string            `json:"assets_dir,omitempty"`
+}
+
+func validRailwayWhistleKey(key string) bool {
+	if len(key) != 1 {
+		return false
+	}
+	return (key[0] >= '0' && key[0] <= '9') || (key[0] >= 'A' && key[0] <= 'Z') ||
+		(key[0] >= 'a' && key[0] <= 'z')
+}
+
+func updateRailwayAudioConfig(path string, file managedFile, before string) (fileChange, error) {
+	const limit = 65536
+	stream, err := os.Open(path)
+	if err != nil {
+		return fileChange{}, err
+	}
+	defer stream.Close()
+	data, err := io.ReadAll(io.LimitReader(stream, limit+1))
+	if err != nil {
+		return fileChange{}, err
+	}
+	var custom struct {
+		Volume          *float64          `json:"volume"`
+		WhistleKey      string            `json:"whistle_key"`
+		Profiles        map[string]uint32 `json:"profiles"`
+		AssetsDirectory string            `json:"assets_dir"`
+	}
+	invalid := fmt.Errorf("Railway Sound settings in %s are invalid. Repair or rename this file before enabling Railway Shuttle", file.name)
+	if len(data) > limit || json.Unmarshal(bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf}), &custom) != nil ||
+		len(custom.Profiles) == 0 || (custom.Volume != nil && (*custom.Volume < 0 || *custom.Volume > 1)) ||
+		(custom.WhistleKey != "" && !validRailwayWhistleKey(custom.WhistleKey)) {
+		return fileChange{}, invalid
+	}
+	seen := make(map[string]bool, len(custom.Profiles))
+	for hash, offset := range custom.Profiles {
+		key := strings.ToLower(hash)
+		if hash == "" || !validDigestOrEmpty(hash) || offset == 0 || offset > 0x7fff0000 || seen[key] {
+			return fileChange{}, invalid
+		}
+		seen[key] = true
+	}
+	var current railwayAudioConfig
+	if err := json.Unmarshal(file.data, &current); err != nil {
+		return fileChange{}, err
+	}
+	if custom.Volume != nil {
+		current.Volume = *custom.Volume
+	}
+	if custom.WhistleKey != "" {
+		current.WhistleKey = custom.WhistleKey
+	}
+	current.AssetsDirectory = custom.AssetsDirectory
+	updated, err := json.MarshalIndent(current, "", "  ")
+	if err != nil {
+		return fileChange{}, err
+	}
+	return fileChange{Name: file.name, Before: before, After: digest(updated), data: updated}, nil
 }
 
 // The audio bridge extends each known railway executable. Keeping its original

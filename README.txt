@@ -65,7 +65,7 @@ Both trailers deploy their landing feet to wheel level when parked.
 The feet retract when hitched.
 
 See README.md for buying prices, save compatibility, and source builds.
-https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32
+https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32-r1
 
 ASSET USE
 

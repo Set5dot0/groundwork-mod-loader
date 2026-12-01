@@ -21,6 +21,7 @@ type fileChange struct {
 	Name   string `json:"name"`
 	Before string `json:"before"`
 	After  string `json:"after"`
+	data   []byte
 }
 
 type installation struct {
@@ -70,7 +71,14 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		return nil, fmt.Errorf("the selected game.exe is unsupported. Apply mods to the original Groundwork Simulator %s executable or a recognized mod profile", gameVersion)
 	}
 	desired := install.catalog.profiles[key]
-	railMapPath := install.destination(railwayMainMapName)
+	ownership, beforeOwnership, err := install.loadOwnership()
+	if err != nil {
+		return nil, err
+	}
+	standalone := map[string]standaloneCompanions{
+		coupeID: install.standaloneCompanions(coupeID, "Orange_Road_Coupe/", "SetAName.OrangeRoadCoupe.Campaign"),
+		slotsID: install.standaloneCompanions(slotsID, "Paydirt_Slots/", "SetAName.PaydirtSlots"),
+	}
 	if key.railway {
 		generated, err := install.catalog.railwayMainMap(install.root)
 		if err != nil {
@@ -79,17 +87,46 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		if generated.name != "" {
 			install.catalog.files = append(slices.Clone(install.catalog.files), generated)
 		}
-	} else if existing, err := railwayMapHash(railMapPath); err == nil && existing != "" {
-		changes = append(changes, fileChange{Name: railwayMainMapName, Before: existing})
+	} else if owned := ownership.Owned[railwayMainMapName]; owned != "" {
+		if existing, err := railwayMapHash(install.destination(railwayMainMapName)); err == nil && existing == owned {
+			changes = append(changes, fileChange{Name: railwayMainMapName, Before: existing})
+		}
+		delete(ownership.Owned, railwayMainMapName)
 	}
 	for _, file := range install.catalog.files {
 		want := slices.Contains(selected, file.modID)
+		mapFile := managedMapPath(file.name)
+		owned := ownership.Owned[file.name]
+		protected := standalone[file.modID].protects(file.name)
+		if !want && ((mapFile && owned == "") || protected) {
+			continue
+		}
 		before, err := currentHash(install.destination(file.name))
 		if err != nil {
 			return nil, err
 		}
-		if before != "" && !managedFileMatches(file, before) {
+		if mapFile && before != owned {
+			delete(ownership.Owned, file.name)
+			owned = ""
+			if !want {
+				continue
+			}
+		}
+		if before != "" && protected && before != file.hash {
+			return nil, fmt.Errorf("a standalone mod installation uses %s. Update or remove it before changing this file", file.name)
+		}
+		if before != "" && before != owned && !managedFileMatches(file, before) {
 			if want {
+				if file.name == railwayAudioDir+"RailwaySound.json" {
+					change, err := updateRailwayAudioConfig(install.destination(file.name), file, before)
+					if err != nil {
+						return nil, err
+					}
+					if change.Before != change.After {
+						changes = append(changes, change)
+					}
+					continue
+				}
 				return nil, fmt.Errorf("a different file already uses %s. Move or rename it before enabling this mod", file.name)
 			}
 			continue
@@ -100,10 +137,24 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		}
 		if before != after {
 			changes = append(changes, fileChange{Name: file.name, Before: before, After: after})
+			if mapFile {
+				if want {
+					ownership.Owned[file.name] = after
+				} else {
+					delete(ownership.Owned, file.name)
+				}
+			}
 		}
 	}
 	if active != desired {
 		changes = append(changes, fileChange{Name: "game.exe", Before: active, After: desired})
+	}
+	state, err := ownership.change(beforeOwnership, desired, key)
+	if err != nil {
+		return nil, err
+	}
+	if state.Before != state.After {
+		changes = append(changes, state)
 	}
 	return changes, nil
 }
@@ -149,7 +200,7 @@ func (install installation) validChange(change fileChange) bool {
 	if change.Name == "game.exe" {
 		return install.catalog.knows(change.Before) && install.catalog.knows(change.After)
 	}
-	if change.Name == railwayMainMapName {
+	if change.Name == railwayMainMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
 	}
 	// Older launchers could include this map in an interrupted transaction.
@@ -159,6 +210,9 @@ func (install installation) validChange(change fileChange) bool {
 	}
 	for _, file := range install.catalog.files {
 		if change.Name == file.name {
+			if managedMapPath(file.name) {
+				return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
+			}
 			return (change.Before == "" || managedFileMatches(file, change.Before)) &&
 				(change.After == "" || managedFileMatches(file, change.After))
 		}
@@ -236,6 +290,12 @@ func (install installation) prepare(staged string, index int, change fileChange)
 	if change.Name == "game.exe" {
 		return install.buildExecutable(change, changeBlob(staged, index, true), after)
 	}
+	if change.data != nil {
+		return placeFile(after, func(output *os.File) error {
+			_, err := output.Write(change.data)
+			return err
+		})
+	}
 	for _, file := range install.catalog.files {
 		if file.name == change.Name {
 			return placeFile(after, func(output *os.File) error {
@@ -290,7 +350,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 			hash == launcherV0214RailwayAudioConfigSHA || hash == launcherV0215RailwayAudioConfigSHA ||
 			hash == launcherV0216RailwayAudioConfigSHA ||
 			hash == launcherV0217RailwayAudioConfigSHA || hash == launcherV0218RailwayAudioConfigSHA || hash == launcherV0219RailwayAudioConfigSHA || hash == launcherV0220RailwayAudioConfigSHA || hash == launcherV0221RailwayAudioConfigSHA || hash == launcherV0222RailwayAudioConfigSHA || hash == launcherV0223RailwayAudioConfigSHA || hash == launcherLamboV0214RailwayAudioConfigSHA ||
-			hash == launcherV0226RailwayAudioConfigSHA || hash == launcherV0228RailwayAudioConfigSHA ||
+			hash == launcherV0226RailwayAudioConfigSHA || hash == launcherV0228RailwayAudioConfigSHA || hash == launcherV0229RailwayAudioConfigSHA || hash == launcherV0230RailwayAudioConfigSHA || hash == launcherV0231RailwayAudioConfigSHA ||
 			hash == "43d845d38ab18cf4aa4beff6e94b0202ee5891f75a08c43d78f9590c8947ee5f" || hash == "f82210c575db7bf31b2e89b0deda9351b8788390e34da423db60c994a229b610") {
 		return true
 	}
@@ -334,6 +394,10 @@ func (install installation) put(stage string, index int, change fileChange, roll
 		return err
 	}
 	if active == desired {
+		return nil
+	}
+	// Steam may restore verified stock while a launcher transaction is pending.
+	if rollback && change.Name == "game.exe" && active == stockHash && expected != stockHash {
 		return nil
 	}
 	if active != expected {

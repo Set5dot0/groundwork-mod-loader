@@ -27,6 +27,7 @@ _Static_assert(sizeof(ProcessInfo) == 24, "Win64 PROCESS_INFORMATION");
 typedef uint32_t (WIN *ModuleName)(void *, uint16_t *, uint32_t);
 typedef uint32_t (WIN *CurrentPID)(void);
 typedef int (WIN *Close)(void *);
+typedef uint32_t (WIN *Wait)(void *, uint32_t);
 typedef int (WIN *Spawn)(const uint16_t *, uint16_t *, void *, void *, int, uint32_t,
                          void *, const uint16_t *, const StartupInfo *, ProcessInfo *);
 
@@ -34,33 +35,52 @@ extern ModuleName railway_audio_iat_module_name HIDDEN;
 extern CurrentPID railway_audio_iat_current_pid HIDDEN;
 extern Spawn railway_audio_iat_create_process HIDDEN;
 extern Close railway_audio_iat_close_handle HIDDEN;
+extern Wait railway_audio_iat_wait_for_process HIDDEN;
 extern volatile uint32_t railway_audio_telemetry_flags HIDDEN;
 extern void train_sound_camera(const float camera[16], float height, int mounted) HIDDEN;
+extern uint64_t train_clock(void) HIDDEN;
 
-enum { PATH_CAPACITY = 32768, TRAIN_SOUND_ACTIVE = 1, CREATE_NO_WINDOW = 0x08000000 };
-static uint32_t attempted;
+enum {
+    PATH_CAPACITY = 32768, TRAIN_SOUND_ACTIVE = 1, CREATE_NO_WINDOW = 0x08000000,
+    WAIT_TIMEOUT = 0x102, CHECK_INTERVAL = 20000000 /* 2 s, train clock uses 100 ns units. */
+};
+static uint8_t checking;
+static uint8_t checked;
+static uint64_t last_check;
+static void *helper_process;
 static uint16_t application_path[PATH_CAPACITY];
 
-/* The camera publisher uses the System V ABI in all four supported profiles. */
+/* The camera publisher uses the System V ABI. */
 void HIDDEN railway_sound_camera_auto(const float camera[16], float height, int mounted)
 {
     train_sound_camera(camera, height, mounted);
     if (!(__atomic_load_n(&railway_audio_telemetry_flags, __ATOMIC_ACQUIRE) & TRAIN_SOUND_ACTIVE) ||
-        __atomic_load_n(&attempted, __ATOMIC_RELAXED) ||
-        __atomic_exchange_n(&attempted, 1, __ATOMIC_ACQ_REL))
+        __atomic_test_and_set(&checking, __ATOMIC_ACQUIRE))
         return;
+
+    uint64_t now = train_clock();
+    if (checked && now >= last_check && now - last_check < CHECK_INTERVAL)
+        goto done;
+    last_check = now;
+    checked = 1;
+    if (helper_process) {
+        if (railway_audio_iat_wait_for_process(helper_process, 0) == WAIT_TIMEOUT)
+            goto done;
+        railway_audio_iat_close_handle(helper_process);
+        helper_process = NULL;
+    }
 
     uint32_t pid = railway_audio_iat_current_pid();
     uint32_t length = railway_audio_iat_module_name(NULL, application_path, PATH_CAPACITY);
     if (!pid || !length || length >= PATH_CAPACITY)
-        return;
+        goto done;
     while (length && application_path[length - 1] != '\\' && application_path[length - 1] != '/')
         --length;
 
     static const char16_t filename[] = u"Railway_Sound\\RailwaySound.exe";
     size_t tail = sizeof(filename) / sizeof(filename[0]);
     if (!length || length + tail > PATH_CAPACITY)
-        return;
+        goto done;
     for (size_t i = 0; i < tail; ++i)
         application_path[length + i] = filename[i];
 
@@ -85,6 +105,9 @@ void HIDDEN railway_sound_camera_auto(const float camera[16], float height, int 
     if (railway_audio_iat_create_process(application_path, arguments, NULL, NULL,
                                         0, CREATE_NO_WINDOW, NULL, NULL, &start, &process)) {
         railway_audio_iat_close_handle(process.thread);
-        railway_audio_iat_close_handle(process.process);
+        helper_process = process.process;
     }
+
+done:
+    __atomic_clear(&checking, __ATOMIC_RELEASE);
 }

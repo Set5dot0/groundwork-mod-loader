@@ -95,10 +95,33 @@ typedef struct {
 
 #define COUNT_OF(values) (sizeof (values) / sizeof *(values))
 
+#define FRAME_PAIR(x, y, z, hx, hy, hz) \
+    {{-(x), (y), (z)}, {(hx), (hy), (hz)}}, \
+    {{ (x), (y), (z)}, {(hx), (hy), (hz)}}
+
+/* Rails, caps, and discrete crossmembers from the stock-fit Quarry model.
+   Clip their bounds to the previous chassis envelope at the fifth wheel so
+   the existing tractor clearance is preserved. */
 static const BoxPlacement frame_parts[] = {
-    {{0, 1.27f, -1.735f}, {1.22f, 0.19f, 3.735f}},
-    {{0, 1.63f, 3.985f}, {1.22f, 0.03f, 1.985f}},
+    FRAME_PAIR(0.54f, 1.24f, -1.63f, 0.095f, 0.16f, 3.63f),
+    FRAME_PAIR(0.54f, 1.405f, -1.63f, 0.1225f, 0.019f, 3.63f),
+    {{0, 1.37f, -5.13f}, {1.185f, 0.06f, 0.11f}},
+    {{0.135f, 1.37f, -3.94f}, {1.06f, 0.06f, 0.16f}},
+    {{0, 1.37f, -1.49f}, {1.185f, 0.06f, 0.11f}},
+    {{0, 1.37f, 0.15f}, {1.185f, 0.06f, 0.11f}},
+    {{0, 1.14325f, -5.30f}, {1.22f, 0.06325f, 0.075f}},
+    FRAME_PAIR(1.142f, 1.44375f, -1.5775f, 0.061f, 0.01625f, 3.5775f),
+
+    FRAME_PAIR(0.54f, 1.6225f, 4.045f, 0.10f, 0.0225f, 1.83f),
+    FRAME_PAIR(0.54f, 1.6475f, 4.045f, 0.1225f, 0.0125f, 1.83f),
+    {{0, 1.6125f, 2.15f}, {1.185f, 0.0125f, 0.11f}},
+    {{0.135f, 1.6125f, 3.48f}, {1.06f, 0.0125f, 0.16f}},
+    {{0, 1.6125f, 4.00f}, {1.185f, 0.0125f, 0.11f}},
+    {{0, 1.6125f, 4.95f}, {1.185f, 0.0125f, 0.11f}},
+    {{0, 1.6225f, 5.76f}, {0.835f, 0.0225f, 0.12f}},
 };
+
+#undef FRAME_PAIR
 
 /* Centerlines of the three sloped panels between the liner and exterior. The
    slight edge overlaps keep the joints solid without filling the empty space

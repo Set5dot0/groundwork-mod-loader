@@ -61,9 +61,9 @@ static void setup_rows(void)
             .class_name_length = sizeof(coupe_category) - 1,
             .description = coupe_description,
             .description_length = sizeof(coupe_description) - 1,
-            .price = 100000,
+            .price = 1000000,
             .power_kw = 412,
-            .mass_kg = 1410,
+            .mass_kg = 1950,
             .subtype = COUPE_SUBTYPE,
         };
         paydirt_showroom_row = (StoreRow) {

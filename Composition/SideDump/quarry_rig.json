@@ -5,7 +5,9 @@
     "quarry_controls.S",
     "quarry_collision.c",
     "quarry_collision.S",
-    "quarry_lamps.S"
+    "quarry_lamps.S",
+    "quarry_actuators.S",
+    "quarry_actuators.c"
   ],
   "hooks": [
     {
@@ -109,6 +111,16 @@
       "symbol": "quarry_platform_stable_height",
       "address": 5495179664,
       "original": "f3410f1087e4010000"
+    },
+    {
+      "symbol": "quarry_actuator_pose",
+      "address": 5435192877,
+      "original": "488b4c2460"
+    },
+    {
+      "symbol": "quarry_reverse_lamp_state",
+      "address": 5431610563,
+      "original": "430fb60401"
     }
   ],
   "symbols": {
@@ -141,14 +153,17 @@
     "quarry_stock_light_map": 5536003480,
     "quarry_stock_light_keys": 5538255672,
     "quarry_stock_light_lengths": 5538255704,
-    "quarry_platform_stable_height_return": 5495179673
+    "quarry_platform_stable_height_return": 5495179673,
+    "quarry_actuator_stock": 5435192882,
+    "quarry_actuator_publish": 5435196130,
+    "quarry_reverse_lamp_state_continue": 5431610568
   },
   "assets": [
     {
       "assetFile": "Quarry_Side_Dump.glb",
       "sourcePath": "Quarry_Side_Dump.glb",
       "assetPath": "models/quarry-side-dump.glb",
-      "assetSha256": "4c363b5f96729a044077978e45091438f5fe4c619546d2008aca2d13aa71f0d3"
+      "assetSha256": "779948af1027f38c5c501d8b414357c934160a586b1b6241c5822e5dff38dfa7"
     }
   ]
 }

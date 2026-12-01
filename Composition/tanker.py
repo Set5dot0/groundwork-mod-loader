@@ -1,4 +1,4 @@
-"""Load the verified Ready-Set-Gas Semi v0.3.5 sources and model for composition."""
+"""Load the verified Ready-Set-Gas Semi v0.3.6 sources and model for composition."""
 
 from hashlib import file_digest
 import json
@@ -8,6 +8,7 @@ import shutil
 from zipfile import ZipFile
 
 ARCHIVE_SHA256 = {
+    "eca49c2e7e92d0998af09f8216754a262fc3dddd6758dc53c613cfeee5b928f3",
     "c0f63f8cb44054e2fb4f1c68ecbbf8310ea43cfe1876faa6513ac1034a53a1e3",
     "d078073766b327e5aaa90528367f01a16d2c2644f8f766d58749c1b49c7a0f8a",
 }
@@ -27,7 +28,7 @@ def relative_path(name):
 def prepare_tanker(archive_path, work, card_override=None):
     with archive_path.open("rb") as stream:
         if file_digest(stream, "sha256").hexdigest() not in ARCHIVE_SHA256:
-            raise ValueError("Expected the verified Ready-Set-Gas Semi v0.3.5 archive.")
+            raise ValueError("Expected the verified Ready-Set-Gas Semi v0.3.6 archive.")
     unpacked = work / "tanker"
     unpacked.mkdir()
 

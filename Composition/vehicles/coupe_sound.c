@@ -27,7 +27,8 @@ enum {
     // PU-44 writes its true chassis speed and filtered throttle to its own
     // powertrain block, at +0x14 and +0x50 relative to the block at +0x44c.
     PICKUP_SPEED = 0x460,
-    PICKUP_THROTTLE = 0x49c
+    PICKUP_THROTTLE = 0x49c,
+    AUDIO_CHECK_INTERVAL = 120
 };
 
 typedef struct {
@@ -51,6 +52,7 @@ static int occupied_before;
 static const uint8_t *previous_simulation;
 static uint64_t previous_tick;
 static uint64_t retry_tick;
+static uint64_t last_audio_check;
 static uint8_t writer_in_use;
 
 static uint64_t read_qword(const uint8_t *address)
@@ -148,8 +150,10 @@ void WIN PRIVATE coupe_publish_sound(const uint8_t *simulation, uint64_t selecte
     channel->speed_mps = speed;
     channel->load = load;
     __atomic_store_n(&channel->sequence, sequence + 2, __ATOMIC_RELEASE);
-    if (entering)
+    if (occupied && (entering || tick - last_audio_check >= AUDIO_CHECK_INTERVAL)) {
+        last_audio_check = tick;
         coupe_start_audio_companion(writer_pid);
+    }
     previous_tick = tick;
     previous_simulation = simulation;
     occupied_before = occupied;

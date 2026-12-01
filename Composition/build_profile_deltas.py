@@ -349,7 +349,7 @@ def main():
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
-    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.5 archive.")
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.6 archive.")
     parser.add_argument("--tanker-icon", type=Path, help="Prepare an updated tanker archive with this store icon.")
     parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)

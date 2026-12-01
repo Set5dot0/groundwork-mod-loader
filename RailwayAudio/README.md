@@ -1,10 +1,10 @@
 # Automatic Railway Sound
 
-The railway profiles call the audio bridge from the existing native train telemetry publisher. The bridge launches the windowless sound player once per game process when No. 17 is active. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
+The railway profiles call the audio bridge from the existing native train telemetry publisher. The bridge starts the windowless sound player when No. 17 is active. While the train is active, it checks the player every two seconds and retries after a failed launch or an unexpected exit. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
 
 ## Build the patch profiles
 
-Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock 0.1.4.8 executable and a copy patched with Menu Map Selector v0.3.3. Generate the 15 Railway combinations first using `Composition/build_profile_deltas.py`, with `--symbols` set to the directory passed below. Put the standalone Railway linker symbol report in that same directory as `rail-only.json`.
+Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock 0.1.4.8 executable and a copy patched with Menu Map Selector v0.3.4. Generate the 15 Railway combinations first using `Composition/build_profile_deltas.py`, with `--symbols` set to the directory passed below. Save the selector-based Railway linker symbol report in that directory as `rail-only.json`.
 
 ```sh
 python3 RailwayAudio/build_railway_audio_profiles.py \

@@ -2,7 +2,7 @@
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.32 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.32/Groundwork_Mod_Launcher_v0.2.32.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32)
+[Download the full v0.2.32 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.32-r1/Groundwork_Mod_Launcher_v0.2.32.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32-r1)
 
 ## Install and play
 
@@ -59,13 +59,13 @@ Fuel Trailers bought in the earlier Ready-Set-Gas replacement build load as stoc
 
 ## Build from source
 
-Extract the v0.2.32 release ZIP for the matching source and mod files. With Go 1.24 or newer on Windows x64, run these commands from the extracted folder.
+The v0.2.32-r1 GitHub tag contains the source for the v0.2.32 Windows build. With Go 1.24 or newer on Windows x64, run these commands from the repository checkout or the release’s source archive.
 
 ```powershell
 cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Keep `Mods` and `Tools` from that ZIP beside the executable. The ZIP includes the build guide in `Composition/README.md` and Railway Sound source in `RailwayAudio/`.
+Extract `Mods` and `Tools` from the named Windows ZIP and keep them beside the executable. See the [composition guide](Composition/README.md) and [Railway Sound source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.

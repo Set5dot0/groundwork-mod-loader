@@ -1,4 +1,4 @@
-"""Prepare the v0.2.10 Railway sources and verified assets for the joint fixture."""
+"""Prepare the v0.2.11 Railway sources and verified assets for the joint fixture."""
 
 import argparse
 import hashlib
@@ -12,6 +12,7 @@ from zipfile import ZipFile
 ARCHIVE_SHA256 = {
     "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572",
     "948df8a37f37b98a13c979a3b7d2b520f168c973dbe658ffe0a283c76815479a",
+    "6a56a93e7ac718dc9d756af8349de81a3d675b71c521caa4e98e7af410640f63",
 }
 RAIL_SOURCE = "source/0.1.4.8/"
 RUNTIME = (
@@ -71,13 +72,13 @@ def take_asset(archive, asset, extracted_assets, work):
         if not path.is_file():
             write_member(archive, name, path)
     if sha256(path) != asset["assetSha256"]:
-        raise ValueError(f"Railway asset {name} differs from the v0.2.10 release.")
+        raise ValueError(f"Railway asset {name} differs from the v0.2.11 release.")
     return dict(asset, sourcePath=str(path.resolve()))
 
 
 def prepare(archive_path, work, extracted_assets):
     if sha256(archive_path) not in ARCHIVE_SHA256:
-        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.10 archive.")
+        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.11 archive.")
     source = work / "src"
     source.mkdir(parents=True, exist_ok=True)
     with ZipFile(archive_path) as archive:

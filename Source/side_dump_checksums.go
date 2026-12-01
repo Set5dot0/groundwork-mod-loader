@@ -1,21 +1,21 @@
 package main
 
-const sideDumpChecksum = "2014a360dd611237bae5ded2958faf90651b8ed139bec28aea8164eda45fefee"
+const sideDumpChecksum = "ba818e6e063196d6305813fc32f38b36f8f908302fb7d8c892609a65a8796ac5"
 
 var dumpCombinationChecksums = map[string]string{
-	"coupe-dump.json":                   "3cc45026c44d7aff366b4ac04009f1a96e64f11f25dcc25cfa707164ff631ef8",
-	"coupe-tanker-dump.json":            "b40b741e09af11838ebc624f397197d03d88e6d74f3acd7bd3630734c46cd2aa",
-	"rail-coupe-dump.json":              "37763bceba435f00bc34cca8d1a5ced876f275d63200c786f0695290485c755f",
-	"rail-coupe-tanker-dump.json":       "a962232030019c5bac0628178e9a2a414e613ce66fc954bd8c8884e6992f8054",
-	"rail-dump.json":                    "faa99fce7a64a407ed5b794c3cd76ac3715ee253c826fc15c26f16d430066604",
-	"rail-slots-coupe-dump.json":        "0bc433bbd9511d183c83ddbd46cb188499ae3ea5d12f2832df5c5829f207d82b",
-	"rail-slots-coupe-tanker-dump.json": "942e0a5526d0379e2a9fba3ee7be2cf1707c2a5733c760a11d266d21bfc1ae31",
-	"rail-slots-dump.json":              "753aa7cf2ab7fe20ee63c885af57c53320b886311f09d7ff946a4d839f2539d3",
-	"rail-slots-tanker-dump.json":       "8b6fa18e7857c3b1173a8600c84968e62d94c38ef4f54a04a50cdd03d78513f8",
-	"rail-tanker-dump.json":             "0176810bf6a9a59474de7eb3079cc7df17bbe067855db23816474c1f00164dd3",
-	"slots-coupe-dump.json":             "b8364129e73057894afb83480720b7bc3a1d53b49efad0704752c5099612eff1",
-	"slots-coupe-tanker-dump.json":      "0d7eb5502038fc6339357aff0aa68284a399e5b23ee1d80762e4029fe04a9bdd",
-	"slots-dump.json":                   "acaada1caa6d03c5cb387f5377a67e668fa47394d5c2bf8d6bb1767ad8a81605",
-	"slots-tanker-dump.json":            "fbdba199f8c98df9c6f225c36f979fde03db9126d5e49b9e83b88dae4774b083",
-	"tanker-dump.json":                  "ce30b5236f5a6403db5985cb287c6e6b791988b9305a02b7b42f3dd9da3d0548",
+	"coupe-dump.json":                   "836c43459e9972cb73e24fcc1f112e5145ee131caab2137d2e9ea7ccedd2614d",
+	"coupe-tanker-dump.json":            "de4094c80232ef817a98ff59c441fd8bab9ea1be2d293046adcbb6f0af9d86a8",
+	"rail-coupe-dump.json":              "a0a58408973a2013cc3789029bcc24c1e87462b79c06bca6eabfd95dfadb73b6",
+	"rail-coupe-tanker-dump.json":       "a3b943e155229da748742c3dc1a032a137bff8675a638ceeffcd5addbcf154d2",
+	"rail-dump.json":                    "34fb7901c1e0ff4230555171baa764df579ef088ef5be59e285c144fb3b83927",
+	"rail-slots-coupe-dump.json":        "934958be451e17826550d263cf309732522178b7aea25264240f90ffd63f7b86",
+	"rail-slots-coupe-tanker-dump.json": "637bfdcf75a8abbab6a233b6522bc40ef3bba8e7d2871a6284d6904dd6cba2b3",
+	"rail-slots-dump.json":              "5c96fcb88f30348f7a8c88c181b218659ce18830fc2ee26a5835fc4630d4b1fb",
+	"rail-slots-tanker-dump.json":       "6000a61f9e9d36469a5c378dfdff1076981e8eb4e4776c4e1bf9230d4331ed00",
+	"rail-tanker-dump.json":             "a57fab28db21ed78a169685fd09b564ff34724440a715863a6aaa9d424a59397",
+	"slots-coupe-dump.json":             "5563e51a6b0ef9a3d5e0140447a8847ba8589e7ab35676cb45fea7b59a01b8dd",
+	"slots-coupe-tanker-dump.json":      "ae9f6c8b9ada53551c11a07c3f5338d6a3aa890df33eb34974393fe5948e34f9",
+	"slots-dump.json":                   "a11971367238e7ed67e4920e8daa82822d6f98e32db65bbe3dd62e0673eb6432",
+	"slots-tanker-dump.json":            "094faf8ed8e7e0f01684430e301cb9a117de5a0fdd7a06cba3facdb88128ea07",
+	"tanker-dump.json":                  "bbfd63b67540505d476f48565dcad8413a8f5629f78f2729f7085247026ebbbd",
 }

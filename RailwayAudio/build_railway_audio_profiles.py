@@ -30,6 +30,7 @@ IAT = {
     "railway_audio_iat_current_pid": (0x1497F9A08, b"GetCurrentProcessId"),
     "railway_audio_iat_create_process": (0x1497F98B0, b"CreateProcessW"),
     "railway_audio_iat_close_handle": (0x1497F9BF0, b"CloseHandle"),
+    "railway_audio_iat_wait_for_process": (0x1497F9B38, b"WaitForSingleObject"),
 }
 READ = 1 << 20
 
@@ -60,13 +61,13 @@ def verify_imports(base):
     assert not entries, entries
 
 
-def compile_hook(camera, flags, code, bss, temp):
+def compile_hook(camera, flags, clock, code, bss, temp):
     sources = temp / "railway_sound_start.o"
     script = temp / "railway_sound_start.ld"
     elf = temp / "railway_sound_start.elf"
     binary = temp / "railway_sound_start.bin"
     symbols = {key: value for key, (value, _) in IAT.items()}
-    symbols.update(train_sound_camera=camera, railway_audio_telemetry_flags=flags)
+    symbols.update(train_sound_camera=camera, railway_audio_telemetry_flags=flags, train_clock=clock)
     script.write_text("\n".join(f"{key} = {value:#x};" for key, value in symbols.items()) + f"""
 SECTIONS {{
   .audio {code:#x} : {{ *(.text*) *(.rodata*) }}
@@ -265,7 +266,7 @@ def verify(parent, delta, expected, telemetry):
     print(f'{delta["kind"]}: exact forward and reverse SHA-256 verified', flush=True)
 
 
-def extend(name, parent, expected, camera, telemetry):
+def extend(name, parent, expected, camera, telemetry, clock):
     original_hash, original_size = content_hash(parent.chunks())
     assert original_hash == expected == parent.variant["outputSha256"], name
     assert original_size == parent.variant["outputSize"], name
@@ -286,7 +287,7 @@ def extend(name, parent, expected, camera, telemetry):
     # and verify the linked state fits, so the code address stays predictable.
     code_va = pe.base + align(bss_va - pe.base + 70000, pe.section_align)
     with TemporaryDirectory(prefix="railway-audio-native-") as work:
-        target, code, bss_size = compile_hook(camera, flags, code_va, bss_va, Path(work))
+        target, code, bss_size = compile_hook(camera, flags, clock, code_va, bss_va, Path(work))
     assert len(code) <= pe.section_align
     old_auth = pe.optional + 112 + 4 * 8
     insertion, certificate_size = struct.unpack_from("<II", parent.header, old_auth)
@@ -420,21 +421,18 @@ def main():
         for name in profiles:
             if name == "rail-only":
                 package = json.loads(railway.read("Rail_Patch_Data.json"))
-                base = original
             else:
                 package = json.loads((args.compatibility / (name + ".json")).read_bytes())
-                base = selector
-            input_hash = ORIGINAL if name == "rail-only" else SELECTOR
-            variant, = (item for item in package["variants"] if item["inputSha256"] == input_hash)
+            variant, = (item for item in package["variants"] if item["inputSha256"] == SELECTOR)
             native = json.loads((args.symbols / f"{name}.json").read_bytes())
             expected = variant["outputSha256"]
             camera = native["train_sound_camera"]
             telemetry = native["train_sound_telemetry"] - 0x140000000
-            parent = PublishedImage(base, package, variant, bundles)
+            parent = PublishedImage(selector, package, variant, bundles)
             if args.verify:
                 verify(parent, existing[name], expected, telemetry)
             else:
-                result.append(extend(name, parent, expected, camera, telemetry))
+                result.append(extend(name, parent, expected, camera, telemetry, native["train_clock"]))
     if args.output:
         args.output.write_text(json.dumps({"gameVersion": "0.1.4.8", "variants": result}, indent=2) + "\n")
 

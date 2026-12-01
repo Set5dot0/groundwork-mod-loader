@@ -32,3 +32,11 @@ final GLB. Both scripts take the source path followed by the output path.
 In v0.1.7, the pads sit at the wheel contact plane with the trailer
 unhitched. The native landing-leg node raises the pads by 0.42 m on hitch.
 Run `Model/set_landing_legs.py` on the v0.1.6 GLB to update its leg geometry.
+
+In v0.1.8, the chassis collider follows the frame rails and crossmembers.
+All four red rear lenses respond to the tail and brake lights. The white
+lenses turn on when the attached tractor selects reverse. Two telescoping
+hydraulic cylinders follow the bed through its full tilt.
+
+Run `Model/add_hydraulic_cylinders.py` with the v0.1.7 GLB and an output path
+to build the v0.1.8 model.
