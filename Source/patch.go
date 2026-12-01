@@ -273,7 +273,29 @@ func readNative(archive modArchive, name string) (nativeManifest, error) {
 	return manifest, err
 }
 
+func nativePatchLayout(variant nativeVariant) (binaryPatch, error) {
+	patch := binaryPatch{
+		inputHash: variant.InputSHA256, outputHash: variant.OutputSHA256,
+		inputSize: variant.InputSize, outputSize: variant.OutputSize, insertAt: variant.InsertOffset,
+	}
+	if patch.insertAt == 0 {
+		patch.insertAt = patch.inputSize
+	}
+	for _, item := range variant.Changes {
+		edit, err := decodeEdit(item.Offset, item.Before, item.After)
+		if err != nil {
+			return binaryPatch{}, err
+		}
+		patch.edits = append(patch.edits, edit)
+	}
+	return patch, nil
+}
+
 func makeNativePatch(manifest nativeManifest, variant nativeVariant, archives []modArchive) (binaryPatch, error) {
+	patch, err := nativePatchLayout(variant)
+	if err != nil {
+		return binaryPatch{}, err
+	}
 	base, err := hex.DecodeString(variant.Append)
 	if err != nil {
 		return binaryPatch{}, err
@@ -287,14 +309,7 @@ func makeNativePatch(manifest nativeManifest, variant nativeVariant, archives []
 			return binaryPatch{}, fmt.Errorf("%s failed the integrity check", variant.AppendFile)
 		}
 	}
-	patch := binaryPatch{
-		inputHash: variant.InputSHA256, outputHash: variant.OutputSHA256,
-		inputSize: variant.InputSize, outputSize: variant.OutputSize, insertAt: variant.InsertOffset,
-	}
-	if patch.insertAt == 0 {
-		patch.insertAt = patch.inputSize
-	}
-	insertionSize := int64(0)
+	var insertionSize int64
 	basePos := int64(0)
 	parts := slices.Clone(variant.ModelParts)
 	slices.SortFunc(parts, func(a, b struct {
@@ -324,13 +339,6 @@ func makeNativePatch(manifest nativeManifest, variant nativeVariant, archives []
 		insertionSize = part.OffsetInPayload + asset.size
 	}
 	patch.payload = append(patch.payload, bytesPart(base[basePos:]))
-	for _, item := range variant.Changes {
-		edit, err := decodeEdit(item.Offset, item.Before, item.After)
-		if err != nil {
-			return binaryPatch{}, err
-		}
-		patch.edits = append(patch.edits, edit)
-	}
 	return patch, nil
 }
 
@@ -492,6 +500,9 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.openRailwayAudio(dir, rail); err != nil {
 		return modCatalog{}, err
 	}
+	if err := catalog.registerQuarryRecovery(); err != nil {
+		return modCatalog{}, err
+	}
 	titanData, err := os.ReadFile(filepath.Join(dir, titanName))
 	if err != nil {
 		return modCatalog{}, err
@@ -638,9 +649,9 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 	if reverse {
 		size, expectedHash = patch.outputSize, patch.inputHash
 	}
-	payloadSize := patch.payloadSize()
+	payloadSize := patch.outputSize - patch.inputSize
 	if info.Size() != size || patch.insertAt < 0 || patch.insertAt > patch.inputSize ||
-		patch.inputSize+payloadSize != patch.outputSize {
+		payloadSize < 0 || (!reverse && patch.payloadSize() != payloadSize) {
 		return fmt.Errorf("unexpected executable size")
 	}
 	output, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)

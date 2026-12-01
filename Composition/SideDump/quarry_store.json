@@ -1,0 +1,84 @@
+{
+  "sources": [
+    "quarry_store.c",
+    "quarry_store.S",
+    "quarry_card.c"
+  ],
+  "hooks": [
+    {
+      "symbol": "quarry_store_append_hook",
+      "address": 5448494133,
+      "original": "488985c0030000"
+    },
+    {
+      "symbol": "quarry_lookup_platform_descriptor",
+      "address": 5448658703,
+      "original": "488d05825f4905c3"
+    },
+    {
+      "symbol": "quarry_store_debug_name",
+      "address": 5448495073,
+      "original": "ba08000000488d05d56c4c05"
+    },
+    {
+      "symbol": "quarry_store_card_name",
+      "address": 5448498993,
+      "original": "be08000000488d3d855d4c05"
+    },
+    {
+      "symbol": "quarry_store_detail_name",
+      "address": 5448720272,
+      "original": "41b9080000004c8d0525fd4805"
+    },
+    {
+      "symbol": "quarry_store_detail_label",
+      "address": 5448724006,
+      "original": "41b9080000004c8d058fee4805"
+    },
+    {
+      "symbol": "quarry_store_hire_policy",
+      "address": 5448732316,
+      "original": "488b9560090000"
+    },
+    {
+      "symbol": "quarry_compare_store_actions",
+      "address": 5419670395,
+      "original": "440fb64101443a4201"
+    },
+    {
+      "symbol": "quarry_preload_card_hook",
+      "address": 5430922452,
+      "original": "4883f828bf28000000"
+    },
+    {
+      "symbol": "quarry_store_card_image",
+      "address": 5448494407,
+      "original": "b816000000"
+    }
+  ],
+  "symbols": {
+    "quarry_stock_platform_row": 5537353368,
+    "quarry_stock_platform_title": 5537389762,
+    "quarry_native_store_reserve": 5524257088,
+    "quarry_store_append_resume": 5448494140,
+    "quarry_store_debug_resume": 5448495323,
+    "quarry_store_card_resume": 5448499230,
+    "quarry_store_detail_resume": 5448720656,
+    "quarry_store_detail_label_resume": 5448724400,
+    "quarry_store_hire_resume": 5448732323,
+    "quarry_compare_store_resume": 5419670404,
+    "quarry_native_load_image": 5421152496,
+    "quarry_native_drop_image": 5372337504,
+    "quarry_preload_card_resume": 5430922461,
+    "quarry_store_card_image_apply": 5448494554,
+    "quarry_store_card_image_resume": 5448494444
+  },
+  "assets": [
+    {
+      "assetFile": "Quarry_Side_Dump_Store_Card.png",
+      "sourcePath": "Quarry_Side_Dump_Store_Card.png",
+      "assetPath": "ui/store-cards/quarry-side-dump.png",
+      "assetSha256": "0188685034b155c5b0ae2bab0df6ac540e1481bea3579c7e4d0fbb71b7607702"
+    }
+  ]
+}

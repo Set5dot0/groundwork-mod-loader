@@ -17,8 +17,6 @@ enum {
     WORLD_PARCELS_OVERRIDE = 0x6864,
     WORLD_SIMULATION_AUTHORITY = 0x685c,
     TRAILER_SIZE = 0x238,
-    TRAILER_MODEL = 0x230,
-    TRAILER_PLATFORM = 1,
     TRAILER_ID = 0x48,
     TRAILER_ID_SIZE = 0x50,
     TRAILER_ROTATION = 0x178,
@@ -26,6 +24,7 @@ enum {
     TRAILER_RAMP = 0x1e4,
 };
 
+extern NATIVE int quarry_side_dump_instance(const Byte *trailer);
 extern NATIVE void quarry_native_drain_cell(Byte *, Byte *, size_t, float);
 extern NATIVE void quarry_native_summarize_bed(Byte *, const Byte *);
 extern NATIVE void quarry_native_emit_parcel(size_t *, Byte *, const Byte *);
@@ -57,14 +56,11 @@ static void put_float(Byte *address, float value) {
 }
 
 NATIVE uint64_t quarry_side_dump_key(const Byte *trailer) {
-    if (trailer[TRAILER_MODEL] != TRAILER_PLATFORM) {
+    if (!quarry_side_dump_instance(trailer)) {
         return 0;
     }
     size_t length = read_u64(trailer + TRAILER_ID_SIZE);
     const Byte *id = (const Byte *)(uintptr_t)read_u64(trailer + TRAILER_ID);
-    if (length == 0 || length > 256 || !id) {
-        return 0;
-    }
     uint64_t hash = UINT64_C(14695981039346656037);
     for (size_t index = 0; index < length; ++index) {
         hash = (hash ^ id[index]) * UINT64_C(1099511628211);

@@ -1,5 +1,5 @@
 #define QUARRY_ANIMATED_TUB 1
-/* Collision for the Quarry Side Dump platform donor. */
+/* Collision for independently purchased Quarry Side Dump trailers. */
 #include <stddef.h>
 #include <stdint.h>
 
@@ -113,11 +113,11 @@ WIN HIDDEN NativeParts *quarry_layout_boxes(NativeParts *result, const unsigned 
     /* Low frame, tub floor, right and left walls, front and rear walls.
        The upper walls are conservative upright rest-pose envelopes. */
     static const Point centers[] = {
-        {0, 1.27f, -0.176f}, {0, 1.60f, -0.10f}, {1.20f, 2.47f, -0.10f},
+        {0, 1.27f, 0.25f}, {0, 1.60f, -0.10f}, {1.20f, 2.47f, -0.10f},
         {-1.20f, 2.47f, -0.10f}, {0, 2.47f, 4.70f}, {0, 2.47f, -4.90f},
     };
     static const Point extents[] = {
-        {1.22f, 0.19f, 5.294f}, {1.15f, 0.11f, 4.92f}, {0.12f, 0.75f, 4.92f},
+        {1.22f, 0.19f, 5.72f}, {1.15f, 0.11f, 4.92f}, {0.12f, 0.75f, 4.92f},
         {0.12f, 0.75f, 4.92f}, {1.12f, 0.75f, 0.12f}, {1.12f, 0.75f, 0.12f},
     };
     const size_t count = sizeof centers / sizeof centers[0];

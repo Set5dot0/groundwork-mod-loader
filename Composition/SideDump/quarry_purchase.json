@@ -1,0 +1,28 @@
+{
+  "sources": ["quarry_purchase.c", "quarry_purchase.S"],
+  "hooks": [
+    {"symbol": "quarry_purchase_preview", "address": 5447916032, "original": "4883ec584180f804"},
+    {"symbol": "quarry_purchase_write_request", "address": 5448627471, "original": "888ff0110000"},
+    {"symbol": "quarry_purchase_read_request", "address": 5491407386, "original": "0fb698f0110000"},
+    {"symbol": "quarry_purchase_assign_id", "address": 5491407503, "original": "4189d8e8695e3900"},
+    {"symbol": "quarry_purchase_label", "address": 5491408190, "original": "488d05dbefe4034c8b04d8488d0538c3e403488b14d8"}
+  ],
+  "edits": [
+    {"address": 5491407872, "before": "48c7858426000000000000", "after": "c785882600000000000090"}
+  ],
+  "symbols": {
+    "quarry_purchase_preview_resume": 5447916040,
+    "quarry_purchase_write_resume": 5448627477,
+    "quarry_purchase_read_resume": 5491407393,
+    "quarry_purchase_assign_resume": 5491407511,
+    "quarry_purchase_label_resume": 5491408212,
+    "quarry_purchase_native_generate_id": 5495167232,
+    "quarry_purchase_native_set_find": 5499239728,
+    "quarry_purchase_native_format": 5369201984,
+    "quarry_purchase_trailer_format": 5555856692,
+    "quarry_purchase_fmt_str": 5368970736,
+    "quarry_purchase_fmt_ordinal": 5418381552,
+    "quarry_purchase_native_name_lengths": 5556743456,
+    "quarry_purchase_native_names": 5556732040
+  }
+}

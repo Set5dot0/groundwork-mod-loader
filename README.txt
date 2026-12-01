@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.5
+GROUNDWORK MOD LAUNCHER v0.2.6
 SetAName | Windows x64 | Groundwork Simulator 0.1.4.8
 
 Extract the entire ZIP and keep Mods and Tools beside Groundwork Mod
@@ -32,10 +32,14 @@ to its kingpin and press G to attach. The launcher can switch from the
 standalone v0.1.0 build if its original backup is still present or from
 the verified standalone v0.2.0 installation.
 
-Quarry Side Dump replaces the Platform Trailer in single-player. Hitch
-it to a compatible semi tractor. The trailer holds up to 22 m³ of loose
-material. Stop and engage the parking brake before using Trailer loading
-toggle to tip the bed to the left.
+Buy Quarry Side Dump for €34,000 from its own Machine Dealer listing
+alongside the original Platform Trailer. Hitch it to a compatible semi
+tractor. The trailer holds up to 22 m³ of loose material. Stop and engage
+the parking brake before using Trailer loading toggle to tip left.
+
+Trailers bought from the v0.2.5 Platform Trailer listing keep their
+Platform identities in existing saves. Unload them in v0.2.5 before
+upgrading to recover any stored material.
 
 Open Save Editor runs Groundwork Save Editor v0.1.0 as a separate tool.
 Extras/Legacy contains the original Model Spawner v0.3 and Sandbox
