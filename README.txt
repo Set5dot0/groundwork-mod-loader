@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.7
+GROUNDWORK MOD LAUNCHER v0.2.8
 SetAName | Windows x64 | Groundwork Simulator 0.1.4.8
 
 Extract the entire ZIP and keep Mods and Tools beside Groundwork Mod
@@ -22,17 +22,16 @@ Railway Shuttle builds MAIN MAP v2 - Perimeter Railway (Loading Stops)
 from either verified stock MAIN MAP v2 revision, including the revised
 7b6952967f08 map. Existing verified Loading Stops maps are retained for
 current saves. Other stock revisions retain both bundled quarry maps.
-Railway Sound starts
-automatically when No. 17 loads. This works from the launcher or Steam
+Railway Sound starts automatically when No. 17 loads. This works from the launcher or Steam
 after applying Railway Shuttle. Press 0 on the top number row while in
 the cab to blow the whistle. Paydirt Slots and Orange Lambo can be
 bought in the Machine Dealer.
 
-Ready-Set-Gas Semi appears as Fuel Trailer in the Machine Dealer. It
+Ready-Set-Gas Semi has its own row in the Machine Dealer. It
 holds 25,000 L of the game's diesel fuel. Back a TT-64, TT-44C or TT-66
-to its kingpin and press G to attach. The launcher can switch from the
-standalone v0.1.0 build if its original backup is still present or from
-the verified standalone v0.2.0 installation.
+to its kingpin and press G to attach. An older standalone v0.2.1 installation can update using its
+original executable backup. Previously bought Fuel Trailers stay stock
+and may lose any saved fuel above 4,000 L.
 
 Buy Quarry Side Dump for €34,000 from its own Machine Dealer listing
 alongside the original Platform Trailer. Hitch it to a compatible semi

@@ -1,10 +1,7 @@
-Groundwork Mod Launcher v0.2.7 map compatibility update
+Groundwork Mod Launcher v0.2.8 MAIN MAP v2 compatibility
 
-Baseline: the canonical Groundwork_Mod_Launcher_v0.2.6.zip package. This
-update embeds Railway Shuttle v0.2.8, preserving its executable patches,
-models, sound files and existing railway identities. It retains canonical
-Quarry Side Dump v0.1.2, all combined executable profiles, and recovery of
-earlier Quarry Side Dump profiles.
+The launcher embeds Railway Shuttle v0.2.8 and preserves its native patches,
+models, sound files and existing railway identities.
 
 Loading Stops now selects a pinned delta for either stock MAIN MAP archive:
 

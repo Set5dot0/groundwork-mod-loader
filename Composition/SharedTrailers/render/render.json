@@ -1,0 +1,15 @@
+{
+  "sources": ["combined_trailer_render.S"],
+  "hooks": [
+    {
+      "symbol": "combined_trailer_capture_model_identity",
+      "address": 5440422582,
+      "original": "44888d6d010000"
+    },
+    {
+      "symbol": "combined_trailer_select_model_path",
+      "address": 5440423205,
+      "original": "488d0514d9d405"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "sources": ["purchase.S"],
+  "hooks": [
+    {
+      "address": 5448627471,
+      "original": "888ff0110000",
+      "symbol": "shared_trailer_write_request"
+    },
+    {
+      "address": 5491407386,
+      "original": "0fb698f0110000",
+      "symbol": "shared_trailer_read_request"
+    },
+    {
+      "address": 5491407503,
+      "original": "4189d8e8695e3900",
+      "symbol": "shared_trailer_assign_id"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Combined profile source
 
-The profile builder composes Railway Shuttle v0.2.7, Paydirt Slots v0.1.1,
-Orange Lambo, Ready-Set-Gas Semi v0.2.1 and Quarry Side Dump v0.1.2
+The profile builder composes Railway Shuttle v0.2.8, Paydirt Slots v0.1.2,
+Orange Lambo, Ready-Set-Gas Semi v0.3.0 and Quarry Side Dump v0.1.2
 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
@@ -57,6 +57,10 @@ module JSON files. Pass the modules in this order.
 
 Append `-dump` to a combination to include Quarry Side Dump. Use
 `--profile dump` to build its standalone stock and selector variants.
+
+With both distinct trailers selected, the builder uses `SharedTrailers/`
+for the native delivery and rendering entry points shared by both mods.
+Single-trailer profiles use the individual module hooks.
 
 Reconstruct and verify the output hashes without writing game files.
 

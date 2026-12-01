@@ -271,7 +271,10 @@ func (install installation) buildExecutable(change fileChange, before, after str
 }
 
 func managedFileMatches(file managedFile, hash string) bool {
-	return hash == file.hash || (file.name == railwayAudioDir+"RailwaySound.json" &&
+	if file.name == railwayAudioDir+"RailwaySound.json" && earlierTankerRailwayConfigs[hash] {
+		return true
+	}
+	return hash == file.hash || (file.name == "Paydirt_Slots/PaydirtSlots.exe" && hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb") || (file.name == railwayAudioDir+"RailwaySound.json" &&
 		(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
 			hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||
 			hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||

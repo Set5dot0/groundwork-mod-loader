@@ -15,6 +15,7 @@ from build_combination import (
 from pe_tools import ORIGINAL_SHA256, PE, SELECTOR_SHA256, align, assert_no_relocations, sha256
 from rail.prepare_rail import prepare
 from tanker import prepare_tanker
+from share_trailers import compose_distinct_trailers
 
 SOURCE = Path(__file__).resolve().parent
 BASE_PROFILE_NAMES = (
@@ -223,10 +224,18 @@ def product_assets(slots, coupe):
             (coupe/"Orange_Road_Coupe_Store_Card.png", "ui/store-cards/orange-road-coupe.png", "cd51f8d29774fead37d1eda2f6ea1a5e2e1d021562c1e0095abe02baaad3c4db"),
         ]
     if slots:
-        combined += [
-            (slots/"Paydirt_Cabinet_Groundwork.glb", "models/map/quarry/paydirt-cabinet.glb", "c82a78b892ffb89847da106465a307cc8cf6b024b0858344c0addd84731d3ce0"),
-            (slots/"Paydirt_Dealer_Card.png", "ui/store-cards/paydirt-cabinet.png", "bfceebf9ff2123ad03b8208f2a576f51cef4f05a9b6850aabece1aba4acd821d"),
-        ]
+        manifest = json.loads((slots/"Paydirt_Patch_Data.json").read_text())
+        asset_paths = {
+            "Paydirt_Cabinet_Groundwork.glb": "models/map/quarry/paydirt-cabinet.glb",
+            "Paydirt_Dealer_Card.png": "ui/store-cards/paydirt-cabinet.png",
+        }
+        for item in manifest["assets"]:
+            name = item["assetFile"]
+            if asset_paths.pop(name, None) != item["assetPath"]:
+                raise ValueError(f"Unexpected Paydirt asset {name!r}.")
+            combined.append((slots/name, item["assetPath"], item["assetSha256"]))
+        if asset_paths:
+            raise ValueError("The Paydirt release is missing native assets.")
     return {
         "assets": [
             {"assetFile": path.name, "assetPath": key, "assetSha256": expected, "sourcePath": str(path)}
@@ -256,6 +265,7 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
         modules += [
             SOURCE/"dealer/dealer.json", SOURCE/"vehicles/vehicles.json",
             slots/"Source/Bridge/bridge.json", economy/"paydirt_economy.json",
+            slots/"Source/Cabinet/paydirt_hitch.json",
         ]
     elif use_slots:
         cabinet = slots/"Source/Cabinet"
@@ -268,9 +278,11 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
     modules.append(assets)
-    if use_tanker:
+    if use_tanker and use_dump:
+        modules.extend(compose_distinct_trailers(tanker, dump_modules, temporary))
+    elif use_tanker:
         modules.append(tanker)
-    if use_dump:
+    elif use_dump:
         modules.extend(dump_modules)
     return modules
 
@@ -285,7 +297,7 @@ def main():
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
-    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.2.1 archive.")
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.0 archive.")
     parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
