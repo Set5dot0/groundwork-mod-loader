@@ -12,6 +12,11 @@ import (
 
 const installDirName = ".groundwork-mod-launcher"
 
+const (
+	legacySilverpineMapName = "assets/maps/Silverpine_Reach_v2.4.groundwork-simulator-map"
+	legacySilverpineMapHash = "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a"
+)
+
 type fileChange struct {
 	Name   string `json:"name"`
 	Before string `json:"before"`
@@ -146,6 +151,11 @@ func (install installation) validChange(change fileChange) bool {
 	}
 	if change.Name == railwayMainMapName {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
+	}
+	// Older launchers could include this map in an interrupted transaction.
+	if change.Name == legacySilverpineMapName {
+		return (change.Before == "" || change.Before == legacySilverpineMapHash) &&
+			(change.After == "" || change.After == legacySilverpineMapHash)
 	}
 	for _, file := range install.catalog.files {
 		if change.Name == file.name {

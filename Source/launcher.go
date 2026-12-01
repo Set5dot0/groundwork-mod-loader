@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.27"
+const launcherVersion = "0.2.28"
 
 type Mod struct {
 	ID          string

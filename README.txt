@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.27
+GROUNDWORK MOD LAUNCHER v0.2.28
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -25,7 +25,8 @@ Ready-Set-Gas Semi v0.3.5, and Quarry Side Dump v0.1.7.
 
 Silverpine Reach v2.6 has smoother slopes at the former pads and rutted
 roads in three areas. Choose v2.6 under New Game for the updated terrain.
-Enable Silverpine Reach to keep its v2.4 map available to older saves.
+The launcher installs only v2.6. Existing v2.4 copies remain available
+for saves made on that version.
 
 Find the maps under New Game. The Loading Stops railway route works with
 both supported MAIN MAP v2 revisions. No. 17's sound starts when the

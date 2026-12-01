@@ -507,8 +507,6 @@ func openCatalog(dir string) (modCatalog, error) {
 	packagedMaps := []struct{ modID, name, hash string }{
 		{titanID, "Titan_Canyon_v0.36.groundwork-simulator-map", "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"},
 		{silverID, "Silverpine_Reach_v2.6.groundwork-simulator-map", "6cb21466d1d99c33c3ebb30179cad97c4037d07f007c89c225ec6a4c47895022"},
-		// Existing v2.4 saves still refer to that map identity and filename.
-		{silverID, "Silverpine_Reach_v2.4.groundwork-simulator-map", "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a"},
 	}
 	for _, item := range packagedMaps {
 		data, err := os.ReadFile(filepath.Join(dir, item.name))
