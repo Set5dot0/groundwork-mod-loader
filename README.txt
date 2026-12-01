@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.24
+GROUNDWORK MOD LAUNCHER v0.2.25
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -19,9 +19,13 @@ Later game executables need matching patches.
 
 INCLUDED MODS
 
-Menu Map Selector v0.3.3, Titan Canyon v0.36, Silverpine Reach v2.4,
+Menu Map Selector v0.3.3, Titan Canyon v0.36, Silverpine Reach v2.6,
 Railway Shuttle v0.2.10, Paydirt Slots v0.1.6, Orange Lambo v0.1.8,
 Ready-Set-Gas Semi v0.3.5, and Quarry Side Dump v0.1.7.
+
+Silverpine Reach v2.6 has smoother slopes at the former pads and rutted
+roads in three areas. Choose v2.6 under New Game for the updated terrain.
+Enable Silverpine Reach to keep its v2.4 map available to older saves.
 
 Find the maps under New Game. The Loading Stops railway route works with
 both supported MAIN MAP v2 revisions. No. 17's sound starts when the

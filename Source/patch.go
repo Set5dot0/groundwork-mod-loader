@@ -398,8 +398,6 @@ func openCatalog(dir string) (modCatalog, error) {
 	const slotsChecksum = "c19f095424c9d0cf077b51cc70f6d49f2c4dce5266bb5d85c104ac6af6cf486e"
 	const coupeChecksum = "379d44df09b32e8431017c281724af00649bcab5db0036ccccaabf91c530277f"
 	const tankerChecksum = "c0f63f8cb44054e2fb4f1c68ecbbf8310ea43cfe1876faa6513ac1034a53a1e3"
-	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
-	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err
@@ -506,18 +504,19 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.registerQuarryRecovery(); err != nil {
 		return modCatalog{}, err
 	}
-	titanData, err := os.ReadFile(filepath.Join(dir, titanName))
-	if err != nil {
-		return modCatalog{}, err
+	packagedMaps := []struct{ modID, name, hash string }{
+		{titanID, "Titan_Canyon_v0.36.groundwork-simulator-map", "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"},
+		{silverID, "Silverpine_Reach_v2.6.groundwork-simulator-map", "6cb21466d1d99c33c3ebb30179cad97c4037d07f007c89c225ec6a4c47895022"},
+		// Existing v2.4 saves still refer to that map identity and filename.
+		{silverID, "Silverpine_Reach_v2.4.groundwork-simulator-map", "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a"},
 	}
-	silverData, err := os.ReadFile(filepath.Join(dir, silverName))
-	if err != nil {
-		return modCatalog{}, err
+	for _, item := range packagedMaps {
+		data, err := os.ReadFile(filepath.Join(dir, item.name))
+		if err != nil {
+			return modCatalog{}, err
+		}
+		catalog.files = append(catalog.files, managedFile{item.modID, "assets/maps/" + item.name, item.hash, data})
 	}
-	catalog.files = append(catalog.files,
-		managedFile{titanID, "assets/maps/" + titanName, "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed", titanData},
-		managedFile{silverID, "assets/maps/" + silverName, "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a", silverData},
-	)
 	railMaps := []struct{ name, hash string }{
 		{"Flat_Railway_No_17_Freight.groundwork-simulator-map", "9978c1cce529f2ea735de74e255706dd542987495e7adb68753d1439b97ee827"},
 		{"Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map", "ccaa5fd888afb4354a50456a99ed64133a26506bd63eee894e3db8ff019777d6"},
