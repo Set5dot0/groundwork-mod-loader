@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from itertools import combinations
 import json
 import mmap
 from pathlib import Path
@@ -16,11 +17,18 @@ from rail.prepare_rail import prepare
 from tanker import prepare_tanker
 
 SOURCE = Path(__file__).resolve().parent
-PROFILE_NAMES = (
+BASE_PROFILE_NAMES = (
     "rail-slots", "rail-coupe", "slots-coupe", "rail-slots-coupe",
     "rail-tanker", "slots-tanker", "coupe-tanker", "rail-slots-tanker",
     "rail-coupe-tanker", "slots-coupe-tanker", "rail-slots-coupe-tanker",
 )
+OTHER_NATIVE_MODS = ("rail", "slots", "coupe", "tanker")
+DUMP_PROFILE_NAMES = tuple(
+    "-".join((*mods, "dump"))
+    for count in range(len(OTHER_NATIVE_MODS) + 1)
+    for mods in combinations(OTHER_NATIVE_MODS, count)
+)
+PROFILE_NAMES = (*BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
 
 
 def stream_image(base, edits, start, payload):
@@ -227,18 +235,20 @@ def product_assets(slots, coupe):
     }
 
 
-def profile_modules(name, slots, coupe, rail, tanker, temporary):
+def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()):
     selection = name.split("-")
     use_rail, use_slots, use_coupe, use_tanker = (
         entry in selection for entry in ("rail", "slots", "coupe", "tanker")
     )
+    use_dump = "dump" in selection
     for selected, input_path in (
         (use_rail, rail), (use_slots, slots), (use_coupe, coupe), (use_tanker, tanker),
+        (use_dump, dump_modules),
     ):
-        if selected and input_path is None:
+        if selected and not input_path:
             raise ValueError(f"Inputs are missing for profile {name}.")
     modules = [rail] if use_rail else []
-    if use_tanker and not (use_slots or use_coupe):
+    if (use_tanker or use_dump) and not (use_slots or use_coupe):
         modules.insert(0, SOURCE/"reader.json")
     if use_slots and use_coupe:
         modules.insert(0, SOURCE/"reader.json")
@@ -257,7 +267,12 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary):
         modules += module_order(coupe/"Source")
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
-    return [*modules, assets, tanker] if use_tanker else [*modules, assets]
+    modules.append(assets)
+    if use_tanker:
+        modules.append(tanker)
+    if use_dump:
+        modules.extend(dump_modules)
+    return modules
 
 
 def main():
@@ -271,6 +286,7 @@ def main():
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
     parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.2.1 archive.")
+    parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
     parser.add_argument("--profile", action="append", choices=PROFILE_NAMES, required=True)
@@ -285,6 +301,7 @@ def main():
         return args.symbols/f"{name}.json" if args.symbols else None
     slots = args.slots.resolve() if args.slots else None
     coupe = args.coupe.resolve() if args.coupe else None
+    dump_modules = [path.resolve(strict=True) for path in args.dump_module or ()]
     with TemporaryDirectory(prefix="groundwork-deltas-", dir=args.staging) as path:
         work = Path(path)
         rail = args.railway_manifest.resolve() if args.railway_manifest else None
@@ -293,7 +310,7 @@ def main():
             rail = work/"rail/rail_modules.json"
         tanker = prepare_tanker(args.tanker_zip.resolve(), work) if args.tanker_zip else None
         for profile in args.profile:
-            modules = profile_modules(profile, slots, coupe, rail, tanker, work)
+            modules = profile_modules(profile, slots, coupe, rail, tanker, work, dump_modules)
             selected_output = output/f"{profile}.json"
             if args.selector_exe:
                 build_delta(

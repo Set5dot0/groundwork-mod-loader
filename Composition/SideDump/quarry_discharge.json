@@ -1,0 +1,17 @@
+{
+  "sources": ["quarry_discharge.S", "quarry_discharge.c"],
+  "hooks": [{
+    "address": 5489952094,
+    "original": "e81d8d0700",
+    "symbol": "quarry_discharge_before_parcels",
+    "transfer": "call"
+  }],
+  "symbols": {
+    "quarry_native_advance_parcels": 5490446976,
+    "quarry_native_drain_cell": 5495325264,
+    "quarry_native_summarize_bed": 5495331216,
+    "quarry_native_emit_parcel": 5494801712,
+    "quarry_native_material_speed_factors": 5556733684,
+    "quarry_native_material_spread_factors": 5555236784
+  }
+}

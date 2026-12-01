@@ -1,7 +1,8 @@
 # Combined profile source
 
 The profile builder composes Railway Shuttle v0.2.7, Paydirt Slots v0.1.1,
-Orange Lambo and Ready-Set-Gas Semi v0.2.1 for Groundwork Simulator 0.1.4.8.
+Orange Lambo, Ready-Set-Gas Semi v0.2.1 and Quarry Side Dump v0.1.1
+for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
 references the existing mod ZIP assets by filename and SHA-256.
@@ -43,6 +44,17 @@ The shared reader resolves all model paths. The tanker module supplies its
 capacity, semi-trailer rig, fifth-wheel and fuel quote changes. Railway
 reserves Shift+F6 and Shift+F7 for Paydirt's panel in combined builds.
 
+For Quarry Side Dump, copy the `Composition/SideDump` source folder to a
+build directory. Extract `Quarry_Side_Dump.glb` from `Mods/sidedump.zip`
+beside the module JSON files. Pass the three modules in link order:
+
+1. `--dump-module /path/to/SideDump/quarry_side_dump_foundation.json`
+2. `--dump-module /path/to/SideDump/quarry_side_dump_capture.json`
+3. `--dump-module /path/to/SideDump/quarry_discharge.json`
+
+Append `-dump` to a combination to include Quarry Side Dump. Use
+`--profile dump` to build its standalone stock and selector variants.
+
 Reconstruct and verify the output hashes without writing game files.
 
 ```sh
@@ -52,5 +64,6 @@ python3 -B verify_profile_deltas.py \
   --archive /path/to/slots.zip \
   --archive /path/to/coupe.zip \
   --archive /path/to/tanker.zip \
+  --archive /path/to/sidedump.zip \
   profiles/*.json
 ```

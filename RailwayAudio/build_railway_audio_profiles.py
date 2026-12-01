@@ -349,6 +349,7 @@ def main():
     parser.add_argument("--coupe", type=Path, required=True)
     parser.add_argument("--compatibility", type=Path, required=True)
     parser.add_argument("--tanker", type=Path, help="Include this verified Ready-Set-Gas archive.")
+    parser.add_argument("--side-dump", type=Path, help="Include this verified Quarry Side Dump archive.")
     parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each Railway profile, including rail-only.json.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Build the audio transitions.")
@@ -371,6 +372,12 @@ def main():
         if args.tanker:
             archives.append(stack.enter_context(ZipFile(args.tanker)))
             profiles += TANKER_PROFILES
+        if args.side_dump:
+            archives.append(stack.enter_context(ZipFile(args.side_dump)))
+            profiles += tuple(
+                "rail-dump" if name == "rail-only" else name + "-dump"
+                for name in profiles
+            )
         bundles = {name: archive for archive in archives for name in archive.namelist()}
         existing = {}
         if args.verify:

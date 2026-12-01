@@ -25,6 +25,7 @@ const (
 	slotsID     = "paydirt-slots"
 	coupeID     = "orange-road-coupe"
 	tankerID    = "ready-set-gas-semi"
+	dumpID      = "quarry-side-dump"
 )
 
 type menuManifest struct {
@@ -122,7 +123,7 @@ type modCatalog struct {
 }
 
 type profile struct {
-	menu, railway, slots, coupe, tanker bool
+	menu, railway, slots, coupe, tanker, dump bool
 }
 
 func digest(data []byte) string {
@@ -411,6 +412,10 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err != nil {
 		return modCatalog{}, err
 	}
+	dump, err := openModArchive(dir, "sidedump.zip", sideDumpChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
 
 	menu, err := openMenu(menuArchive)
 	if err != nil {
@@ -474,7 +479,14 @@ func openCatalog(dir string) (modCatalog, error) {
 		catalog.olderTanker[variant.OutputSHA256] = variant.InputSHA256
 	}
 
-	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker}); err != nil {
+	dumpManifest, err := readNative(dump, "Quarry_Side_Dump_Patch.json")
+	if err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.addProfiles(dumpManifest, []modArchive{dump}, profile{dump: true}); err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker, dump}); err != nil {
 		return modCatalog{}, err
 	}
 	if err := catalog.openRailwayAudio(dir, rail); err != nil {
@@ -516,11 +528,13 @@ func openCatalog(dir string) (modCatalog, error) {
 	return catalog, err
 }
 
+type compatibilityFile struct {
+	file string
+	key  profile
+}
+
 func (catalog modCatalog) openCombinations(dir string, archives []modArchive) error {
-	combinations := []struct {
-		file string
-		key  profile
-	}{
+	combinations := []compatibilityFile{
 		{"rail-slots.json", profile{railway: true, slots: true}},
 		{"rail-coupe.json", profile{railway: true, coupe: true}},
 		{"slots-coupe.json", profile{slots: true, coupe: true}},
@@ -533,9 +547,14 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 		{"slots-coupe-tanker.json", profile{slots: true, coupe: true, tanker: true}},
 		{"rail-slots-coupe-tanker.json", profile{railway: true, slots: true, coupe: true, tanker: true}},
 	}
+	combinations = append(combinations, dumpCombinations()...)
 	for _, combo := range combinations {
 		path := filepath.Join(dir, "Compatibility", combo.file)
-		if err := verifyFile(path, combinationChecksums[combo.file]); err != nil {
+		expected := combinationChecksums[combo.file]
+		if combo.key.dump {
+			expected = dumpCombinationChecksums[combo.file]
+		}
+		if err := verifyFile(path, expected); err != nil {
 			return fmt.Errorf("verify %s: %w", combo.file, err)
 		}
 		var manifest nativeManifest
@@ -547,6 +566,29 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 		}
 	}
 	return nil
+}
+
+func dumpCombinations() []compatibilityFile {
+	const railFlag, slotsFlag, coupeFlag, tankerFlag = 1, 2, 4, 8
+	names := [...]string{"rail", "slots", "coupe", "tanker"}
+	combinations := make([]compatibilityFile, 0, 15)
+	for flags := 1; flags < 1<<len(names); flags++ {
+		var parts []string
+		for bit, name := range names {
+			if flags&(1<<bit) != 0 {
+				parts = append(parts, name)
+			}
+		}
+		key := profile{
+			railway: flags&railFlag != 0,
+			slots:   flags&slotsFlag != 0,
+			coupe:   flags&coupeFlag != 0,
+			tanker:  flags&tankerFlag != 0,
+			dump:    true,
+		}
+		combinations = append(combinations, compatibilityFile{strings.Join(parts, "-") + "-dump.json", key})
+	}
+	return combinations
 }
 
 func (catalog modCatalog) knows(hash string) bool {
@@ -658,6 +700,7 @@ func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 		slots:   slices.Contains(selected, slotsID),
 		coupe:   slices.Contains(selected, coupeID),
 		tanker:  slices.Contains(selected, tankerID),
+		dump:    slices.Contains(selected, dumpID),
 	}
 	key.menu = key.menu || key.railway
 	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {

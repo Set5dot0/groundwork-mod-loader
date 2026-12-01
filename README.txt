@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.4
+GROUNDWORK MOD LAUNCHER v0.2.5
 SetAName | Windows x64 | Groundwork Simulator 0.1.4.8
 
 Extract the entire ZIP and keep Mods and Tools beside Groundwork Mod
@@ -6,16 +6,17 @@ Launcher.exe. Close the game, open the launcher, and select the Steam
 installation or browse for its game.exe.
 
 Select Menu Map Selector, Titan Canyon, Silverpine Reach, Railway
-Shuttle, Paydirt Slots, Orange Lambo or Ready-Set-Gas Semi. Click Play
-Groundwork.
+Shuttle, Paydirt Slots, Orange Lambo, Ready-Set-Gas Semi or Quarry Side
+Dump. Click Play Groundwork.
 Apply switches the files without starting the game. Play Vanilla
 restores the verified original game executable and removes the managed
 mod files. The launcher remembers your previous mod selections.
 
 Titan Canyon, Silverpine Reach and Railway Shuttle require Menu Map
-Selector. Railway Shuttle, Paydirt Slots, Orange Lambo and Ready-Set-Gas
-Semi can run together. Use a new slot when starting a custom map and
-enable the matching mods before opening an existing modded save.
+Selector. Railway Shuttle, Paydirt Slots, Orange Lambo, Ready-Set-Gas
+Semi and Quarry Side Dump can run together. Use a new slot when
+starting a custom map and enable the matching mods before opening an
+existing modded save.
 
 Railway Shuttle builds MAIN MAP v2 - Perimeter Railway (Loading Stops)
 from your installation's stock MAIN MAP v2 when the source map matches
@@ -30,6 +31,11 @@ holds 25,000 L of the game's diesel fuel. Back a TT-64, TT-44C or TT-66
 to its kingpin and press G to attach. The launcher can switch from the
 standalone v0.1.0 build if its original backup is still present or from
 the verified standalone v0.2.0 installation.
+
+Quarry Side Dump replaces the Platform Trailer in single-player. Hitch
+it to a compatible semi tractor. The trailer holds up to 22 m³ of loose
+material. Stop and engage the parking brake before using Trailer loading
+toggle to tip the bed to the left.
 
 Open Save Editor runs Groundwork Save Editor v0.1.0 as a separate tool.
 Extras/Legacy contains the original Model Spawner v0.3 and Sandbox

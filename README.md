@@ -2,7 +2,7 @@
 
 A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.8** single-player mods.
 
-[Download v0.2.4 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.4) · [Launcher source](Source/) · [Combined patch source](Composition/)
+[Download v0.2.5 in Releases](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.5) · [Launcher source](Source/) · [Combined patch source](Composition/)
 
 | Launcher option | Included version | Where to find it |
 | --- | --- | --- |
@@ -13,12 +13,13 @@ A portable Windows x64 launcher for **Groundwork Simulator 0.1.4.8** single-play
 | Paydirt Slots | 0.1.1 | Machine Dealer, €1,000 |
 | Orange Lambo | 0.1.2 campaign | Machine Dealer, €100,000 |
 | Ready-Set-Gas Semi | 0.2.1 | Machine Dealer, Fuel Trailer |
+| Quarry Side Dump | 0.1.1 | Machine Dealer, Quarry Side Dump |
 
-The seven toggles work in one installation. Railway Shuttle, Paydirt Slots, Orange Lambo and Ready-Set-Gas Semi use verified combined executable patches when selected together. The two custom maps and Railway Shuttle enable Menu Map Selector automatically.
+The eight toggles work in one installation. Railway Shuttle, Paydirt Slots, Orange Lambo, Ready-Set-Gas Semi and Quarry Side Dump use combined executable patches when selected together. The two custom maps and Railway Shuttle enable Menu Map Selector automatically.
 
 ## Run the launcher
 
-1. Extract the complete v0.2.4 ZIP. Keep `Mods` and `Tools` beside `Groundwork Mod Launcher.exe`.
+1. Extract the complete v0.2.5 ZIP. Keep `Mods` and `Tools` beside `Groundwork Mod Launcher.exe`.
 2. Close the game, open the launcher and select your Steam installation. Browse to its `game.exe` if detection misses it.
 3. Choose mods and click **Play Groundwork**. **Apply** switches the mod files and saves your choices. **Play Vanilla** restores the verified stock executable and removes the managed mod files, with your choices available for next time.
 4. Use an appropriate single-player save. Start a new slot for a custom map. Re-enable that map before opening the matching save.
@@ -26,6 +27,8 @@ The seven toggles work in one installation. Railway Shuttle, Paydirt Slots, Oran
 Railway Shuttle includes both quarry maps. It also builds Loading Stops when your installation's stock MAIN MAP v2 matches the verified source map. Sound starts automatically when No. 17 loads, including when you launch from Steam after applying Railway Shuttle. Press **0** on the top number row while in the cab to blow the whistle. **Open Save Editor** starts the separate Save Editor v0.1.0.
 
 Ready-Set-Gas Semi replaces the Fuel Trailer with a 25,000 L diesel tanker. Back a TT-64, TT-44C or TT-66 up to the kingpin and press **G** to attach.
+
+Quarry Side Dump replaces the Platform Trailer in single-player. Hitch it to a compatible semi tractor. The trailer holds up to 22 m³ of loose material. Stop and engage the parking brake before using **Trailer loading toggle** to tip the bed to the left.
 
 The release ZIP also includes Model Spawner v0.3 and Sandbox Controls v0.1 in `Extras/Legacy`, with their original instructions for the supported **0.1.3.3** builds.
 
@@ -40,4 +43,4 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from an extracted v0.2.4 package beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages. The [railway audio source](RailwayAudio/) covers the automatic sound bridge and sound player.
+Copy `Mods` and `Tools` from an extracted v0.2.5 package beside the executable. The [composition guide](Composition/README.md) covers rebuilding the multi-mod patches from your game installation and the original mod packages. The [railway audio source](RailwayAudio/) covers the automatic sound bridge and sound player.
