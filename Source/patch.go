@@ -119,7 +119,7 @@ type modCatalog struct {
 	olderRailway  []string
 	olderTanker   map[string]string
 	railMapHelper []byte
-	railMapDelta  []byte
+	railMapDeltas map[string][]byte
 }
 
 type profile struct {
@@ -394,7 +394,7 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "d5e0006059204a2adbb1199912c80178822a9e44865b7fe9a3ef465c67062602"
-	const railChecksum = "ed285090a97416b5d1abdd396deb5b07211017a65c1d28bd1902bb4a9b72f5c8"
+	const railChecksum = "dfc0bd3399b80282ce6a83156aec46878e3a18e9eca430f22c0a88fae96a7ed9"
 	const slotsChecksum = "eab9d6f85415abccbf25b8c1e459360d874f0f953e76c62dadf54ddf8b569e84"
 	const coupeChecksum = "8a38ead3c2d3893d18902f861dcb635f0b7d74319c5e34d75cd97f1ddcbb0229"
 	const tankerChecksum = "a9e58baf5e6f5be58b8a83b4abac3dd6c1f981e0e02a23aa9672bdedba853247"
@@ -535,8 +535,18 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err != nil {
 		return modCatalog{}, err
 	}
-	catalog.railMapDelta, err = rail.read("Main_Perimeter_Loading_Stops_Map_Delta.json")
-	return catalog, err
+	catalog.railMapDeltas = make(map[string][]byte)
+	for _, revision := range railwayMapRevisions {
+		data, err := rail.read(revision.deltaName)
+		if err != nil {
+			return modCatalog{}, err
+		}
+		if digest(data) != revision.deltaHash {
+			return modCatalog{}, fmt.Errorf("the Railway Shuttle map delta failed verification: %s", revision.deltaName)
+		}
+		catalog.railMapDeltas[revision.stockHash] = data
+	}
+	return catalog, nil
 }
 
 type compatibilityFile struct {

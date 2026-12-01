@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.6
+GROUNDWORK MOD LAUNCHER v0.2.7
 SetAName | Windows x64 | Groundwork Simulator 0.1.4.8
 
 Extract the entire ZIP and keep Mods and Tools beside Groundwork Mod
@@ -19,8 +19,10 @@ starting a custom map and enable the matching mods before opening an
 existing modded save.
 
 Railway Shuttle builds MAIN MAP v2 - Perimeter Railway (Loading Stops)
-from your installation's stock MAIN MAP v2 when the source map matches
-the verified terrain. Both quarry maps are bundled. Railway Sound starts
+from either verified stock MAIN MAP v2 revision, including the revised
+7b6952967f08 map. Existing verified Loading Stops maps are retained for
+current saves. Other stock revisions retain both bundled quarry maps.
+Railway Sound starts
 automatically when No. 17 loads. This works from the launcher or Steam
 after applying Railway Shuttle. Press 0 on the top number row while in
 the cab to blow the whistle. Paydirt Slots and Orange Lambo can be
