@@ -1,7 +1,7 @@
 # Combined profile source
 
-The profile builder composes Railway Shuttle v0.2.6, Paydirt Slots v0.1.0,
-Orange Lambo and Ready-Set-Gas Semi v0.2.0 for Groundwork Simulator 0.1.4.7.
+The profile builder composes Railway Shuttle v0.2.7, Paydirt Slots v0.1.1,
+Orange Lambo and Ready-Set-Gas Semi v0.2.1 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
 references the existing mod ZIP assets by filename and SHA-256.
@@ -9,8 +9,8 @@ references the existing mod ZIP assets by filename and SHA-256.
 Use Python 3.11 or newer, GCC and GNU binutils on x86-64 Linux or WSL.
 Extract Paydirt Slots and Orange Lambo to separate folders. The builder reads
 the Railway Shuttle and Ready-Set-Gas Semi ZIPs directly. Railway profiles
-use a copy of your Groundwork Simulator 0.1.4.7 game.exe with Menu Map
-Selector v0.3.2 applied. Pass `--stock-exe` to include a stock variant in
+use a copy of your Groundwork Simulator 0.1.4.8 game.exe with Menu Map
+Selector v0.3.3 applied. Pass `--stock-exe` to include a stock variant in
 each profile without Railway.
 
 ```sh

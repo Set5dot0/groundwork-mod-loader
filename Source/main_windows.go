@@ -334,7 +334,7 @@ func (window *launcherWindow) layout() {
 	window.button("Browse…", idBrowse, 438, 108, 100, 29)
 	window.button("Detect Steam", idDetect, 550, 108, 128, 29)
 	window.label("Mods", 31, 161, 52, 22, window.semibold)
-	window.label("Groundwork Simulator 0.1.4.7 • Apply changes with the game closed.", 83, 161, 558, 22, window.bodyFont)
+	window.label("Groundwork Simulator "+gameVersion+" • Apply changes with the game closed.", 83, 161, 558, 22, window.bodyFont)
 
 	selected := make(map[string]bool, len(window.launcher.Selected))
 	for _, id := range window.launcher.Selected {

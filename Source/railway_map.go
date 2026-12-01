@@ -39,12 +39,17 @@ func (catalog modCatalog) railwayMainMap(root string) (managedFile, error) {
 	if active != "" {
 		return loadRailwayMainMap(destination)
 	}
+	source := filepath.Join(filepath.Dir(destination), railwayStockMapName)
+	sourceHash, err := currentHash(source)
+	if err != nil {
+		return managedFile{}, err
+	}
+	if sourceHash != railwayStockMapHash {
+		// The two bundled quarry maps are available independently of this overlay.
+		return managedFile{}, nil
+	}
 	if digest(catalog.railMapHelper) != railwayMapHelperHash || digest(catalog.railMapDelta) != railwayMapDeltaHash {
 		return managedFile{}, errors.New("the Railway Shuttle map builder or delta failed verification")
-	}
-	source := filepath.Join(filepath.Dir(destination), railwayStockMapName)
-	if err := verifyFile(source, railwayStockMapHash); err != nil {
-		return managedFile{}, fmt.Errorf("railway loading stops require the original 0.1.4.7 MAIN MAP v2 in assets/maps: %w", err)
 	}
 
 	stage, err := os.MkdirTemp("", "groundwork-railway-")

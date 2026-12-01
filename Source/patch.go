@@ -15,16 +15,16 @@ import (
 )
 
 const (
-	stockHash = "2651a16bac519ed5c8d9838aec82a4d8dc225f092bdadbe17349aa9702e9975d"
-	menuHash  = "a38bdcc1677db822acac7c1df755462deae5b0e696f056eb261fd738465b6a2b"
-	railHash  = "9051c056735a0122b1f3a048da12d3a6e47e0cb582fcbf6656fa53a7ff771823"
-	menuID    = "menu-map-selector"
-	titanID   = "titan-canyon"
-	silverID  = "silverpine-reach"
-	railID    = "railway-shuttle"
-	slotsID   = "paydirt-slots"
-	coupeID   = "orange-road-coupe"
-	tankerID  = "ready-set-gas-semi"
+	gameVersion = "0.1.4.8"
+	stockHash   = "c16d7b048c2492c731de1aa2f9dfa5c05ec05dbfb58a4da1aab1987f1b050d7c"
+	menuHash    = "ed4c446a5f5f693cf8eee1de0b8922fa73d0b1a2a235ea565a9927bbffc7f9d7"
+	menuID      = "menu-map-selector"
+	titanID     = "titan-canyon"
+	silverID    = "silverpine-reach"
+	railID      = "railway-shuttle"
+	slotsID     = "paydirt-slots"
+	coupeID     = "orange-road-coupe"
+	tankerID    = "ready-set-gas-semi"
 )
 
 type menuManifest struct {
@@ -231,7 +231,7 @@ func decodeEdit(offset int64, original, patched string) (byteEdit, error) {
 }
 
 func openMenu(archive modArchive) (binaryPatch, error) {
-	const prefix = "Groundwork_Menu_Map_Selector_v0.3.2/builds/0.1.4.7/"
+	const prefix = "Groundwork_Menu_Map_Selector_v0.3.3/builds/" + gameVersion + "/"
 	var manifest menuManifest
 	raw, err := archive.read(prefix + "menu-patch-data.json")
 	if err != nil {
@@ -360,10 +360,12 @@ func addSupportFiles(archive modArchive, manifest nativeManifest, modID, dir str
 }
 
 func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArchive, key profile) error {
+	found := false
 	for _, variant := range manifest.Variants {
 		if variant.InputSHA256 != stockHash && variant.InputSHA256 != menuHash {
-			return fmt.Errorf("unexpected patch input %s", variant.InputSHA256)
+			continue
 		}
+		found = true
 		patch, err := makeNativePatch(manifest, variant, archives)
 		if err != nil {
 			return err
@@ -375,15 +377,18 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 			catalog.patches[patch.outputHash] = patch
 		}
 	}
+	if !found {
+		return fmt.Errorf("mod package has no executable variant for Groundwork Simulator %s", gameVersion)
+	}
 	return nil
 }
 
 func openCatalog(dir string) (modCatalog, error) {
-	const menuChecksum = "7e6d50be1cb77b706d25a9aafa64bbc92a16eeb31c8914591dd0978f242eccc0"
-	const railChecksum = "6d3bd91a21c426b7bc090d697973528c0251bed70d03618e942fbceac5d1c176"
-	const slotsChecksum = "e2d01cc8c163c8bf5e7eea9a0247d7d77a75a8a2bafeeec204a85888c2a210f5"
-	const coupeChecksum = "5a7d937da0ce69afa4167750752a3db202b2788c49e5feb7d21ce60269577a88"
-	const tankerChecksum = "dad7f734a212bc280b04d9a67db1fe59fcc5c240d9176b369fa602f49ec8d061"
+	const menuChecksum = "d5e0006059204a2adbb1199912c80178822a9e44865b7fe9a3ef465c67062602"
+	const railChecksum = "ed285090a97416b5d1abdd396deb5b07211017a65c1d28bd1902bb4a9b72f5c8"
+	const slotsChecksum = "eab9d6f85415abccbf25b8c1e459360d874f0f953e76c62dadf54ddf8b569e84"
+	const coupeChecksum = "8a38ead3c2d3893d18902f861dcb635f0b7d74319c5e34d75cd97f1ddcbb0229"
+	const tankerChecksum = "a9e58baf5e6f5be58b8a83b4abac3dd6c1f981e0e02a23aa9672bdedba853247"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
@@ -459,7 +464,10 @@ func openCatalog(dir string) (modCatalog, error) {
 	}
 	catalog.olderTanker = make(map[string]string, len(tankerManifest.LegacyVariants))
 	for _, variant := range tankerManifest.LegacyVariants {
-		if (variant.InputSHA256 != stockHash && variant.InputSHA256 != menuHash) || variant.OutputSHA256 == "" ||
+		if variant.InputSHA256 != stockHash && variant.InputSHA256 != menuHash {
+			continue
+		}
+		if variant.OutputSHA256 == "" ||
 			!validDigestOrEmpty(variant.OutputSHA256) || catalog.knows(variant.OutputSHA256) {
 			return modCatalog{}, fmt.Errorf("unexpected previous Ready-Set-Gas executable %s", variant.OutputSHA256)
 		}
@@ -543,7 +551,7 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 
 func (catalog modCatalog) knows(hash string) bool {
 	_, known := catalog.patches[hash]
-	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash) || previousCoupeBuilds[hash] || catalog.olderTanker[hash] != ""
+	return hash == stockHash || known || slices.Contains(catalog.olderRailway, hash) || catalog.olderTanker[hash] != ""
 }
 
 func (patch binaryPatch) payloadSize() int64 {

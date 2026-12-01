@@ -3,13 +3,15 @@
 .global coupe_player_walk
 .type coupe_player_walk, @function
 
-# This branch is used by the native on-foot obstruction solver for kind 0x0b.
-# RBP-0x40 contains an owned temporary copy of the current vehicle record.
+# The 0.1.4.8 on-foot dispatch uses R15 as a pointer to the vehicle record.
+# Keep its normal precise-collision path for stock pickups.
 coupe_player_walk:
+    cmp byte ptr [r15 + 0x604], 0
+    jne .Lstock
     push rax
     push rcx
     sub rsp, 0x20
-    lea rcx, [rbp - 0x40]
+    mov rcx, r15
     call combined_pickup_variant
     cmp eax, 1
     lea rsp, [rsp + 0x20]
@@ -18,17 +20,17 @@ coupe_player_walk:
     jb .Lstock
     ja .Lpaydirt
 
-    movss xmm6, dword ptr [rip + .Lhalf_length]
+    movss xmm7, dword ptr [rip + .Lhalf_length]
 
     # Replay the stock trig block with the already-aligned native frame.
-    movss xmm11, dword ptr [rbp + 0x560]
+    movss xmm11, dword ptr [r15 + 0x5a0]
     movaps xmm0, xmm11
     call coupe_player_walk_cosf
     movaps xmm10, xmm0
     movaps xmm0, xmm11
     call coupe_player_walk_sinf
-    movss xmm2, dword ptr [rbp + 0x554]
-    movss xmm1, dword ptr [rbp + 0x55c]
+    movss xmm2, dword ptr [r15 + 0x594]
+    movss xmm1, dword ptr [r15 + 0x59c]
 
     # Advance the footprint center along local +Z. The stock solver uses the
     # unchanged original vehicle record and receives the new center in XMM2/1.
@@ -40,7 +42,7 @@ coupe_player_walk:
     addss xmm1, xmm5
 
     # Measure longitudinal position in the rotated, centered footprint.
-    mov r11, qword ptr [rbp + 0x940]
+    mov r11, qword ptr [rbp + 0xa00]
     movss xmm4, dword ptr [r11 + 0xff0]
     movss xmm5, dword ptr [r11 + 0xff8]
     subss xmm4, xmm2
@@ -48,7 +50,7 @@ coupe_player_walk:
     mulss xmm4, xmm0
     mulss xmm5, xmm10
     addss xmm4, xmm5
-    addss xmm4, xmm6
+    addss xmm4, xmm7
     mulss xmm4, dword ptr [rip + .Lprofile_units_per_meter]
     xorps xmm5, xmm5
     maxss xmm4, xmm5
@@ -59,20 +61,20 @@ coupe_player_walk:
 
     # Adjacent cross-sections join continuously across the full profile.
     lea r10, [rip + .Lprofile]
-    movss xmm7, dword ptr [r10 + r9 * 4]
+    movss xmm6, dword ptr [r10 + r9 * 4]
     movss xmm3, dword ptr [r10 + r9 * 4 + 4]
-    subss xmm3, xmm7
+    subss xmm3, xmm6
     mulss xmm3, xmm4
-    addss xmm7, xmm3
+    addss xmm6, xmm3
     jmp coupe_player_walk_solve
 
 .Lpaydirt:
-    movss xmm6, dword ptr [rip + .Lpaydirt_half_length]
-    movss xmm7, dword ptr [rip + .Lpaydirt_half_width]
+    movss xmm6, dword ptr [rip + .Lpaydirt_half_width]
+    movss xmm7, dword ptr [rip + .Lpaydirt_half_length]
     jmp paydirt_player_walk_rectangular
 
 .Lstock:
-    movss xmm6, dword ptr [rip + coupe_player_walk_stock_length]
+    cmp byte ptr [r15 + 0x604], 0
     jmp coupe_player_walk_stock
 
 .size coupe_player_walk, . - coupe_player_walk

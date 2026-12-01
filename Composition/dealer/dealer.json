@@ -1,141 +1,141 @@
 {
   "hooks": [
     {
-      "address": 5448493822,
+      "address": 5448494126,
       "symbol": "coupe_showroom_append_hook",
       "original": "488b85a0060000"
     },
     {
-      "address": 5448494657,
+      "address": 5448494961,
       "symbol": "coupe_showroom_name_debug",
-      "original": "e82abac402"
+      "original": "e81ad7c502"
     },
     {
-      "address": 5448498494,
+      "address": 5448498798,
       "symbol": "coupe_showroom_name_card",
-      "original": "e82dabc402"
+      "original": "e81dc8c502"
     },
     {
-      "address": 5433149820,
+      "address": 5430922444,
       "symbol": "coupe_showroom_image_load",
       "original": "45893c24488b4610"
     },
     {
-      "address": 5448493900,
+      "address": 5448494204,
       "symbol": "coupe_showroom_image_card",
       "original": "410fb67c2434410fb65c2435"
     },
     {
-      "address": 5448719712,
+      "address": 5448720016,
       "symbol": "coupe_detail_header",
-      "original": "488d0da9545505"
+      "original": "488d0d21c25605"
     },
     {
-      "address": 5448723518,
+      "address": 5448723822,
       "symbol": "coupe_detail_label",
-      "original": "488d0dcb455505"
+      "original": "488d0d43b35605"
     },
     {
-      "address": 5448732006,
+      "address": 5448732310,
       "symbol": "coupe_showroom_hire_eligibility",
       "original": "8885b8070000"
     },
     {
-      "address": 5448733031,
+      "address": 5448733335,
       "symbol": "coupe_write_buy_button",
       "original": "8885f0000000"
     },
     {
-      "address": 5448733047,
+      "address": 5448733351,
       "symbol": "coupe_compare_buy_button",
-      "original": "e8a48944fe"
+      "original": "e8748844fe"
     },
     {
       "symbol": "coupe_paid_descriptor",
       "transfer": "jmp",
-      "address": 5448658256,
+      "address": 5448658560,
       "original": "80f9157727"
     },
     {
       "symbol": "coupe_paid_buy_action",
       "transfer": "jmp",
-      "address": 5448597391,
+      "address": 5448597775,
       "original": "0fb648010fb64002"
     },
     {
       "symbol": "coupe_paid_validate_slot",
       "transfer": "call",
-      "address": 5448626620,
-      "original": "e85febca00"
+      "address": 5448627004,
+      "original": "e8cf23cb00"
     },
     {
       "symbol": "coupe_paid_place_marker",
       "transfer": "jmp",
-      "address": 5448632122,
+      "address": 5448632506,
       "original": "c687ca11000000"
     },
     {
       "symbol": "coupe_paid_ledger_label",
       "transfer": "call",
-      "address": 5447465347,
-      "original": "e8e86ed402"
+      "address": 5447465619,
+      "original": "e8f88bd502"
     },
     {
       "symbol": "coupe_paid_purchase_key",
       "transfer": "call",
-      "address": 5448632209,
-      "original": "e86a600000"
+      "address": 5448632593,
+      "original": "e81a600000"
     },
     {
-      "address": 5491402508,
-      "original": "e82fa6e2ff",
+      "address": 5491427932,
+      "original": "e81f8be2ff",
       "symbol": "coupe_delivery_dispatch",
       "transfer": "call"
     },
     {
-      "address": 5489479244,
-      "original": "e8efb6d4f8",
+      "address": 5489497740,
+      "original": "e8af6ed4f8",
       "symbol": "coupe_delivery_format_gate",
       "transfer": "call"
     }
   ],
   "symbols": {
-    "coupe_showroom_append_continue": 5448493829,
-    "coupe_showroom_debug_continue": 5448494662,
-    "coupe_showroom_card_continue": 5448498499,
-    "coupe_machine_display_name": 5494941808,
-    "coupe_showroom_reserve": 5524160512,
-    "coupe_showroom_image_load_continue": 5433149828,
-    "coupe_showroom_image_card_continue": 5448493912,
-    "coupe_showroom_image_fallback": 5448494200,
-    "coupe_showroom_image_apply": 5448494250,
-    "coupe_load_ui_image": 5421149600,
+    "coupe_showroom_append_continue": 5448494133,
+    "coupe_showroom_debug_continue": 5448494966,
+    "coupe_showroom_card_continue": 5448498803,
+    "coupe_machine_display_name": 5495015056,
+    "coupe_showroom_reserve": 5524257088,
+    "coupe_showroom_image_load_continue": 5430922452,
+    "coupe_showroom_image_card_continue": 5448494216,
+    "coupe_showroom_image_fallback": 5448494504,
+    "coupe_showroom_image_apply": 5448494554,
+    "coupe_load_ui_image": 5421152496,
     "coupe_drop_ui_arc": 5372337504,
-    "coupe_stock_dealer_names": 5538198032,
-    "coupe_detail_header_stock": 5448719719,
-    "coupe_detail_header_custom": 5448720352,
-    "coupe_detail_label_stock": 5448723525,
-    "coupe_detail_label_custom": 5448724096,
-    "coupe_showroom_hire_continue": 5448732012,
-    "coupe_buy_button_resume": 5448733037,
+    "coupe_stock_dealer_names": 5538291896,
+    "coupe_detail_header_stock": 5448720023,
+    "coupe_detail_header_custom": 5448720656,
+    "coupe_detail_label_stock": 5448723829,
+    "coupe_detail_label_custom": 5448724400,
+    "coupe_showroom_hire_continue": 5448732316,
+    "coupe_buy_button_resume": 5448733341,
     "coupe_buy_action_equal": 5419670304,
-    "coupe_buy_compare_resume": 5448733052,
-    "stock_paid_descriptor_return": 5448606040,
-    "stock_selected_catalog_return": 5432684401,
-    "stock_card_text_return": 5448709892,
-    "stock_selected_description_return": 5448710277,
-    "stock_descriptor_resume": 5448658261,
-    "stock_descriptor_reject": 5448658300,
-    "stock_buy_action_resume": 5448597399,
-    "stock_event_skip": 5448581864,
-    "stock_paid_validate_slot": 5461925152,
-    "stock_place_marker_resume": 5448632129,
-    "stock_paid_receipt_return": 5448626771,
-    "stock_machine_label": 5494941808,
-    "stock_purchase_key": 5448656896,
-    "coupe_native_deliver_vehicle": 5489478976,
+    "coupe_buy_compare_resume": 5448733356,
+    "stock_paid_descriptor_return": 5448606424,
+    "stock_selected_catalog_return": 5434789457,
+    "stock_card_text_return": 5448710196,
+    "stock_selected_description_return": 5448710581,
+    "stock_descriptor_resume": 5448658565,
+    "stock_descriptor_reject": 5448658604,
+    "stock_buy_action_resume": 5448597783,
+    "stock_event_skip": 5448582248,
+    "stock_paid_validate_slot": 5461939984,
+    "stock_place_marker_resume": 5448632513,
+    "stock_paid_receipt_return": 5448627155,
+    "stock_machine_label": 5495015056,
+    "stock_purchase_key": 5448657200,
+    "coupe_native_deliver_vehicle": 5489497472,
     "coupe_native_runtime_formatter": 5369201984,
-    "coupe_delivery_dispatch_resume": 5491402513
+    "coupe_delivery_dispatch_resume": 5491427937
   },
   "sources": [
     "dealer.S",

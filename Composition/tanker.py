@@ -1,4 +1,4 @@
-"""Adapt the verified Ready-Set-Gas Semi v0.2.0 package to the shared loader."""
+"""Adapt the verified Ready-Set-Gas Semi v0.2.1 package to the shared loader."""
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 from build_combination import IMAGE_BASE
 
-ARCHIVE_SHA256 = "dad7f734a212bc280b04d9a67db1fe59fcc5c240d9176b369fa602f49ec8d061"
+ARCHIVE_SHA256 = "a9e58baf5e6f5be58b8a83b4abac3dd6c1f981e0e02a23aa9672bdedba853247"
 MODEL = "Ready-Set-Gas_Semi.glb"
 MANIFEST = "Ready_Set_Gas_Patch.json"
 SOURCE_MEMBERS = ("build_patch.py", "fuel_prompt.S", "eligibility.json", "rig.json")
@@ -19,7 +19,7 @@ CAPACITY_SYMBOL = "rsg_capacity"
 def prepare_tanker(archive_path, work):
     with archive_path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != ARCHIVE_SHA256:
-            raise ValueError("Expected the verified Ready-Set-Gas Semi v0.2.0 archive.")
+            raise ValueError("Expected the verified Ready-Set-Gas Semi v0.2.1 archive.")
     path = work / "tanker"
     path.mkdir()
     with ZipFile(archive_path) as archive:
@@ -45,7 +45,7 @@ def prepare_tanker(archive_path, work):
     hooks = [{"address": quote_address, "original": quote_original.hex(),
               "symbol": "rsg_pump_quote_tolerance"}]
     symbols = {
-        "rsg_stock_quote_tolerance": 0x149E0D680,
+        "rsg_stock_quote_tolerance": stock["PUMP_QUOTE_TOLERANCE"],
         "rsg_quote_continue": quote_address + len(quote_original),
     }
     sources = ["fuel_prompt.S", "tanker_capacity.S"]

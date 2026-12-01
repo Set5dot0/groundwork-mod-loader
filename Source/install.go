@@ -62,7 +62,7 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		return nil, err
 	}
 	if !install.catalog.knows(active) {
-		return nil, fmt.Errorf("the selected game.exe is outside this release's supported Groundwork Simulator 0.1.4.7 builds. Restore the original 0.1.4.7 executable before applying mods")
+		return nil, fmt.Errorf("the selected game.exe is unsupported. Apply mods to the original Groundwork Simulator %s executable or a recognized mod profile", gameVersion)
 	}
 	desired := install.catalog.profiles[key]
 	railMapPath := install.destination(railwayMainMapName)
@@ -71,7 +71,9 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		if err != nil {
 			return nil, fmt.Errorf("prepare the Railway Loading Stops map: %w", err)
 		}
-		install.catalog.files = append(slices.Clone(install.catalog.files), generated)
+		if generated.name != "" {
+			install.catalog.files = append(slices.Clone(install.catalog.files), generated)
+		}
 	} else if existing, err := railwayMapHash(railMapPath); err == nil && existing != "" {
 		changes = append(changes, fileChange{Name: railwayMainMapName, Before: existing})
 	}
@@ -236,20 +238,14 @@ func (install installation) prepare(staged string, index int, change fileChange)
 }
 
 func (install installation) buildExecutable(change fileChange, before, after string) error {
-	stock := filepath.Join(install.dataDir, "original-0.1.4.7.exe.bak")
+	stock := filepath.Join(install.dataDir, "original-"+gameVersion+".exe.bak")
 	if err := verifyFile(stock, stockHash); err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("verify the launcher backup: %w", err)
 		}
 		baseFile, baseHash := before, change.Before
 		if slices.Contains(install.catalog.olderRailway, baseHash) {
-			manual := filepath.Join(install.root, "game.exe.before-railway-shuttle-0.1.4.7.bak")
-			if hash, err := currentHash(manual); err == nil && (hash == stockHash || hash == menuHash) {
-				baseFile, baseHash = manual, hash
-			}
-		}
-		if previousCoupeBuilds[baseHash] {
-			manual := filepath.Join(install.root, "Orange_Road_Coupe", "game.before-coupe.bak")
+			manual := filepath.Join(install.root, "game.exe.before-railway-shuttle-"+gameVersion+".bak")
 			if hash, err := currentHash(manual); err == nil && (hash == stockHash || hash == menuHash) {
 				baseFile, baseHash = manual, hash
 			}
@@ -277,7 +273,8 @@ func (install installation) buildExecutable(change fileChange, before, after str
 func managedFileMatches(file managedFile, hash string) bool {
 	return hash == file.hash || (file.name == railwayAudioDir+"RailwaySound.json" &&
 		(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
-			hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f"))
+			hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||
+			hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495"))
 }
 
 func changeBlob(stage string, index int, before bool) string {

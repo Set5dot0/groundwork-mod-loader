@@ -57,13 +57,13 @@ func OpenLauncher() (*Launcher, error) {
 		bundleDir:    bundleDir,
 		settingsPath: filepath.Join(settingsDir, "SetAName", "GroundworkModLauncher", "settings.json"),
 		Mods: []Mod{
-			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.2", Description: "Choose custom maps from the New Game menu.", Available: true},
+			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.3", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
 			{ID: silverID, Name: "Silverpine Reach", Version: "2.4", Description: "Follow the old survey trail across a 2 km custom map.", Requires: []string{menuID}, Available: true},
-			{ID: railID, Name: "Railway Shuttle", Version: "0.2.6", Description: "Drive No. 17 on the loading loop or quarry tracks with automatic steam audio.", Requires: []string{menuID}, Available: true},
-			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.0", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
-			{ID: coupeID, Name: "Orange Lambo", Version: "campaign", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
-			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.2.0", Description: "Tow a 25,000 L fuel trailer with a TT-64, TT-44C, or TT-66.", Available: true},
+			{ID: railID, Name: "Railway Shuttle", Version: "0.2.7", Description: "Drive No. 17 on the loading loop or quarry tracks with automatic steam audio.", Requires: []string{menuID}, Available: true},
+			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.1", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
+			{ID: coupeID, Name: "Orange Lambo", Version: "0.1.2", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
+			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.2.1", Description: "Tow a 25,000 L fuel trailer with a TT-64, TT-44C, or TT-66.", Available: true},
 		},
 	}
 	var settings launcherSettings

@@ -106,7 +106,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
     hooks, sources, symbols, assets = amalgamate_modules(module_paths)
     with base_path.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
         if sha256(mapped) != base_hash:
-            raise ValueError(f"Expected the exact Windows 0.1.4.7 {input_kind} executable.")
+            raise ValueError(f"Expected the exact Windows 0.1.4.8 {input_kind} executable.")
         base = memoryview(mapped)
         pe = PE(base)
         assert (pe.n_sections, pe.base, pe.section_align, pe.raw_align) == (base_sections, IMAGE_BASE, 4096, 512)
@@ -188,7 +188,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
         base.release()
 
     manifest = {
-        "gameVersion": "0.1.4.7",
+        "gameVersion": "0.1.4.8",
         "assets": [{key: asset[key] for key in ("assetFile", "assetPath", "assetSha256")} for asset in assets],
         "variants": [{
             "kind": input_kind, "inputSha256": base_hash, "inputSize": base_size,
@@ -270,7 +270,7 @@ def main():
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
-    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.2.0 archive.")
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.2.1 archive.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
     parser.add_argument("--profile", action="append", choices=PROFILE_NAMES, required=True)

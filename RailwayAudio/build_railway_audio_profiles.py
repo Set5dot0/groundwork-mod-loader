@@ -19,27 +19,17 @@ for root in (HERE.parent / "Composition", HERE.parent / "launcher-v020" / "Compo
         break
 from pe_tools import PE, align, assert_no_relocations
 
-ORIGINAL = "2651a16bac519ed5c8d9838aec82a4d8dc225f092bdadbe17349aa9702e9975d"
-SELECTOR = "a38bdcc1677db822acac7c1df755462deae5b0e696f056eb261fd738465b6a2b"
-# Published image digest, train_sound_camera VA, telemetry RVA.
-PROFILES = {
-    "rail-only": ("9051c056735a0122b1f3a048da12d3a6e47e0cb582fcbf6656fa53a7ff771823",
-                  0x14CED60A0, 483942688),
-    "rail-slots": ("5d6dab330236223ebc8be33c67eebb12eeea6828d86b9946b42d6e820a7162bc",
-                   0x14CED6800, 485163296),
-    "rail-coupe": ("a8cee281c96485c474d10c163e859bc94cc15df4342c978ca20c700b944c4792",
-                   0x14CED7760, 490455328),
-    "rail-slots-coupe": ("c177ef5c21bc7927a5686692c17c0b5b51dbe60b5c22a9320c06e12cc3dbaa85",
-                         0x14CED7760, 491675936),
-}
+ORIGINAL = "c16d7b048c2492c731de1aa2f9dfa5c05ec05dbfb58a4da1aab1987f1b050d7c"
+SELECTOR = "ed4c446a5f5f693cf8eee1de0b8922fa73d0b1a2a235ea565a9927bbffc7f9d7"
+BASE_PROFILES = ("rail-only", "rail-slots", "rail-coupe", "rail-slots-coupe")
 
 TANKER_PROFILES = ("rail-tanker", "rail-slots-tanker", "rail-coupe-tanker", "rail-slots-coupe-tanker")
 
 IAT = {
-    "railway_audio_iat_module_name": (0x1497E2BA8, b"GetModuleFileNameW"),
-    "railway_audio_iat_current_pid": (0x1497E2A08, b"GetCurrentProcessId"),
-    "railway_audio_iat_create_process": (0x1497E28B0, b"CreateProcessW"),
-    "railway_audio_iat_close_handle": (0x1497E2BF0, b"CloseHandle"),
+    "railway_audio_iat_module_name": (0x1497F9BA8, b"GetModuleFileNameW"),
+    "railway_audio_iat_current_pid": (0x1497F9A08, b"GetCurrentProcessId"),
+    "railway_audio_iat_create_process": (0x1497F98B0, b"CreateProcessW"),
+    "railway_audio_iat_close_handle": (0x1497F9BF0, b"CloseHandle"),
 }
 READ = 1 << 20
 
@@ -305,20 +295,25 @@ def extend(name, parent, expected, camera, telemetry):
     edit_header(pe.optional + 56, struct.pack("<I", align(code_va + len(code) - pe.base, pe.section_align)))
     edit_header(old_auth, struct.pack("<I", insertion + len(padded_code)))
 
-    # In each published image, both direct calls to the camera sound publisher
-    # precede the first embedded model. Validate the exact opcode and rel32.
-    for back in (0x3D2, 0x3B3):
-        call = camera - back
-        original_rel32 = struct.pack("<i", camera - (call + 6))
-        new_rel32 = struct.pack("<i", target - (call + 6))
-        offset = pe.offset(call)
-        index = offset - parent.insert
-        assert 0 < index and index + 6 <= parent.parts[0]["offsetInPayload"]
-        before = b"\x67\xe8" + original_rel32
-        after = b"\x67\xe8" + new_rel32
-        assert tail[index:index + 6] == before
-        tail[index:index + 6] = after
-        changes.append((offset, before, after))
+    # Find both direct calls to the camera publisher within its code section.
+    _, rva, size, raw = next(
+        values for values in pe.sections.values()
+        if pe.base + values[1] <= camera < pe.base + values[1] + values[0]
+    )
+    start = raw - parent.insert
+    end = min(start + size, parent.parts[0]["offsetInPayload"])
+    assert 0 <= start < end
+    index = tail.find(b"\x67\xe8", start, end)
+    while index >= 0:
+        relative, = struct.unpack_from("<i", tail, index + 2)
+        call = pe.base + rva + index - start
+        if call + 6 + relative == camera:
+            before = bytes(tail[index:index+6])
+            after = b"\x67\xe8" + struct.pack("<i", target - (call + 6))
+            tail[index:index + 6] = after
+            changes.append((parent.insert + index, before, after))
+        index = tail.find(b"\x67\xe8", index + 2, end)
+    assert len(changes) == 2, (name, changes)
 
     # The preserved Authenticode record moves with the certificate directory.
     checksum = pe.optional + 64
@@ -354,14 +349,12 @@ def main():
     parser.add_argument("--coupe", type=Path, required=True)
     parser.add_argument("--compatibility", type=Path, required=True)
     parser.add_argument("--tanker", type=Path, help="Include this verified Ready-Set-Gas archive.")
-    parser.add_argument("--tanker-symbols", type=Path, help="Linked symbol reports for the four tanker Railway profiles.")
+    parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each Railway profile, including rail-only.json.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Build the audio transitions.")
     action.add_argument("--verify", type=Path, help="Verify forward and reverse patch replay.")
     args = parser.parse_args()
     assert sys.byteorder == "little"
-    if bool(args.tanker) != bool(args.tanker_symbols):
-        parser.error("--tanker and --tanker-symbols go together")
     with ExitStack() as stack:
         stock = stack.enter_context(args.original.open("rb"))
         menu = stack.enter_context(args.selector.open("rb"))
@@ -373,41 +366,38 @@ def main():
         railway, paydirt, coupe = (
             stack.enter_context(ZipFile(path)) for path in (args.railway, args.paydirt, args.coupe)
         )
-        profiles = dict(PROFILES)
+        profiles = BASE_PROFILES
         archives = [railway, paydirt, coupe]
         if args.tanker:
             archives.append(stack.enter_context(ZipFile(args.tanker)))
-            for name in TANKER_PROFILES:
-                package = json.loads((args.compatibility / f"{name}.json").read_bytes())
-                native = json.loads((args.tanker_symbols / f"{name}.json").read_bytes())
-                variant, = (item for item in package["variants"] if item["inputSha256"] == SELECTOR)
-                profiles[name] = (
-                    variant["outputSha256"], native["train_sound_camera"],
-                    native["train_sound_telemetry"] - 0x140000000,
-                )
+            profiles += TANKER_PROFILES
         bundles = {name: archive for archive in archives for name in archive.namelist()}
         existing = {}
         if args.verify:
             document = json.loads(args.verify.read_bytes())
             existing = {item["kind"]: item for item in document["variants"]}
-            assert len(existing) == len(document["variants"]) and existing.keys() == profiles.keys()
+            assert len(existing) == len(document["variants"]) and set(existing) == set(profiles)
         result = []
-        for name, (expected, camera, telemetry) in profiles.items():
+        for name in profiles:
             if name == "rail-only":
                 package = json.loads(railway.read("Rail_Patch_Data.json"))
                 base = original
             else:
                 package = json.loads((args.compatibility / (name + ".json")).read_bytes())
                 base = selector
-            variant = package["variants"][0]
-            assert variant["inputSha256"] == (ORIGINAL if name == "rail-only" else SELECTOR)
+            input_hash = ORIGINAL if name == "rail-only" else SELECTOR
+            variant, = (item for item in package["variants"] if item["inputSha256"] == input_hash)
+            native = json.loads((args.symbols / f"{name}.json").read_bytes())
+            expected = variant["outputSha256"]
+            camera = native["train_sound_camera"]
+            telemetry = native["train_sound_telemetry"] - 0x140000000
             parent = PublishedImage(base, package, variant, bundles)
             if args.verify:
                 verify(parent, existing[name], expected, telemetry)
             else:
                 result.append(extend(name, parent, expected, camera, telemetry))
     if args.output:
-        args.output.write_text(json.dumps({"gameVersion": "0.1.4.7", "variants": result}, indent=2) + "\n")
+        args.output.write_text(json.dumps({"gameVersion": "0.1.4.8", "variants": result}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

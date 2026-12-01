@@ -1,4 +1,4 @@
-"""Prepare the v0.2.6 Railway sources and verified assets for the joint fixture."""
+"""Prepare the v0.2.7 Railway sources and verified assets for the joint fixture."""
 
 import argparse
 import hashlib
@@ -10,8 +10,8 @@ import subprocess
 from zipfile import ZipFile
 
 
-ARCHIVE_SHA256 = "6d3bd91a21c426b7bc090d697973528c0251bed70d03618e942fbceac5d1c176"
-RAIL_SOURCE = "source/0.1.4.7/"
+ARCHIVE_SHA256 = "ed285090a97416b5d1abdd396deb5b07211017a65c1d28bd1902bb4a9b72f5c8"
+RAIL_SOURCE = "source/0.1.4.8/"
 RUNTIME = (
     "train_live_hook.S", "train_samples.S", "train_motion.S", "train_drive.c",
     "train_loop.c", "train_loop_samples.S", "train_mountain_samples.S",
@@ -69,13 +69,13 @@ def take_asset(archive, asset, extracted_assets, work):
         if not path.is_file():
             write_member(archive, name, path)
     if sha256(path) != asset["assetSha256"]:
-        raise ValueError(f"Railway asset {name} differs from the v0.2.6 release.")
+        raise ValueError(f"Railway asset {name} differs from the v0.2.7 release.")
     return dict(asset, sourcePath=str(path.resolve()))
 
 
 def prepare(archive_path, work, extracted_assets):
     if sha256(archive_path) != ARCHIVE_SHA256:
-        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.6 archive.")
+        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.7 archive.")
     source = work / "src"
     source.mkdir(parents=True, exist_ok=True)
     with ZipFile(archive_path) as archive:

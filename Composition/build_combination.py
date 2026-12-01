@@ -178,7 +178,7 @@ def build(base_path, modules, work, staging):
         base_stream.fileno(), 0, access=mmap.ACCESS_READ
     ) as base:
         if sha256(base) != SELECTOR_SHA256:
-            raise ValueError("Expected the exact Windows 0.1.4.7 Menu Map Selector input.")
+            raise ValueError("Expected the exact Windows 0.1.4.8 Menu Map Selector input.")
         pe = PE(base)
         assert (pe.n_sections, pe.base, pe.section_align, pe.raw_align) == (8, IMAGE_BASE, 4096, 512)
         code_va = pe.base + pe.image_size
@@ -272,7 +272,7 @@ def build(base_path, modules, work, staging):
         {**a, "assetFile": a["sourcePath"]} for a in assets
     ], indent=2) + "\n")
     test_record = {
-        "gameVersion": "0.1.4.7",
+        "gameVersion": "0.1.4.8",
         "baseSha256": SELECTOR_SHA256,
         "testSha256": new_sha,
         "nativeHookCount": len(hooks),

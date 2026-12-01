@@ -36,7 +36,7 @@ typedef struct {
 } EconomyScope;
 
 _Static_assert(sizeof(LedgerPosting) == 32 && sizeof(GameVector) == 24,
-               "Groundwork 0.1.4.7 Windows x64 economy record size");
+               "Groundwork 0.1.4.8 Windows x64 economy record size");
 
 extern int64_t WIN stock_company_balance(const uint8_t *funds)
     __attribute__((visibility("hidden")));

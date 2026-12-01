@@ -18,418 +18,417 @@
   "hooks": [
     {
       "symbol": "coupe_alias",
-      "address": 5488937776,
+      "address": 5488956160,
       "original": "5541574156"
     },
     {
       "symbol": "combined_body_pickup",
-      "address": 5446839638,
+      "address": 5446839910,
       "original": "bb15000000"
     },
     {
-      "address": 5493723175,
+      "address": 5493765607,
       "symbol": "combined_rock_collision",
-      "original": "e8d4b40100",
+      "original": "e804c60100",
       "transfer": "call"
     },
     {
-      "address": 5493854456,
+      "address": 5493910535,
       "symbol": "combined_rock_collision",
-      "original": "e803b4ffff",
+      "original": "e8e48fffff",
       "transfer": "call"
     },
     {
-      "address": 5493857976,
+      "address": 5493922215,
       "symbol": "combined_rock_collision",
-      "original": "e843a6ffff",
+      "original": "e84462ffff",
       "transfer": "call"
     },
     {
       "symbol": "coupe_player_walk",
-      "address": 5490055874,
-      "original": "f30f10351a03e103"
+      "address": 5490074819,
+      "original": "4180bf0406000000"
     },
     {
-      "address": 5444533586,
+      "address": 5444533858,
       "symbol": "coupe_sound_tick",
       "original": "498b90482e0000"
     },
     {
-      "address": 5495158989,
+      "address": 5495232237,
       "symbol": "wheel_slope_distance",
-      "original": "f30f101d537f9303"
+      "original": "f30f101d23cb9303"
     },
     {
-      "address": 5495159137,
+      "address": 5495232385,
       "symbol": "wheel_slope_grade",
-      "original": "f30f5e3dfbfc5502"
+      "original": "f30f5e3d57645602"
     },
     {
-      "address": 5495160290,
+      "address": 5495233538,
       "symbol": "wheel_steering_base",
-      "original": "f3440f100579f85502"
+      "original": "f3440f1005d55f5602"
     },
     {
-      "address": 5495160308,
+      "address": 5495233556,
       "symbol": "wheel_steering_in",
-      "original": "f30f100d6cf85502"
+      "original": "f30f100dc85f5602"
     },
     {
-      "address": 5495160345,
+      "address": 5495233593,
       "symbol": "wheel_steering_out",
-      "original": "f3440f58354af85502"
+      "original": "f3440f5835a65f5602"
     },
     {
-      "address": 5495161511,
+      "address": 5495234759,
       "symbol": "wheel_front_centres",
-      "original": "0f100d12509d03"
+      "original": "0f100daa949d03"
     },
     {
-      "address": 5495161526,
+      "address": 5495234774,
       "symbol": "wheel_rear_centres",
-      "original": "0f100d13509d03"
+      "original": "0f100dab949d03"
     },
     {
-      "address": 5495162266,
+      "address": 5495235514,
       "symbol": "wheel_rotated_height",
       "original": "440f288c2420050000"
     },
     {
-      "address": 5495162385,
+      "address": 5495235633,
       "symbol": "wheel_scalar_height",
-      "original": "f30f10156f159303"
+      "original": "f30f1015af5e9303"
     },
     {
-      "address": 5495165207,
+      "address": 5495238455,
       "symbol": "wheel_contact_depth_a",
-      "original": "f30f100561e55502"
+      "original": "f30f1005b54c5602"
     },
     {
-      "address": 5495166076,
+      "address": 5495239324,
       "symbol": "wheel_contact_depth_b",
-      "original": "f3440f100dfbe15502"
+      "original": "f3440f100d4f495602"
     },
     {
-      "address": 5495164767,
+      "address": 5495238015,
       "symbol": "wheel_terrain_lead",
-      "original": "f30f1015c9949303"
+      "original": "f30f1015e9df9303"
     },
     {
-      "address": 5495170718,
+      "address": 5495243966,
       "symbol": "wheel_angular_speed",
-      "original": "f30f5e0ddacf5502"
+      "original": "f30f5e0d2e375602"
     },
     {
-      "address": 5495171713,
+      "address": 5495244961,
       "symbol": "wheel_tread_speed",
-      "original": "f3440f590df6cb5502"
+      "original": "f3440f590d4a335602"
     },
     {
-      "address": 5495172369,
+      "address": 5495245617,
       "symbol": "wheel_load_torque",
-      "original": "f30f590567c95502"
+      "original": "f30f5905bb305602"
     },
     {
-      "address": 5495172442,
+      "address": 5495245690,
       "symbol": "wheel_drive_torque",
-      "original": "f30f59151ec95502"
+      "original": "f30f591572305602"
     },
     {
-      "address": 5495172782,
+      "address": 5495246030,
       "symbol": "wheel_rolling_limit",
-      "original": "f30f1025cac75502"
+      "original": "f30f10251e2f5602"
     },
     {
-      "address": 5495172860,
+      "address": 5495246108,
       "symbol": "wheel_slip_torque",
-      "original": "f30f5915b0ec9203"
+      "original": "f30f5915f0359303"
     },
     {
-      "address": 5495174595,
+      "address": 5495247843,
       "symbol": "wheel_contact_speed",
-      "original": "f30f5925b5c05502"
+      "original": "f30f592509285602"
     },
     {
-      "address": 5495159301,
+      "address": 5495232549,
       "symbol": "wheel_load_arm",
-      "original": "f30f590d73fc5502"
+      "original": "f30f590dc7635602"
     },
     {
-      "address": 5495159311,
+      "address": 5495232559,
       "symbol": "wheel_fallback_load_arm",
-      "original": "f30f100db9a99303"
+      "original": "f30f100dd9f49303"
     },
     {
-      "address": 5495173786,
+      "address": 5495247034,
       "symbol": "wheel_all_speeds",
-      "original": "f30f590512e99203"
+      "original": "f30f590552329303"
     },
     {
-      "address": 5495173898,
+      "address": 5495247146,
       "symbol": "wheel_linked_radius",
       "original": "c7442430e3a5bb3e"
     },
     {
-      "address": 5495165139,
+      "address": 5495238387,
       "symbol": "wheel_shape_cast_a",
       "original": "c74424300c02cb3ec7442428e3a5bb3ec7442420910f0a3e"
     },
     {
-      "address": 5495165997,
+      "address": 5495239245,
       "symbol": "wheel_shape_cast_b",
       "original": "c74424309bc4c03ec7442428e3a5bb3ec7442420910f0a3e"
     },
     {
-      "address": 5495150151,
+      "address": 5495223399,
       "symbol": "wheel_sampler_entry",
       "original": "4889d64889cf"
     },
     {
-      "address": 5495150302,
+      "address": 5495223550,
       "symbol": "wheel_width_xz",
-      "original": "0f280d7bcc9303"
+      "original": "0f280d9b179403"
     },
     {
-      "address": 5495150317,
+      "address": 5495223565,
       "symbol": "wheel_width_y",
-      "original": "f30f100d7bcc9303"
+      "original": "f30f100d9b179403"
     },
     {
-      "address": 5495150558,
+      "address": 5495223806,
       "symbol": "wheel_circumference",
-      "original": "0f59059bcb9303"
+      "original": "0f5905bb169403"
     },
     {
-      "address": 5495154493,
+      "address": 5495227741,
       "original": "e8ee070000",
       "symbol": "coupe_suspension_substep",
       "transfer": "call"
     },
     {
-      "address": 5495163133,
-      "original": "f3440f100d76ed5502",
+      "address": 5495236381,
+      "original": "f3440f100dc6545602",
       "symbol": "coupe_suspension_lower_probe"
     },
     {
-      "address": 5495163142,
-      "original": "f3440f10152dd35502",
+      "address": 5495236390,
+      "original": "f3440f1015c1545602",
       "symbol": "coupe_suspension_upper_probe"
     },
     {
-      "address": 5495163581,
-      "original": "f30f103d5b999303",
+      "address": 5495236829,
+      "original": "f30f103d7be49303",
       "symbol": "coupe_suspension_midpoint"
     },
     {
-      "address": 5495163647,
-      "original": "f3440f101574eb5502",
+      "address": 5495236895,
+      "original": "f3440f1015c4525602",
       "symbol": "coupe_suspension_lower_bracket"
     },
     {
-      "address": 5495163658,
-      "original": "488d0d17999303",
+      "address": 5495236906,
+      "original": "488d0d37e49303",
       "symbol": "coupe_suspension_quarters"
     },
     {
-      "address": 5495164462,
-      "original": "f3440f100d45e85502",
+      "address": 5495237710,
+      "original": "f3440f100d954f5602",
       "symbol": "coupe_suspension_lower_contact"
     },
     {
-      "address": 5495164480,
-      "original": "f3440f1015f3cd5502",
+      "address": 5495237728,
+      "original": "f3440f1015874f5602",
       "symbol": "coupe_suspension_upper_contact"
     },
     {
-      "address": 5495165307,
-      "original": "f30f100df9e45502",
+      "address": 5495238555,
+      "original": "f30f100d494c5602",
       "symbol": "coupe_suspension_lower_sweep"
     },
     {
-      "address": 5495165319,
-      "original": "f30f1005adca5502",
+      "address": 5495238567,
+      "original": "f30f1005414c5602",
       "symbol": "coupe_suspension_upper_sweep"
     },
     {
-      "address": 5495165381,
-      "original": "f3440f102daee45502",
+      "address": 5495238629,
+      "original": "f3440f102dfe4b5602",
       "symbol": "coupe_suspension_full_extension"
     },
     {
-      "address": 5495165633,
-      "original": "f20f102577919303",
+      "address": 5495238881,
+      "original": "f20f102597dc9303",
       "symbol": "coupe_suspension_lower_pair"
     },
     {
-      "address": 5495165644,
-      "original": "f20f10157c919303",
+      "address": 5495238892,
+      "original": "f20f10159cdc9303",
       "symbol": "coupe_suspension_upper_pair"
     },
     {
-      "address": 5495166536,
-      "original": "f30f1015d0e11e02",
+      "address": 5495239784,
+      "original": "f30f1015b0331f02",
       "symbol": "coupe_suspension_axle"
     },
     {
-      "address": 5495167147,
-      "original": "488d05c68b9303",
+      "address": 5495240395,
+      "original": "488d05e6d69303",
       "symbol": "coupe_suspension_speed_damping"
     },
     {
       "symbol": "coupe_local_engine_gain",
-      "address": 5444566547,
+      "address": 5444566819,
       "original": "f3420f1114f8"
     },
     {
-      "address": 5444763576,
+      "address": 5444763848,
       "symbol": "coupe_spatial_engine_layers",
       "original": "440fb6b40816060000"
     },
     {
-      "address": 5444766481,
+      "address": 5444766753,
       "symbol": "coupe_spatial_engine_retire",
       "original": "80b80406000001"
     },
     {
       "symbol": "coupe_pickup_starter_state",
-      "address": 5444553277,
+      "address": 5444553549,
       "original": "453abee7040000"
     },
     {
       "symbol": "coupe_pickup_shift_event",
-      "address": 5444555553,
+      "address": 5444555825,
       "original": "4183f90b0f8549010000"
     },
     {
-      "address": 5444737296,
+      "address": 5444737568,
       "symbol": "coupe_filter_positional_powertrain_event",
       "original": "488bb558030000"
     },
     {
-      "address": 5490010893,
-      "original": "e80e6f4e00",
+      "address": 5490029661,
+      "original": "e8de434f00",
       "symbol": "paydirt_static_chassis",
       "transfer": "call"
     },
     {
-      "address": 5490323715,
-      "original": "e818a94900",
+      "address": 5490345043,
+      "original": "e8e8734a00",
       "symbol": "paydirt_static_chassis",
       "transfer": "call"
     },
     {
-      "address": 5491306001,
-      "original": "e80aac3a00",
+      "address": 5491331425,
+      "original": "e8da663b00",
       "symbol": "paydirt_static_chassis",
       "transfer": "call"
     }
   ],
   "symbols": {
-    "coupe_alias_continue": 5488937781,
-    "coupe_body_stock": 5446839643,
-    "coupe_body_finish": 5446839554,
-    "coupe_stock_rock_specs": 5555912928,
-    "coupe_native_rock_collision": 5493835008,
-    "coupe_player_walk_stock_length": 5555133924,
-    "coupe_player_walk_stock": 5490055882,
-    "coupe_player_walk_solve": 5490056415,
-    "coupe_player_walk_cosf": 5523767370,
-    "coupe_player_walk_sinf": 5523767328,
-    "coupe_sound_continue": 5444533593,
-    "coupe_iat_create_mapping": 5527972280,
-    "coupe_iat_map_view": 5527972264,
-    "coupe_iat_close_handle": 5527972848,
-    "coupe_iat_pid": 5527972360,
-    "coupe_iat_qpc": 5527972632,
-    "paydirt_player_walk_rectangular": 5490056368,
-    "wheel_stock_halfbase": 5555157032,
-    "wheel_stock_base": 5534348900,
-    "wheel_stock_negative_track": 5534348904,
-    "wheel_stock_positive_track": 5534348908,
-    "wheel_stock_front": 5555802816,
-    "wheel_stock_rear": 5555802832,
-    "wheel_stock_height": 5555133320,
-    "wheel_stock_radius": 5534348928,
-    "wheel_stock_neg_radius": 5555133364,
-    "wheel_stock_lead": 5555168304,
-    "wheel_stock_fallback_mass_arm": 5555168208,
-    "wheel_stock_abs": 5528120640,
-    "wheel_stock_width_xz": 5555168096,
-    "wheel_stock_width_y": 5555168112,
-    "wheel_stock_ring": 5555168128,
-    "wheel_probe_first_return": 5495163333,
-    "wheel_probe_last_return": 5495165884,
-    "wheel_end_slope_distance": 5495158997,
-    "wheel_end_slope_grade": 5495159145,
-    "wheel_end_steering_base": 5495160299,
-    "wheel_end_steering_in": 5495160316,
-    "wheel_end_steering_out": 5495160354,
-    "wheel_end_front_centres": 5495161518,
-    "wheel_end_rear_centres": 5495161533,
-    "wheel_end_rotated_height": 5495162275,
-    "wheel_end_scalar_height": 5495162393,
-    "wheel_end_contact_depth_a": 5495165215,
-    "wheel_end_contact_depth_b": 5495166085,
-    "wheel_end_terrain_lead": 5495164775,
-    "wheel_end_angular_speed": 5495170726,
-    "wheel_end_tread_speed": 5495171722,
-    "wheel_end_load_torque": 5495172377,
-    "wheel_end_drive_torque": 5495172450,
-    "wheel_end_rolling_limit": 5495172790,
-    "wheel_end_slip_torque": 5495172868,
-    "wheel_end_contact_speed": 5495174603,
-    "wheel_end_load_arm": 5495159309,
-    "wheel_end_fallback_load_arm": 5495159319,
-    "wheel_end_all_speeds": 5495173794,
-    "wheel_end_linked_radius": 5495173906,
-    "wheel_end_shape_cast_a": 5495165163,
-    "wheel_end_shape_cast_b": 5495166021,
-    "wheel_end_sampler_entry": 5495150157,
-    "wheel_end_width_xz": 5495150309,
-    "wheel_end_width_y": 5495150325,
-    "wheel_end_circumference": 5495150565,
-    "suspension_stock_extension": 5534348924,
-    "suspension_stock_compression": 5534342204,
-    "suspension_stock_midpoint": 5555168288,
-    "suspension_stock_quarters": 5555168296,
-    "suspension_stock_lower_pair": 5555168320,
-    "suspension_stock_upper_pair": 5555168336,
-    "suspension_stock_high_damping": 5555168376,
-    "suspension_stock_front_fast_rate": 5530744864,
-    "suspension_stock_front_share": 5555168356,
-    "suspension_stock_rear_share": 5555168364,
-    "suspension_native_substep": 5495156528,
-    "suspension_apply_axle": 5495166643,
-    "suspension_after_lower_probe": 5495163142,
-    "suspension_after_upper_probe": 5495163151,
-    "suspension_after_midpoint": 5495163589,
-    "suspension_after_lower_bracket": 5495163656,
-    "suspension_after_quarters": 5495163665,
-    "suspension_after_lower_contact": 5495164471,
-    "suspension_after_upper_contact": 5495164489,
-    "suspension_after_lower_sweep": 5495165315,
-    "suspension_after_upper_sweep": 5495165327,
-    "suspension_after_full_extension": 5495165390,
-    "suspension_after_lower_pair": 5495165641,
-    "suspension_after_upper_pair": 5495165652,
-    "suspension_after_axle": 5495166544,
-    "suspension_after_speed_damping": 5495167154,
-    "coupe_local_engine_gain_continue": 5444566553,
-    "coupe_spatial_resolve_layers": 5444763585,
-    "coupe_spatial_next_machine": 5444763136,
-    "coupe_spatial_active_check": 5444766488,
-    "coupe_spatial_stale_source": 5444766494,
-    "coupe_native_pickup_start_stop": 5444553498,
-    "coupe_native_pickup_start_done": 5444553666,
-    "coupe_native_pickup_start_compare": 5444553284,
-    "coupe_native_pickup_shift": 5444555563,
-    "coupe_native_other_shift": 5444555892,
-    "coupe_native_shift_done": 5444556110,
-    "coupe_native_next_positional_event": 5444737415,
-    "coupe_native_queue_positional_event": 5444737303,
-    "coupe_iat_module_name": 5527972776,
-    "coupe_iat_create_process": 5527972016,
-    "coupe_iat_wait": 5527972664,
-    "paydirt_native_chassis": 5495151136
+    "coupe_alias_continue": 5488956165,
+    "coupe_body_stock": 5446839915,
+    "coupe_body_finish": 5446839826,
+    "coupe_stock_rock_specs": 5556024064,
+    "coupe_native_rock_collision": 5493881840,
+    "coupe_player_walk_stock": 5490074827,
+    "coupe_player_walk_solve": 5490077553,
+    "coupe_player_walk_cosf": 5523863946,
+    "coupe_player_walk_sinf": 5523863904,
+    "coupe_sound_continue": 5444533865,
+    "coupe_iat_create_mapping": 5528066488,
+    "coupe_iat_map_view": 5528066472,
+    "coupe_iat_close_handle": 5528067056,
+    "coupe_iat_pid": 5528066568,
+    "coupe_iat_qpc": 5528066840,
+    "paydirt_player_walk_rectangular": 5490077504,
+    "wheel_stock_halfbase": 5555249688,
+    "wheel_stock_base": 5534448608,
+    "wheel_stock_negative_track": 5534448612,
+    "wheel_stock_positive_track": 5534448616,
+    "wheel_stock_front": 5555893624,
+    "wheel_stock_rear": 5555893640,
+    "wheel_stock_height": 5555225320,
+    "wheel_stock_radius": 5534448628,
+    "wheel_stock_neg_radius": 5555225364,
+    "wheel_stock_lead": 5555260784,
+    "wheel_stock_fallback_mass_arm": 5555260688,
+    "wheel_stock_abs": 5528214848,
+    "wheel_stock_width_xz": 5555260576,
+    "wheel_stock_width_y": 5555260592,
+    "wheel_stock_ring": 5555260608,
+    "wheel_probe_first_return": 5495236581,
+    "wheel_probe_last_return": 5495239132,
+    "wheel_end_slope_distance": 5495232245,
+    "wheel_end_slope_grade": 5495232393,
+    "wheel_end_steering_base": 5495233547,
+    "wheel_end_steering_in": 5495233564,
+    "wheel_end_steering_out": 5495233602,
+    "wheel_end_front_centres": 5495234766,
+    "wheel_end_rear_centres": 5495234781,
+    "wheel_end_rotated_height": 5495235523,
+    "wheel_end_scalar_height": 5495235641,
+    "wheel_end_contact_depth_a": 5495238463,
+    "wheel_end_contact_depth_b": 5495239333,
+    "wheel_end_terrain_lead": 5495238023,
+    "wheel_end_angular_speed": 5495243974,
+    "wheel_end_tread_speed": 5495244970,
+    "wheel_end_load_torque": 5495245625,
+    "wheel_end_drive_torque": 5495245698,
+    "wheel_end_rolling_limit": 5495246038,
+    "wheel_end_slip_torque": 5495246116,
+    "wheel_end_contact_speed": 5495247851,
+    "wheel_end_load_arm": 5495232557,
+    "wheel_end_fallback_load_arm": 5495232567,
+    "wheel_end_all_speeds": 5495247042,
+    "wheel_end_linked_radius": 5495247154,
+    "wheel_end_shape_cast_a": 5495238411,
+    "wheel_end_shape_cast_b": 5495239269,
+    "wheel_end_sampler_entry": 5495223405,
+    "wheel_end_width_xz": 5495223557,
+    "wheel_end_width_y": 5495223573,
+    "wheel_end_circumference": 5495223813,
+    "suspension_stock_extension": 5534448620,
+    "suspension_stock_compression": 5534448624,
+    "suspension_stock_midpoint": 5555260768,
+    "suspension_stock_quarters": 5555260776,
+    "suspension_stock_lower_pair": 5555260800,
+    "suspension_stock_upper_pair": 5555260816,
+    "suspension_stock_high_damping": 5555260856,
+    "suspension_stock_front_fast_rate": 5530839072,
+    "suspension_stock_front_share": 5555260836,
+    "suspension_stock_rear_share": 5555260844,
+    "suspension_native_substep": 5495229776,
+    "suspension_apply_axle": 5495239891,
+    "suspension_after_lower_probe": 5495236390,
+    "suspension_after_upper_probe": 5495236399,
+    "suspension_after_midpoint": 5495236837,
+    "suspension_after_lower_bracket": 5495236904,
+    "suspension_after_quarters": 5495236913,
+    "suspension_after_lower_contact": 5495237719,
+    "suspension_after_upper_contact": 5495237737,
+    "suspension_after_lower_sweep": 5495238563,
+    "suspension_after_upper_sweep": 5495238575,
+    "suspension_after_full_extension": 5495238638,
+    "suspension_after_lower_pair": 5495238889,
+    "suspension_after_upper_pair": 5495238900,
+    "suspension_after_axle": 5495239792,
+    "suspension_after_speed_damping": 5495240402,
+    "coupe_local_engine_gain_continue": 5444566825,
+    "coupe_spatial_resolve_layers": 5444763857,
+    "coupe_spatial_next_machine": 5444763408,
+    "coupe_spatial_active_check": 5444766760,
+    "coupe_spatial_stale_source": 5444766766,
+    "coupe_native_pickup_start_stop": 5444553770,
+    "coupe_native_pickup_start_done": 5444553938,
+    "coupe_native_pickup_start_compare": 5444553556,
+    "coupe_native_pickup_shift": 5444555835,
+    "coupe_native_other_shift": 5444556164,
+    "coupe_native_shift_done": 5444556382,
+    "coupe_native_next_positional_event": 5444737687,
+    "coupe_native_queue_positional_event": 5444737575,
+    "coupe_iat_module_name": 5528066984,
+    "coupe_iat_create_process": 5528066224,
+    "coupe_iat_wait": 5528066872,
+    "paydirt_native_chassis": 5495224384
   }
 }
