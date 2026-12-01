@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.26
+# Groundwork Mod Launcher v0.2.27
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.26 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.26/Groundwork_Mod_Launcher_v0.2.26.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.26)
+[Download the full v0.2.27 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.27/Groundwork_Mod_Launcher_v0.2.27.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.27)
 
 ## Install and play
 
@@ -24,20 +24,20 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | Silverpine Reach | v2.6 | **New Game**, Silverpine Reach v2.6 — The Old Survey Trail |
 | Railway Shuttle | v0.2.10 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
 | Paydirt Slots | v0.1.6 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
-| Orange Lambo | v0.1.8 | **Machine Dealer**, Orange Lambo, €100,000 |
+| Orange Lambo | v0.1.9 | **Machine Dealer**, Orange Lambo, €100,000 |
 | Ready-Set-Gas Semi | v0.3.5 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
 | Quarry Side Dump | v0.1.7 | **Machine Dealer**, Quarry Side Dump, €34,000 |
 
 The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.26
+## What’s in v0.2.27
 
 The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
 
 - **Silverpine Reach.** The four former gravel pads have rounded slopes and blended grass and rock. Three road stretches have muddy ruts and washouts. The fuel and delivery bays remain level.
 - **Paydirt Slots.** Bet €500, €2,500, or €5,000. Aim at the cabinet to see **Play Slots**, then press **E**. **Leave cabinet** or **Esc** places you in front of the cabinet, facing it.
 - **Dealer and Machine Transport.** Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump have their own dealer thumbnails and show their own names and placement previews in Machine Transport.
-- **Orange Lambo.** Stronger window tint, seats lowered by 75 mm, firmer suspension, and a 120 km/h forward speed limit. The V10 sound follows throttle and speed.
+- **Orange Lambo.** The headlights, taillights, and center brake light line up with their housings. Stronger window tint, seats lowered by 75 mm, firmer suspension, and a 120 km/h forward speed limit. The V10 sound follows throttle and speed.
 - **Railway Shuttle.** The driver stays seated through rendering gaps. Rails, bridge decks, and supports have collision. The bridges and their hitboxes allow more road clearance at West Road, South Meadows, West Highline, and West Slope. Sound starts automatically when No. 17 loads. Press **0** on the top keyboard row while in the cab to blow the whistle.
 - **Ready-Set-Gas Semi.** The 45-foot tanker holds 25,000 L of diesel. A frame crossbar supports the three middle rear markers, and the ladder posts mount to the frame, tank, and catwalk. Back a TT-64, TT-44C, or TT-66 to the kingpin and press **G** to hitch.
 - **Quarry Side Dump.** The 22 m³ bed rests on the chassis, tips independently up to 70°, and shows its dirt load as it fills and empties. Hitch to a compatible semi tractor. Stop, engage the parking brake, and use **Trailer loading toggle** to tip to the left.
@@ -63,6 +63,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.26 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.27 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.
