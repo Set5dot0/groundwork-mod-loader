@@ -184,9 +184,9 @@ for side in (-1, 1):
     box("Welded rail cap", (x, 1.405, -0.13), (0.245, 0.038, 10.26), chassis, steel)
     box("Landing-gear telescoping outer", (side * 0.67, 1.02, 2.17),
         (0.15, 0.63, 0.19), chassis, frame)
-    box("Landing-gear telescoping inner", (side * 0.67, 0.66, 2.17),
-        (0.105, 0.29, 0.13), landing_gear, metal)
-    box("Landing pad raised", (side * 0.67, 0.50, 2.17),
+    box("Landing-gear telescoping inner", (side * 0.67, 0.4235, 2.17),
+        (0.105, 0.763, 0.13), landing_gear, metal)
+    box("Landing pad", (side * 0.67, 0.0225, 2.17),
         (0.29, 0.045, 0.25), landing_gear, frame)
     beam("Landing-gear diagonal", (side * 0.65, 0.88, 2.17),
          (side * 0.55, 1.28, 1.63), 0.063, 0.068, chassis, frame)

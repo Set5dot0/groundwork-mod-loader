@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.23
+# Groundwork Mod Launcher v0.2.24
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.23 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.23/Groundwork_Mod_Launcher_v0.2.23.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.23)
+[Download the full v0.2.24 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.24/Groundwork_Mod_Launcher_v0.2.24.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.24)
 
 ## Install and play
 
@@ -25,12 +25,12 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | Railway Shuttle | v0.2.10 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
 | Paydirt Slots | v0.1.6 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
 | Orange Lambo | v0.1.8 | **Machine Dealer**, Orange Lambo, €100,000 |
-| Ready-Set-Gas Semi | v0.3.4 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
-| Quarry Side Dump | v0.1.6 | **Machine Dealer**, Quarry Side Dump, €34,000 |
+| Ready-Set-Gas Semi | v0.3.5 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
+| Quarry Side Dump | v0.1.7 | **Machine Dealer**, Quarry Side Dump, €34,000 |
 
 The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.23
+## What’s in v0.2.24
 
 - **Paydirt Slots.** Bet €500, €2,500, or €5,000. Aim at the cabinet to see **Play Slots**, then press **E**. **Leave cabinet** or **Esc** places you in front of the cabinet, facing it.
 - **Dealer and Machine Transport.** Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump have their own dealer thumbnails and show their own names and placement previews in Machine Transport.
@@ -38,6 +38,8 @@ The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shu
 - **Railway Shuttle.** The driver stays seated through rendering gaps. Rails, bridge decks, and supports have collision. The bridges and their hitboxes allow more road clearance at West Road, South Meadows, West Highline, and West Slope. Sound starts automatically when No. 17 loads. Press **0** on the top keyboard row while in the cab to blow the whistle.
 - **Ready-Set-Gas Semi.** The 45-foot tanker holds 25,000 L of diesel. A frame crossbar supports the three middle rear markers, and the ladder posts mount to the frame, tank, and catwalk. Back a TT-64, TT-44C, or TT-66 to the kingpin and press **G** to hitch.
 - **Quarry Side Dump.** The 22 m³ bed rests on the chassis, tips independently up to 70°, and shows its dirt load as it fills and empties. Hitch to a compatible semi tractor. Stop, engage the parking brake, and use **Trailer loading toggle** to tip to the left.
+
+The landing feet on both semi-trailers extend to wheel level when parked and retract when hitched.
 
 ## Existing saves
 
@@ -56,6 +58,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.23 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.24 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.

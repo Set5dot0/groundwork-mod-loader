@@ -28,3 +28,7 @@ To reproduce the v0.1.6 model, start with `Quarry_Side_Dump.glb` from v0.1.5.
 Run `Model/add_cargo_display.py` with the v0.1.5 file and a new output path.
 Then run `Model/set_tip_metadata.py` with that output and the path for the
 final GLB. Both scripts take the source path followed by the output path.
+
+In v0.1.7, the pads sit at the wheel contact plane with the trailer
+unhitched. The native landing-leg node raises the pads by 0.42 m on hitch.
+Run `Model/set_landing_legs.py` on the v0.1.6 GLB to update its leg geometry.

@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.23
+GROUNDWORK MOD LAUNCHER v0.2.24
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -21,7 +21,7 @@ INCLUDED MODS
 
 Menu Map Selector v0.3.3, Titan Canyon v0.36, Silverpine Reach v2.4,
 Railway Shuttle v0.2.10, Paydirt Slots v0.1.6, Orange Lambo v0.1.8,
-Ready-Set-Gas Semi v0.3.4, and Quarry Side Dump v0.1.6.
+Ready-Set-Gas Semi v0.3.5, and Quarry Side Dump v0.1.7.
 
 Find the maps under New Game. The Loading Stops railway route works with
 both supported MAIN MAP v2 revisions. No. 17's sound starts when the
@@ -47,6 +47,9 @@ ladder posts mount to the trailer.
 Quarry Side Dump holds 22 m³ and shows the dirt in its bed as it fills.
 Stop, set the parking brake, and use Trailer loading toggle to tip left
 up to 70 degrees.
+
+Both trailers deploy their landing feet to wheel level when parked.
+The feet retract when hitched.
 
 See README.md for buying prices, save compatibility, and source builds.
 https://github.com/Set5dot0/groundwork-mod-loader

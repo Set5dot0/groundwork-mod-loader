@@ -397,7 +397,7 @@ func openCatalog(dir string) (modCatalog, error) {
 	const railChecksum = "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572"
 	const slotsChecksum = "c19f095424c9d0cf077b51cc70f6d49f2c4dce5266bb5d85c104ac6af6cf486e"
 	const coupeChecksum = "379d44df09b32e8431017c281724af00649bcab5db0036ccccaabf91c530277f"
-	const tankerChecksum = "98ae550192b849e4c82f0245d9d1e431377254d8223d7d51d8c4931ba1daecfb"
+	const tankerChecksum = "c0f63f8cb44054e2fb4f1c68ecbbf8310ea43cfe1876faa6513ac1034a53a1e3"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
