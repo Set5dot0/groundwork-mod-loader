@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.29
+GROUNDWORK MOD LAUNCHER v0.2.32
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -19,9 +19,9 @@ Later game executables need matching patches.
 
 INCLUDED MODS
 
-Menu Map Selector v0.3.3, Titan Canyon v0.36, Silverpine Reach v2.6,
-Railway Shuttle v0.2.10, Paydirt Slots v0.1.6, Orange Lambo v0.1.10,
-Ready-Set-Gas Semi v0.3.5, and Quarry Side Dump v0.1.7.
+Menu Map Selector v0.3.4, Titan Canyon v0.36, Silverpine Reach v2.6,
+Railway Shuttle v0.2.11, Paydirt Slots v0.1.7, Orange Lambo v0.1.13,
+Ready-Set-Gas Semi v0.3.6, and Quarry Side Dump v0.1.8.
 
 Silverpine Reach v2.6 has smoother slopes at the former pads and rutted
 roads in three areas. Choose v2.6 under New Game for the updated terrain.
@@ -38,19 +38,26 @@ dealer thumbnail, name, and Machine Transport placement model.
 Paydirt Slots has €500, €2,500, and €5,000 bets. Aim at the cabinet to
 see Play Slots, then press E. Leave cabinet or Esc returns you to its controls.
 
-Orange Lambo service brakes target a 25% reduction in stopping time.
+Orange Lambo costs €1,000,000 and is listed at 1,950 kg. Its service
+brakes target a 25% reduction in stopping time.
 The lights line up with the lamp housings. The car has tinted
 glass, lower seats, firmer suspension, V10 audio, and a 120 km/h speed limit.
 
 Railway Shuttle keeps the driver seated through render gaps. Rails,
 bridge decks, and supports have collision, with more road clearance at
 West Road, South Meadows, West Highline, and West Slope.
+Speed changes ramp smoothly. Exit on the deck at bridge crossings.
+
+Launcher updates keep Railway Sound volume, whistle key, and custom
+audio directory. Disabling a mod keeps pre-existing maps and support
+files used by the standalone Orange Lambo and Paydirt installers.
 
 Ready-Set-Gas Semi holds 25,000 L. Hitch with G using a TT-64, TT-44C,
 or TT-66. The three middle rear lights have a frame crossbar and both
-ladder posts mount to the trailer.
+ladder posts mount to the trailer. The centre markers stay dim under braking.
 
 Quarry Side Dump holds 22 m³ and shows the dirt in its bed as it fills.
+The cylinders follow the tub. Tail, turn and reverse lights use the rear housings.
 Stop, set the parking brake, and use Trailer loading toggle to tip left
 up to 70 degrees.
 
@@ -58,7 +65,7 @@ Both trailers deploy their landing feet to wheel level when parked.
 The feet retract when hitched.
 
 See README.md for buying prices, save compatibility, and source builds.
-https://github.com/Set5dot0/groundwork-mod-loader
+https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32
 
 ASSET USE
 
