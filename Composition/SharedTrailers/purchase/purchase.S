@@ -2,8 +2,15 @@
 .section .text,"ax",@progbits
 
 .equ PLATFORM_KIND, 1
+.equ PLATFORM_STORE_GROUP, 2
 .equ QUARRY_PENDING_KIND, 0x81
 .equ RSG_PENDING_KIND, 0x82
+
+.global shared_trailer_purchase_preview
+shared_trailer_purchase_preview:
+    cmp r8b, PLATFORM_STORE_GROUP
+    je quarry_purchase_preview
+    jmp rsg_purchase_preview
 
 .global shared_trailer_write_request
 shared_trailer_write_request:

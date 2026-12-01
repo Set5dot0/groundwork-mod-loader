@@ -8,6 +8,23 @@ The launcher compiler links the shared asset reader and then applies the modules
 2. `quarry_purchase.json` adds the purchase path and distinct saved identity.
 3. `quarry_side_dump_capture.json` registers a native cargo bed per trailer and lets the stock parcel solver capture material.
 4. `quarry_discharge.json` releases cargo through the native world parcel system while the tub is tipped.
-5. `quarry_store.json` adds the separate dealer listing and artwork.
+5. `quarry_fill.json` shows a dirt pile in the tub and animates it using the trailer's captured cargo volume.
+6. `quarry_store.json` adds the separate dealer listing and artwork.
 
-Copy this directory to a build directory and extract `Quarry_Side_Dump.glb` and `Quarry_Side_Dump_Store_Card.png` from `Mods/sidedump.zip` beside the JSON files. Pass the five JSON files with repeated `--dump-module` options as shown in the [composition guide](../README.md).
+Copy this directory to a build directory and extract `Quarry_Side_Dump.glb` and `Quarry_Side_Dump_Store_Card.png` from `Mods/sidedump.zip` beside the JSON files. Pass the six JSON files with repeated `--dump-module` options as shown in the [composition guide](../README.md).
+
+Quarry v0.1.4 fits stock fifth-wheel clearances and binds its own light layout. The model can be rebuilt with the original authoring and conversion scripts in `Model/`.
+
+Quarry v0.1.5 bolts the left hinge pins to two chassis crossmembers. Saddles
+welded to the tub carry the left hinge sleeves and rest on rubber pads on the
+right in the transport position. During a tip, the side walls, floor and end
+plates follow the hinge while the chassis retains its transport height.
+
+Quarry v0.1.6 tips the tub to 70°. The discharge threshold remains 31.32°,
+and the release point follows the left edge of the tub. The visible pile
+rises as material is captured and falls as the trailer empties.
+
+To reproduce the v0.1.6 model, start with `Quarry_Side_Dump.glb` from v0.1.5.
+Run `Model/add_cargo_display.py` with the v0.1.5 file and a new output path.
+Then run `Model/set_tip_metadata.py` with that output and the path for the
+final GLB. Both scripts take the source path followed by the output path.

@@ -2,6 +2,11 @@
   "sources": ["purchase.S"],
   "hooks": [
     {
+      "address": 5447916032,
+      "original": "4883ec584180f804",
+      "symbol": "shared_trailer_purchase_preview"
+    },
+    {
       "address": 5448627471,
       "original": "888ff0110000",
       "symbol": "shared_trailer_write_request"

@@ -4,7 +4,8 @@
     "quarry_model.S",
     "quarry_controls.S",
     "quarry_collision.c",
-    "quarry_collision.S"
+    "quarry_collision.S",
+    "quarry_lamps.S"
   ],
   "hooks": [
     {
@@ -78,6 +79,36 @@
       "symbol": "quarry_ramp_angle",
       "address": 5435194299,
       "original": "f30f59351db0ea05"
+    },
+    {
+      "symbol": "quarry_light_presentation",
+      "address": 5440422820,
+      "original": "889de0000000"
+    },
+    {
+      "symbol": "quarry_light_update_key",
+      "address": 5431606909,
+      "original": "488d0dd4545b06"
+    },
+    {
+      "symbol": "quarry_light_create_key",
+      "address": 5434018592,
+      "original": "488d1531883606"
+    },
+    {
+      "symbol": "quarry_light_name_key",
+      "address": 5434019445,
+      "original": "488d0dbc843606"
+    },
+    {
+      "symbol": "quarry_light_map",
+      "address": 5435719619,
+      "original": "488d05ce35fa054889451848c745200c28000048c74530000000004889453848c745400c280000"
+    },
+    {
+      "symbol": "quarry_platform_stable_height",
+      "address": 5495179664,
+      "original": "f3410f1087e4010000"
     }
   ],
   "symbols": {
@@ -98,14 +129,26 @@
     "quarry_platform_action_gate_return": 5491551655,
     "quarry_model_capture_scope_return": 5440422589,
     "quarry_model_select_path_return": 5440423227,
-    "quarry_ramp_angle_return": 5435194307
+    "quarry_ramp_angle_return": 5435194307,
+    "quarry_light_presentation_continue": 5440422826,
+    "quarry_light_update_continue": 5431606916,
+    "quarry_light_update_ready": 5431606976,
+    "quarry_light_create_continue": 5434018599,
+    "quarry_light_create_ready": 5434018614,
+    "quarry_light_name_continue": 5434019452,
+    "quarry_light_name_ready": 5434019516,
+    "quarry_light_map_continue": 5435719658,
+    "quarry_stock_light_map": 5536003480,
+    "quarry_stock_light_keys": 5538255672,
+    "quarry_stock_light_lengths": 5538255704,
+    "quarry_platform_stable_height_return": 5495179673
   },
   "assets": [
     {
       "assetFile": "Quarry_Side_Dump.glb",
       "sourcePath": "Quarry_Side_Dump.glb",
       "assetPath": "models/quarry-side-dump.glb",
-      "assetSha256": "d44b75288385b3e09411dbbfa2ac1b987b5833d30c02816ce3c79078cdf10f8a"
+      "assetSha256": "be6f17a69f18ed6372f86872116e5d2f304d5fa8fc0d37a897fe7bede0aa2438"
     }
   ]
 }

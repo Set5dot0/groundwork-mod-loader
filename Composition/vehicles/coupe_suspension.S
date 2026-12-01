@@ -82,22 +82,24 @@ coupe_suspension_axle:
 
 .section .rodata.coupe_suspension,"a",@progbits
 .p2align 3
-.Lextension:          .float -0.090
-.Lcompression:        .float 0.075
-.Lmidpoint:           .float -0.0075
-.Lquarters:           .float -0.04875, 0.03375
-.Llower_pair:         .float -8.0, -0.090
-.Lupper_pair:         .float 8.0, 0.075
-.Lfront_spring:       .float 45500.0
-.Lrear_spring:        .float 51500.0
-.Lfront_damping:      .float 0.475
-.Lrear_damping:       .float 0.530
-.Lhigh_damping:       .float 0.66, 0.72
-.Lfront_bump_start:   .float 0.052
-.Lrear_bump_start:    .float 0.055
-.Lfront_progression:  .float 28000.0
-.Lrear_progression:   .float 32000.0
-.Lfront_fast_rate:    .float 68000.0
-.Lrear_fast_rate:     .float 76000.0
+# Limit upward wheel travel to the space under the coupe's fenders. The probe
+# midpoint and quarters follow the same range as the solver's hard stops.
+.Lextension:          .float -0.072
+.Lcompression:        .float 0.026
+.Lmidpoint:           .float -0.023
+.Lquarters:           .float -0.0475, 0.0015
+.Llower_pair:         .float -8.0, -0.072
+.Lupper_pair:         .float 8.0, 0.026
+.Lfront_spring:       .float 80000.0
+.Lrear_spring:        .float 92000.0
+.Lfront_damping:      .float 0.68
+.Lrear_damping:       .float 0.72
+.Lhigh_damping:       .float 0.82, 0.87
+.Lfront_bump_start:   .float 0.011
+.Lrear_bump_start:    .float 0.013
+.Lfront_progression:  .float 75000.0
+.Lrear_progression:   .float 86000.0
+.Lfront_fast_rate:    .float 112000.0
+.Lrear_fast_rate:     .float 125000.0
 
 .section .note.GNU-stack,"",@progbits

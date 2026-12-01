@@ -1,33 +1,23 @@
-Groundwork Mod Launcher v0.2.8 MAIN MAP v2 compatibility
+# MAIN MAP v2 Railway revisions
 
-The launcher embeds Railway Shuttle v0.2.8 and preserves its native patches,
-models, sound files and existing railway identities.
+Railway Shuttle v0.2.10 builds the Loading Stops route using the exact stock
+map archive in the game installation. The launcher retains either verified
+installed Loading Stops map before consulting the stock revision, so earlier
+saves keep their original map.
 
-Loading Stops now selects a pinned delta for either stock MAIN MAP archive:
+| Stock SHA-256 prefix | Delta inside `Mods/railway.zip` |
+| --- | --- |
+| `3e19701655bd` | `Main_Perimeter_Loading_Stops_Map_Delta.json` |
+| `7b6952967f08` | `Map_Deltas/7b6952967f08/Main_Perimeter_Loading_Stops_Map_Delta.json` |
 
-| Stock SHA-256 prefix | Delta path inside Mods/railway.zip |
-|---|---|
-| 3e19701655bd | Main_Perimeter_Loading_Stops_Map_Delta.json |
-| 7b6952967f08 | Map_Deltas/7b6952967f08/Main_Perimeter_Loading_Stops_Map_Delta.json |
+The launcher verifies the packaged builder and both deltas. It copies stock
+terrain to a temporary build folder and verifies the generated map before
+installation. Both bundled quarry maps remain available if the stock map uses
+a different revision.
 
-Both source hashes, delta hashes, result manifest hashes, content hashes,
-member names and member sizes are pinned in railway_map.go. A generated
-result must match its selected revision. Already installed verified results
-from either revision are retained before selecting a new source, preserving
-their exact bytes for existing saves. Unknown source revisions retain the
-two independent quarry maps. The original stock map is read and copied to a
-temporary build folder, never edited.
-
-Build with Go 1.24 or newer:
-
-    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
-
-The targeted Go tests use the actual map-builder source compiled for the host
-OS. Set RAILWAY_OLD_STOCK, RAILWAY_NEW_STOCK, RAILWAY_OLD_OUTPUT,
-RAILWAY_NEW_OUTPUT and RAILWAY_HOST_HELPER to the exact fixture paths, then
-run go test -count=1 -v ./.... The Windows helper's pinned bytes and both
-bundled deltas are verified before the test substitutes the host executable.
-The test cases cover both builds, stock immutability, existing-map retention,
-unknown-source fallback, altered helper/delta rejection and preservation of
-a different map occupying the destination. These tests do not run the
-Windows GUI or claim live Steam gameplay verification.
+For the targeted Go tests, compile the bundled `source/main-map-installer`
+package for the host OS. Set `RAILWAY_HOST_HELPER` to that executable,
+`RAILWAY_OLD_STOCK` and `RAILWAY_NEW_STOCK` to the surveyed stock archives, and
+`RAILWAY_OLD_OUTPUT` and `RAILWAY_NEW_OUTPUT` to their generated Loading Stops
+archives. Run `go test -run 'TestExactStockRevisionBuilds|TestExistingMapSurvivesStockUpgrade|TestUnknownAndTamperedMaps' -count=1` from this folder.
+Set `RAILWAY_MODS` when the tested package keeps its Mods folder elsewhere.

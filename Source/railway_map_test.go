@@ -16,7 +16,11 @@ func testMapFixtures(t *testing.T) (modCatalog, [2]string, [2]string) {
 	if paths[0] == "" || paths[1] == "" || outputs[0] == "" || outputs[1] == "" {
 		t.Skip("set exact old/new stock and output fixture paths")
 	}
-	catalog, err := openCatalog(filepath.Join("..", "Mods"))
+	mods := os.Getenv("RAILWAY_MODS")
+	if mods == "" {
+		mods = filepath.Join("..", "Mods")
+	}
+	catalog, err := openCatalog(mods)
 	if err != nil {
 		t.Fatal(err)
 	}

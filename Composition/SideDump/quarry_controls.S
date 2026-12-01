@@ -6,6 +6,7 @@
 .global quarry_platform_snap_default, quarry_platform_step_attach, quarry_platform_inline_step_attach
 .global quarry_platform_g_attach, quarry_platform_restore_default
 .global quarry_platform_action_select, quarry_platform_action_gate
+.global quarry_platform_stable_height
 
 # Only a recorded Quarry instance receives the custom tub defaults.
 quarry_platform_reset_default:
@@ -102,5 +103,25 @@ quarry_platform_action_gate:
 .Lgate_continue:
     popfq
     jmp quarry_platform_action_gate_return
+
+# The stock Platform raises its frame as the ramps lower. Feed the chassis
+# height calculation the transport value for Quarry only. The actual progress
+# still drives the tub, discharge, hitch state, and its moving colliders.
+quarry_platform_stable_height:
+    pushfq
+    quarry_matches r15
+    jz .Lheight_native
+    movss xmm0, dword ptr [rip + .Ltransport_progress]
+    jmp .Lheight_continue
+.Lheight_native:
+    movss xmm0, dword ptr [r15 + 0x1e4]
+.Lheight_continue:
+    popfq
+    jmp quarry_platform_stable_height_return
+
+.section .rodata,"a",@progbits
+.p2align 2
+.Ltransport_progress:
+    .float 1.0
 
 .section .note.GNU-stack,"",@progbits

@@ -1,4 +1,4 @@
-"""Prepare the v0.2.7 Railway sources and verified assets for the joint fixture."""
+"""Prepare the v0.2.10 Railway sources and verified assets for the joint fixture."""
 
 import argparse
 import hashlib
@@ -6,11 +6,10 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
-import subprocess
 from zipfile import ZipFile
 
 
-ARCHIVE_SHA256 = "ed285090a97416b5d1abdd396deb5b07211017a65c1d28bd1902bb4a9b72f5c8"
+ARCHIVE_SHA256 = "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572"
 RAIL_SOURCE = "source/0.1.4.8/"
 RUNTIME = (
     "train_live_hook.S", "train_samples.S", "train_motion.S", "train_drive.c",
@@ -18,7 +17,7 @@ RUNTIME = (
     "train_perimeter_samples.S", "main_map_identity.S", "train_caboose_material.S",
     "train_freight.c", "train_input.c", "train_input.S", "train_camera.c",
     "train_camera.S", "train_sound.c", "train_collision.c", "train_collision.S",
-    "train_caboose.c", "train_ride.c", "train_asset.S",
+    "train_caboose.c", "train_ride.c", "train_asset.S", "train_track.c", "train_track.S",
 )
 ROLE_FILES = (
     "mountain_asset_roles.json", "perimeter_asset_roles.json",
@@ -69,13 +68,13 @@ def take_asset(archive, asset, extracted_assets, work):
         if not path.is_file():
             write_member(archive, name, path)
     if sha256(path) != asset["assetSha256"]:
-        raise ValueError(f"Railway asset {name} differs from the v0.2.7 release.")
+        raise ValueError(f"Railway asset {name} differs from the v0.2.10 release.")
     return dict(asset, sourcePath=str(path.resolve()))
 
 
 def prepare(archive_path, work, extracted_assets):
     if sha256(archive_path) != ARCHIVE_SHA256:
-        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.7 archive.")
+        raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.10 archive.")
     source = work / "src"
     source.mkdir(parents=True, exist_ok=True)
     with ZipFile(archive_path) as archive:
@@ -101,8 +100,6 @@ def prepare(archive_path, work, extracted_assets):
     reader = [hook for hook in config["hooks"] if hook["symbol"] == "train_reader"]
     if len(reader) != 1:
         raise ValueError("Expected a single shared Railway asset-reader hook.")
-    hook_source = Path(__file__).resolve().with_name("train_keys.patch")
-    subprocess.run(["patch", "--batch", "--fuzz=0", "-p0", "-i", str(hook_source)], cwd=source, check=True)
 
     bundle = {
         "gameVersion": manifest["gameVersion"],

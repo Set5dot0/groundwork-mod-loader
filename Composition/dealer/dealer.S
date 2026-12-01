@@ -13,7 +13,6 @@
 
 .hidden coupe_showroom_row, paydirt_showroom_row
 .hidden shared_showroom_descriptor, shared_showroom_append
-.hidden shared_preload_cards, shared_clone_card
 .hidden coupe_delivery_format, paydirt_delivery_format
 
 .macro SAVE_VOLATILE
@@ -86,50 +85,6 @@ coupe_showroom_append_hook:
 
 DEALER_NAME coupe_showroom_name_debug, coupe_showroom_debug_continue
 DEALER_NAME coupe_showroom_name_card, coupe_showroom_card_continue
-
-.global coupe_showroom_image_load
-coupe_showroom_image_load:
-    pushfq
-    cmp byte ptr [rbp + 0xa4], 0
-    je .Lnative_loader
-    SAVE_VOLATILE
-    mov rcx, qword ptr [rbp + 0xa8]
-    call shared_preload_cards
-    RESTORE_VOLATILE
-.Lnative_loader:
-    popfq
-    mov dword ptr [r12], r15d
-    mov rax, qword ptr [rsi + 0x10]
-    jmp coupe_showroom_image_load_continue
-
-.global coupe_showroom_image_card
-coupe_showroom_image_card:
-    pushfq
-    cmp word ptr [r12 + 0x34], COUPE_CODE
-    je .Lcustom_image
-    cmp word ptr [r12 + 0x34], PAYDIRT_CODE
-    jne .Lstock_image
-.Lcustom_image:
-    SAVE_VOLATILE
-    lea rcx, [rbp + 0x6a0]
-    movzx edx, byte ptr [r12 + 0x35]
-    call shared_clone_card
-    mov edi, eax
-    RESTORE_VOLATILE
-    popfq
-    test edi, edi
-    mov edi, 0
-    movzx ebx, byte ptr [r12 + 0x35]
-    jz coupe_showroom_image_fallback
-    movzx ecx, byte ptr [rbp + 0x6a0]
-    mov rax, qword ptr [rbp + 0x6a8]
-    mov rdx, qword ptr [rbp + 0x6b0]
-    jmp coupe_showroom_image_apply
-.Lstock_image:
-    popfq
-    movzx edi, byte ptr [r12 + 0x34]
-    movzx ebx, byte ptr [r12 + 0x35]
-    jmp coupe_showroom_image_card_continue
 
 .macro DEALER_LABEL entry, stock_continuation, custom_continuation
 .global \entry

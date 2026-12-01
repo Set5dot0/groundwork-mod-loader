@@ -1,6 +1,7 @@
 /* Quarry Side Dump discharge using the native simulation's bed and parcel APIs. */
 #include <stddef.h>
 #include <stdint.h>
+#include "quarry_tip.h"
 
 #define NATIVE __attribute__((ms_abi, visibility("hidden")))
 
@@ -30,6 +31,9 @@ extern NATIVE void quarry_native_summarize_bed(Byte *, const Byte *);
 extern NATIVE void quarry_native_emit_parcel(size_t *, Byte *, const Byte *);
 extern const float quarry_native_material_speed_factors[] __attribute__((visibility("hidden")));
 extern const float quarry_native_material_spread_factors[] __attribute__((visibility("hidden")));
+
+/* Preserve the original angle at which dirt starts to flow (54° * 0.58). */
+static const float minimum_tip = 0x1.17e0d2p-1f;
 
 static uint64_t read_u64(const Byte *address) {
     uint64_t value;
@@ -69,7 +73,7 @@ NATIVE uint64_t quarry_side_dump_key(const Byte *trailer) {
     return hash | (UINT64_C(1) << 63);
 }
 
-static Byte *existing_bed(Byte *fleet, uint64_t key) {
+NATIVE Byte *quarry_existing_bed(Byte *fleet, uint64_t key) {
     /* The stock TruckCargoFleet stores its beds in a BTreeMap<usize, Bed>. */
     Byte *node = (Byte *)(uintptr_t)read_u64(fleet + 0x1f0);
     size_t height = read_u64(fleet + 0x1f8);
@@ -241,11 +245,15 @@ NATIVE void quarry_side_dump_discharge(Byte *world, float dt) {
     for (size_t index = 0; index < trailer_count; ++index) {
         const Byte *trailer = trailers + index * TRAILER_SIZE;
         const float progress = read_float(trailer + TRAILER_RAMP);
-        if (!(progress >= 0.0f && progress <= 0.42f)) {
+        if (!(progress >= 0.0f && progress <= 1.0f)) {
+            continue;
+        }
+        const float tip = quarry_tip_radians(progress);
+        if (tip < minimum_tip) {
             continue;
         }
         const uint64_t key = quarry_side_dump_key(trailer);
-        Byte *bed = key ? existing_bed(fleet, key) : NULL;
+        Byte *bed = key ? quarry_existing_bed(fleet, key) : NULL;
         if (!bed || !(read_float(bed + 0x100) > 0.0f)) {
             continue;
         }
@@ -273,8 +281,12 @@ NATIVE void quarry_side_dump_discharge(Byte *world, float dt) {
         if (cell == cells) {
             continue;
         }
-        /* Tight to the outside of the left hinge so the parcel clears the tub wall. */
-        const Vec3 exit = add(origin, rotate((Vec3){-1.30f, 1.70f, 0.0f}, rotation));
+        /* Start outside the moving spill rail, clear of the tub wall and running gear. */
+        const QuarryTipHalfRotation swing = quarry_tip_half_rotation(tip);
+        const Quaternion tub = {{0.0f, 0.0f, swing.sine}, swing.cosine};
+        const Vec3 from_hinge = {-1.31f-QUARRY_HINGE_X, 3.112f-QUARRY_HINGE_Y, 0.0f};
+        const Vec3 offset = {QUARRY_HINGE_X-0.22f, QUARRY_HINGE_Y+0.08f, 0.0f};
+        const Vec3 exit = add(origin, rotate(add(offset, rotate(from_hinge, tub)), rotation));
         const Vec3 velocity = rotate((Vec3){-1.0f, -0.50f, 0.0f}, rotation);
         emit_cell(world, bed, cell, 2.6f * dt, exit, velocity);
     }

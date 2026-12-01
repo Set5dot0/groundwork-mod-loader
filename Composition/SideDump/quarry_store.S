@@ -147,43 +147,6 @@ quarry_compare_store_actions:
     cmp r8b, [rdx + 1]
     jmp quarry_compare_store_resume
 
-.global quarry_preload_card_hook
-quarry_preload_card_hook:
-    pushfq
-    cmp byte ptr [rbp + 0xa4], 0
-    je .Lresume_preload
-    SAVE_VOLATILE
-    mov rcx, [rbp + 0xa8]
-    call quarry_preload_card
-    RESTORE_VOLATILE
-.Lresume_preload:
-    popfq
-    cmp rax, 0x28
-    mov edi, 0x28
-    jmp quarry_preload_card_resume
-
-.global quarry_store_card_image
-quarry_store_card_image:
-    pushfq
-    cmp bl, QUARRY_SECONDARY
-    jne .Lstock_card_image
-    SAVE_VOLATILE
-    lea rcx, [rbp + 0x6a0]
-    call quarry_clone_card
-    mov [rsp + 0xb0], rax
-    RESTORE_VOLATILE
-    test eax, eax
-    jz .Lstock_card_image
-    popfq
-    movzx ecx, byte ptr [rbp + 0x6a0]
-    mov rax, [rbp + 0x6a8]
-    mov rdx, [rbp + 0x6b0]
-    jmp quarry_store_card_image_apply
-.Lstock_card_image:
-    popfq
-    mov eax, 0x16
-    jmp quarry_store_card_image_resume
-
 .section .rodata,"a",@progbits
 .global quarry_store_title
 quarry_store_title:

@@ -271,15 +271,26 @@ func (install installation) buildExecutable(change fileChange, before, after str
 }
 
 func managedFileMatches(file managedFile, hash string) bool {
-	if file.name == railwayAudioDir+"RailwaySound.json" && earlierTankerRailwayConfigs[hash] {
+	if file.modID == coupeID && slices.Contains(earlierCoupeAudioFiles[file.name], hash) {
 		return true
 	}
-	return hash == file.hash || (file.name == "Paydirt_Slots/PaydirtSlots.exe" && hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb") || (file.name == railwayAudioDir+"RailwaySound.json" &&
-		(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
-			hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||
-			hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||
-			hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
-			hash == quarryV025AudioConfigSHA))
+	if file.name == railwayAudioDir+"RailwaySound.json" &&
+		(earlierTankerRailwayConfigs[hash] || hash == launcherV0210RailwayAudioConfigSHA ||
+			hash == launcherV0211RailwayAudioConfigSHA || hash == launcherV0212RailwayAudioConfigSHA ||
+			hash == launcherV0214RailwayAudioConfigSHA || hash == launcherV0215RailwayAudioConfigSHA ||
+			hash == launcherV0216RailwayAudioConfigSHA ||
+			hash == launcherV0217RailwayAudioConfigSHA || hash == launcherV0218RailwayAudioConfigSHA || hash == launcherV0219RailwayAudioConfigSHA || hash == launcherV0220RailwayAudioConfigSHA || hash == launcherV0221RailwayAudioConfigSHA || hash == launcherLamboV0214RailwayAudioConfigSHA ||
+			hash == "43d845d38ab18cf4aa4beff6e94b0202ee5891f75a08c43d78f9590c8947ee5f" || hash == "f82210c575db7bf31b2e89b0deda9351b8788390e34da423db60c994a229b610") {
+		return true
+	}
+	return hash == file.hash ||
+		(file.name == "Paydirt_Slots/PaydirtSlots.exe" && (hash == launcherV0211PaydirtPanelSHA || hash == launcherV0221PaydirtPanelSHA || hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb")) ||
+		(file.name == railwayAudioDir+"RailwaySound.json" &&
+			(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
+				hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||
+				hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||
+				hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
+				hash == quarryV025AudioConfigSHA))
 }
 
 func changeBlob(stage string, index int, before bool) string {

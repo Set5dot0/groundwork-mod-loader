@@ -1,0 +1,191 @@
+#include <stddef.h>
+#include <stdint.h>
+
+#define NATIVE __attribute__((ms_abi, visibility("hidden")))
+
+typedef struct {
+    size_t capacity;
+    const char *data;
+    size_t length;
+} NativeString;
+
+typedef struct {
+    size_t capacity;
+    const unsigned char *records;
+    size_t length;
+} NativeVector;
+
+typedef struct {
+    unsigned int key;
+    unsigned int name_length;
+    unsigned int model_length;
+    char name[32];
+    char model[64];
+} TransportProduct;
+
+typedef struct {
+    float position[3];
+    float yaw;
+    unsigned char category;
+    unsigned char kind;
+    unsigned char variant;
+} PreviewTarget;
+
+_Static_assert(sizeof(NativeString) == 24, "native string layout");
+_Static_assert(offsetof(PreviewTarget, category) == 0x10, "native target layout");
+_Static_assert(offsetof(TransportProduct, name) == 12, "assembly label offset");
+
+#define PRODUCT(key, name, model) {key, sizeof(name)-1, sizeof(model)-1, name, model}
+static const TransportProduct products[] = {
+    PRODUCT(1, "Orange Lambo", "models/map/quarry/orange-road-coupe-pu44.glb"),
+    PRODUCT(2, "Paydirt Slots", "models/map/quarry/paydirt-cabinet.glb"),
+    PRODUCT(3, "Ready-Set-Gas Semi", "models/ready-set-gas-semi.glb"),
+    PRODUCT(4, "Quarry Side Dump", "models/quarry-side-dump.glb"),
+};
+
+extern int NATIVE coupe_identity_matches(const void *vehicle);
+extern int NATIVE paydirt_identity_matches(const void *vehicle);
+extern int NATIVE quarry_side_dump_instance(const void *trailer);
+extern NATIVE char *transport_native_allocate(size_t unused, unsigned flags, size_t size);
+extern void NATIVE transport_native_path(NativeString *out, const char *path, size_t length);
+extern NATIVE PreviewTarget *transport_native_target(PreviewTarget *out, const void *world,
+                                                       size_t subject, size_t index);
+extern int NATIVE transport_native_has_ghost(const unsigned char *key,
+                                               const unsigned char *keys, size_t count);
+
+static const unsigned char *record_at(const unsigned char *world, size_t offset,
+                                      size_t stride, size_t index)
+{
+    const NativeVector *vector = (const void *)(world + offset);
+    if (!vector->records || vector->length > vector->capacity ||
+        vector->length > SIZE_MAX / stride || index >= vector->length)
+        return NULL;
+    return vector->records + index * stride;
+}
+
+#if TRANSPORT_TANKER
+static int tanker_id_matches(const NativeString *id)
+{
+    static const char prefix[] = "ready-set-gas-";
+    const size_t prefix_length = sizeof(prefix) - 1;
+    if (!id->data || id->length <= prefix_length || id->length > prefix_length + 20 ||
+        id->capacity > SIZE_MAX / 2 || id->length > id->capacity)
+        return 0;
+    for (size_t i = 0; i < prefix_length; i++)
+        if (id->data[i] != prefix[i])
+            return 0;
+    for (size_t i = prefix_length; i < id->length; i++)
+        if (id->data[i] < '0' || id->data[i] > '9')
+            return 0;
+    return 1;
+}
+#endif
+
+/* Presentation only. Resolve the same instance index used by Machine Transport. */
+NATIVE const TransportProduct *transport_product(const unsigned char *world,
+                                                   size_t subject, size_t index)
+{
+    if (!world)
+        return NULL;
+#if TRANSPORT_COUPE || TRANSPORT_SLOTS
+    if (subject == 0) {
+        const unsigned char *vehicle = record_at(world, 0x2e40, 0x620, index);
+        if (!vehicle || vehicle[0x616] != 11)
+            return NULL;
+#if TRANSPORT_COUPE
+        if (coupe_identity_matches(vehicle))
+            return &products[0];
+#endif
+#if TRANSPORT_SLOTS
+        if (paydirt_identity_matches(vehicle))
+            return &products[1];
+#endif
+    }
+#endif
+#if TRANSPORT_TANKER || TRANSPORT_DUMP
+    if (subject == 1) {
+        const unsigned char *trailer = record_at(world, 0x29e8, 0x238, index);
+        if (!trailer)
+            return NULL;
+#if TRANSPORT_TANKER
+        if (trailer[0x230] == 2 && tanker_id_matches((const void *)(trailer + 0x40)))
+            return &products[2];
+#endif
+#if TRANSPORT_DUMP
+        if (quarry_side_dump_instance(trailer))
+            return &products[3];
+#endif
+    }
+#endif
+    return NULL;
+}
+
+static const TransportProduct *product_by_key(unsigned int ordinal)
+{
+    return ordinal && ordinal <= sizeof(products) / sizeof(products[0])
+        ? &products[ordinal-1] : NULL;
+}
+
+NATIVE const TransportProduct *transport_active_product(const unsigned char *world)
+{
+    const size_t *selected = (const void *)(world + 0x1078);
+    const size_t *preview = (const void *)(world + 0x1088);
+    if (selected[0] != preview[0] || selected[1] != preview[1] ||
+        selected[0] > 1 || world[0x10b7] != selected[0] + 2)
+        return NULL;
+    return transport_product(world, selected[0], selected[1]);
+}
+
+unsigned int NATIVE transport_active_key(const unsigned char *world)
+{
+    const TransportProduct *product = transport_active_product(world);
+    return product ? product->key : 0;
+}
+
+/* Category 2 and 3 have no third native key byte. Keep this tag inside the
+   renderer's private copy so native transport rules keep their usual enums. */
+NATIVE PreviewTarget *transport_fallback_target(PreviewTarget *out,
+    const unsigned char *world, size_t subject, size_t index)
+{
+    transport_native_target(out, world, subject, index);
+    if (out->category == 2 || out->category == 3) {
+        const TransportProduct *product = transport_product(world, subject, index);
+        out->variant = product ? product->key : 0;
+    }
+    return out;
+}
+
+int NATIVE transport_has_preview(const unsigned char *key,
+                                  const unsigned char *keys, size_t count)
+{
+    if (key[0] != 2 && key[0] != 3)
+        return transport_native_has_ghost(key, keys, count);
+    for (size_t i = 0; i < count; ++i, keys += 3)
+        if (keys[0] == key[0] && keys[1] == key[1] && keys[2] == key[2])
+            return 1;
+    return 0;
+}
+
+void NATIVE transport_model_path(NativeString *out, const char *original,
+                                  size_t original_length, unsigned int key)
+{
+    const TransportProduct *product = product_by_key(key);
+    if (product) {
+        size_t length = product->model_length;
+        char *path = transport_native_allocate(0, 0, length);
+        if (path) {
+            for (size_t i = 0; i < length; i++)
+                path[i] = product->model[i];
+            *out = (NativeString){length, path, length};
+            return;
+        }
+    }
+    transport_native_path(out, original, original_length);
+}
+
+NATIVE const TransportProduct *transport_label_for_key(unsigned int view)
+{
+    if ((view & 255) != 2 && (view & 255) != 3)
+        return NULL;
+    return product_by_key(view >> 16);
+}

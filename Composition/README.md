@@ -1,7 +1,7 @@
 # Combined profile source
 
-The profile builder composes Railway Shuttle v0.2.8, Paydirt Slots v0.1.2,
-Orange Lambo, Ready-Set-Gas Semi v0.3.0 and Quarry Side Dump v0.1.2
+The profile builder composes Railway Shuttle v0.2.10, Paydirt Slots v0.1.5,
+Orange Lambo v0.1.8, Ready-Set-Gas Semi v0.3.4 and Quarry Side Dump v0.1.6
 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
@@ -40,7 +40,7 @@ builder reads the `--symbols` output for new Railway combinations.
 The single-product profiles come from the original mod packages.
 The `dealer` and `vehicles` sources implement shared shop entries,
 purchases, delivery, and two products using distinct save identities.
-The shared reader resolves all model paths. The tanker module supplies its
+The shared reader resolves all model paths. When Paydirt Slots and Orange Lambo are enabled together, their hitch visuals share one native entry point. The tanker module supplies its
 capacity, semi-trailer rig, fifth-wheel and fuel quote changes. Railway
 reserves Shift+F6 and Shift+F7 for Paydirt's panel in combined builds.
 
@@ -53,7 +53,8 @@ module JSON files. Pass the modules in this order.
 2. `--dump-module /path/to/SideDump/quarry_purchase.json`
 3. `--dump-module /path/to/SideDump/quarry_side_dump_capture.json`
 4. `--dump-module /path/to/SideDump/quarry_discharge.json`
-5. `--dump-module /path/to/SideDump/quarry_store.json`
+5. `--dump-module /path/to/SideDump/quarry_fill.json`
+6. `--dump-module /path/to/SideDump/quarry_store.json`
 
 Append `-dump` to a combination to include Quarry Side Dump. Use
 `--profile dump` to build its standalone stock and selector variants.
@@ -74,3 +75,8 @@ python3 -B verify_profile_deltas.py \
   --archive /path/to/sidedump.zip \
   profiles/*.json
 ```
+
+The shared dealer artwork loads the thumbnails bundled with each selected product. Use `--profile slots`, `--profile coupe`, `--profile tanker` or `--profile dump` for the single-product profiles.
+
+The shared Machine Transport preview source is in `Transport/`.
+Each profile includes the identity matchers for its enabled vehicle mods.

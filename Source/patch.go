@@ -394,10 +394,10 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "d5e0006059204a2adbb1199912c80178822a9e44865b7fe9a3ef465c67062602"
-	const railChecksum = "dfc0bd3399b80282ce6a83156aec46878e3a18e9eca430f22c0a88fae96a7ed9"
-	const slotsChecksum = "66af97996548669e4d472ca5202adb08086f4703fe075f8dfa656d5058d2c78d"
-	const coupeChecksum = "8a38ead3c2d3893d18902f861dcb635f0b7d74319c5e34d75cd97f1ddcbb0229"
-	const tankerChecksum = "80b495273923e6de1794c387ae38e8973aad3cfdc94604c9b4060505baa771b1"
+	const railChecksum = "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572"
+	const slotsChecksum = "e8eac8d5bcb2e2a868009df64b6e76163e8b87583b80da862767662f0ba30062"
+	const coupeChecksum = "379d44df09b32e8431017c281724af00649bcab5db0036ccccaabf91c530277f"
+	const tankerChecksum = "98ae550192b849e4c82f0245d9d1e431377254d8223d7d51d8c4931ba1daecfb"
 	const titanName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const silverName = "Silverpine_Reach_v2.4.groundwork-simulator-map"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)

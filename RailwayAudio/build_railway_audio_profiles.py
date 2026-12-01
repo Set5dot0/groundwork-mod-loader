@@ -171,11 +171,17 @@ def content_hash(chunks):
     return checksum.hexdigest(), size
 
 
-def pe_checksum(chunks):
-    # Input header already has the checksum field cleared.
+def pe_checksum(chunks, checksum_offset=None):
+    # Builds pass an already-cleared header. Verification can clear the exact
+    # checksum bytes while streaming the installed output without copying it.
     carry = b""
     size = total = 0
     for chunk in chunks:
+        if checksum_offset is not None and size < checksum_offset + 4 and size + len(chunk) > checksum_offset:
+            chunk = bytearray(chunk)
+            begin = max(0, checksum_offset - size)
+            end = min(len(chunk), checksum_offset + 4 - size)
+            chunk[begin:end] = bytes(end - begin)
         size += len(chunk)
         if carry and chunk:
             total += int.from_bytes(carry + bytes(chunk[:1]), "little")
@@ -186,9 +192,9 @@ def pe_checksum(chunks):
         if last != len(chunk):
             carry = bytes(chunk[-1:])
     total += int.from_bytes(carry, "little")
-    total = (total & 0xffff) + (total >> 16)
-    total = (total & 0xffff) + (total >> 16)
-    return (total & 0xffff) + size
+    while total >> 16:
+        total = (total & 0xffff) + (total >> 16)
+    return total + size
 
 
 def patched_chunks(chunks, delta, reverse=False):
@@ -229,10 +235,31 @@ def patched_chunks(chunks, delta, reverse=False):
     yield from source
 
 
+def assert_image_sections_adjacent(pe):
+    """Reject loader-invalid image gaps, including virtual-only BSS tails."""
+    previous_end = align(pe.header_size, pe.section_align)
+    for virtual, rva, raw_size, _ in pe.sections.values():
+        assert rva == previous_end, "image sections must be adjacent"
+        previous_end = align(rva + max(virtual, raw_size), pe.section_align)
+    assert previous_end == pe.image_size
+    assert pe.table + pe.n_sections * 40 <= pe.header_size
+
+
 def verify(parent, delta, expected, telemetry):
     assert delta["inputSha256"] == expected and delta["soundRVA"] == telemetry
+    header = bytearray(parent.header)
+    for change in delta["changes"]:
+        pos = change["offset"]
+        if pos < len(header):
+            before, after = (bytes.fromhex(change[key]) for key in ("before", "after"))
+            assert header[pos:pos + len(before)] == before
+            header[pos:pos + len(after)] = after
+    assert_image_sections_adjacent(PE(header))
     replay = content_hash(patched_chunks(parent.chunks(), delta))
     assert replay == (delta["outputSha256"], delta["outputSize"])
+    checksum_offset = PE(header).optional + 64
+    stored_checksum = struct.unpack_from("<I", header, checksum_offset)[0]
+    assert pe_checksum(patched_chunks(parent.chunks(), delta), checksum_offset) == stored_checksum
     reversed_image = patched_chunks(patched_chunks(parent.chunks(), delta), delta, True)
     assert content_hash(reversed_image) == (delta["inputSha256"], delta["inputSize"])
     print(f'{delta["kind"]}: exact forward and reverse SHA-256 verified', flush=True)
@@ -283,15 +310,19 @@ def extend(name, parent, expected, camera, telemetry):
     section_headers = pe.table + pe.n_sections * 40
     assert section_headers + 40 <= pe.header_size
     assert not any(header[section_headers:section_headers + 40])
-    new_data_size = bss_va + bss_size - pe.base - data_rva
-    assert align(data_rva + new_data_size, pe.section_align) <= code_va - pe.base
+    # Windows image sections must be adjacent after SectionAlignment rounding.
+    # The fixed code placement reserves 70,000 bytes; declare that full virtual
+    # tail so a smaller linked BSS does not leave an unmapped section gap.
+    new_data_size = code_va - pe.base - data_rva
+    assert bss_va + bss_size <= pe.base + data_rva + new_data_size
+    assert align(data_rva + new_data_size, pe.section_align) == code_va - pe.base
     edit_header(section_headers, pe.section(".rasa", len(code), code_va, len(padded_code),
                                            insertion, 0x60000020))
     edit_header(data_header + 8, struct.pack("<I", new_data_size))
     edit_header(pe.header + 6, struct.pack("<H", pe.n_sections + 1))
     initialized_code_size, _, uninitialized_size = struct.unpack_from("<III", header, pe.optional + 4)
     edit_header(pe.optional + 4, struct.pack("<I", initialized_code_size + len(padded_code)))
-    edit_header(pe.optional + 12, struct.pack("<I", uninitialized_size + align(bss_size, pe.raw_align)))
+    edit_header(pe.optional + 12, struct.pack("<I", uninitialized_size + align(new_data_size - max(data_size, data_raw_size), pe.raw_align)))
     edit_header(pe.optional + 56, struct.pack("<I", align(code_va + len(code) - pe.base, pe.section_align)))
     edit_header(old_auth, struct.pack("<I", insertion + len(padded_code)))
 
@@ -327,6 +358,7 @@ def extend(name, parent, expected, camera, telemetry):
     assert after_pe.n_sections == pe.n_sections + 1
     assert after_pe.sections[".rasa"] == (len(code), code_va - pe.base, len(padded_code), insertion)
     assert after_pe.sections[data_name] == (new_data_size, *data[1:])
+    assert_image_sections_adjacent(after_pe)
     assert_no_relocations(PE(parent.base), [(p, len(old)) for p, old, _ in header_changes + changes])
     changes = sorted(header_changes + changes)
     print(f"{name}: {expected[:12]} → {actual_hash}, {len(padded_code)} appended bytes",

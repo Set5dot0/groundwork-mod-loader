@@ -1,0 +1,11 @@
+{
+  "sources": ["quarry_fill.S", "quarry_fill.c"],
+  "hooks": [{
+    "address": 5435194468,
+    "original": "0f28b42480000000",
+    "symbol": "quarry_fill_ramp_pose"
+  }],
+  "symbols": {
+    "quarry_fill_ramp_resume": 5435194476
+  }
+}

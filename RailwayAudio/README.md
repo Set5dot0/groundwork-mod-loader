@@ -18,6 +18,9 @@ python3 RailwayAudio/build_railway_audio_profiles.py \
 
 Pass `--verify Mods/RailwayAudio/profiles.json` in place of `--output` to
 reconstruct all 16 executable hashes and verify that the patches reverse.
+Verification also checks the PE checksum and requires adjacent image sections.
+The preceding writable section includes the sound player's reserved state up to
+the first byte of the added audio code section.
 
 The sound player uses the existing Railway WAVs. Build it with a .NET Framework C# compiler using the two C# files in this folder.
 

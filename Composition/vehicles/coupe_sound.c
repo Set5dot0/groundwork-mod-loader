@@ -24,8 +24,10 @@ enum {
     VEHICLE_LENGTH = 0x620,
     VEHICLE_KIND = 0x616,
     PICKUP_KIND = 0x0b,
-    LINEAR_SPEED = 0x3a4,
-    DRIVE_LOAD = 0x3a8
+    // PU-44 writes its true chassis speed and filtered throttle to its own
+    // powertrain block, at +0x14 and +0x50 relative to the block at +0x44c.
+    PICKUP_SPEED = 0x460,
+    PICKUP_THROTTLE = 0x49c
 };
 
 typedef struct {
@@ -128,9 +130,9 @@ void WIN PRIVATE coupe_publish_sound(const uint8_t *simulation, uint64_t selecte
     int entering = occupied && (!occupied_before || restarted);
     if (entering) ++generation;
 
-    float speed = occupied ? read_float(machine + LINEAR_SPEED) : 0.0f;
+    float speed = occupied ? read_float(machine + PICKUP_SPEED) : 0.0f;
     if (!(speed >= -150.0f && speed <= 150.0f)) speed = 0.0f;
-    float load = occupied ? read_float(machine + DRIVE_LOAD) : 0.0f;
+    float load = occupied ? read_float(machine + PICKUP_THROTTLE) : 0.0f;
     if (!(load >= 0.0f)) load = 0.0f;
     if (load > 1.0f) load = 1.0f;
 

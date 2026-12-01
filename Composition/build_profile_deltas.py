@@ -29,7 +29,8 @@ DUMP_PROFILE_NAMES = tuple(
     for count in range(len(OTHER_NATIVE_MODS) + 1)
     for mods in combinations(OTHER_NATIVE_MODS, count)
 )
-PROFILE_NAMES = (*BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
+PROFILE_NAMES = ("rail", "slots", "coupe", "tanker", *BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
+BASE_WORD_SUMS = {}
 
 
 def stream_image(base, edits, start, payload):
@@ -43,23 +44,28 @@ def stream_image(base, edits, start, payload):
     yield base[start:]
 
 
-def image_checksum(chunks):
-    total = size = 0
-    carry = b""
-    for chunk in chunks:
-        size += len(chunk)
-        if carry and chunk:
-            total += int.from_bytes(carry + bytes(chunk[:1]), "little")
-            chunk = chunk[1:]
-            carry = b""
-        words_end = len(chunk) & ~1
-        total += sum(memoryview(chunk)[:words_end].cast("H"))
-        if words_end < len(chunk):
-            carry = bytes(chunk[words_end:])
-    total += int.from_bytes(carry, "little")
-    total = (total & 0xffff) + (total >> 16)
-    total = (total & 0xffff) + (total >> 16)
-    return (total & 0xffff) + size
+def image_checksum(base_hash, base, edits, start, payload):
+    # Payloads start and end on a PE file-alignment boundary. The original
+    # bytes retain their alternating low/high word positions around it.
+    assert (start | len(base) | len(payload)) & 1 == 0
+    if base_hash not in BASE_WORD_SUMS:
+        BASE_WORD_SUMS[base_hash] = sum(base.cast("H"))
+    total = BASE_WORD_SUMS[base_hash] + sum(memoryview(payload).cast("H"))
+    for offset, replacement in edits.items():
+        previous = base[offset:offset + len(replacement)]
+        low = offset & 1
+        high = 1 - low
+        total += sum(replacement[low::2]) - sum(previous[low::2])
+        total += (sum(replacement[high::2]) - sum(previous[high::2])) << 8
+    while total >> 16:
+        total = (total & 0xffff) + (total >> 16)
+    return total + len(base) + len(payload)
+
+
+def write_manifest(path, manifest):
+    pending = path.with_suffix(path.suffix + ".building")
+    pending.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+    pending.replace(path)
 
 
 def generate_payload(pe, start, sections):
@@ -180,7 +186,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
         checksum = pe.optional + 64
         edit(checksum, b"\0"*4)
         assert_no_relocations(pe, [(offset, len(data)) for offset, data in edits.items()])
-        edits[checksum] = struct.pack("<I", image_checksum(stream_image(base, edits, insert_at, payload)))
+        edits[checksum] = struct.pack("<I", image_checksum(base_hash, base, edits, insert_at, payload))
 
         target_hash = hashlib.sha256()
         for chunk in stream_image(base, edits, insert_at, payload):
@@ -205,7 +211,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
             "changes": changes, "append": append, "modelParts": parts,
         }],
     }
-    output.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+    write_manifest(output, manifest)
     if symbols_path:
         symbols_path.write_text(json.dumps(names, indent=2) + "\n")
     print(f"{output.name}  {len(hooks)} hooks, {len(assets)} assets, {output.stat().st_size} bytes")
@@ -216,32 +222,69 @@ def module_order(path):
     return [path / name for name in json.loads((path / "module_order.json").read_text())]
 
 
+def shared_hitch_modules(coupe, slots, temporary):
+    coupe_path = coupe / "Source/visuals.json"
+    paydirt_path = slots / "Source/Cabinet/paydirt_hitch.json"
+    coupe_visuals, paydirt_hitch = (json.loads(path.read_text()) for path in (coupe_path, paydirt_path))
+    coupe_entry, = (hook for hook in coupe_visuals["hooks"] if hook["symbol"] == "coupe_hitch_visuals")
+    paydirt_entry, = (hook for hook in paydirt_hitch["hooks"] if hook["symbol"] == "paydirt_hitch_visual")
+    if (coupe_entry["address"], coupe_entry["original"]) != (paydirt_entry["address"], paydirt_entry["original"]):
+        raise ValueError("The coupe and Paydirt hitch render sites differ.")
+    paydirt_hitch["hooks"].remove(paydirt_entry)
+    del coupe_visuals["symbols"]["coupe_hitch_visuals_stock"]
+    for path, module in ((coupe_path, coupe_visuals), (paydirt_path, paydirt_hitch)):
+        module["sources"] = [str(path.parent / source) for source in module["sources"]]
+    coupe_visuals["sources"].append(str(SOURCE / "vehicles/coupe_paydirt_hitch.S"))
+    combined = []
+    for name, module in (("shared-coupe-visuals", coupe_visuals), ("shared-paydirt-hitch", paydirt_hitch)):
+        path = temporary / (name + ".json")
+        path.write_text(json.dumps(module))
+        combined.append(path)
+    return combined
+
+
 def product_assets(slots, coupe):
     combined = []
-    if coupe:
-        combined += [
-            (coupe/"Orange_Road_Coupe_PU44.glb", "models/map/quarry/orange-road-coupe-pu44.glb", "8ca289c2ed59234170e9b17b31fee8007fdeb781561d7897b7a13c1f7de2356f"),
-            (coupe/"Orange_Road_Coupe_Store_Card.png", "ui/store-cards/orange-road-coupe.png", "cd51f8d29774fead37d1eda2f6ea1a5e2e1d021562c1e0095abe02baaad3c4db"),
-        ]
-    if slots:
-        manifest = json.loads((slots/"Paydirt_Patch_Data.json").read_text())
-        asset_paths = {
+    products = (
+        (coupe, "Campaign_Patch_Data.json", {
+            "Orange_Road_Coupe_PU44.glb": "models/map/quarry/orange-road-coupe-pu44.glb",
+            "Orange_Road_Coupe_Store_Card.png": "ui/store-cards/orange-road-coupe.png",
+        }),
+        (slots, "Paydirt_Patch_Data.json", {
             "Paydirt_Cabinet_Groundwork.glb": "models/map/quarry/paydirt-cabinet.glb",
             "Paydirt_Dealer_Card.png": "ui/store-cards/paydirt-cabinet.png",
-        }
+        }),
+    )
+    for directory, manifest_name, asset_paths in products:
+        if directory is None:
+            continue
+        manifest = json.loads((directory / manifest_name).read_text())
         for item in manifest["assets"]:
             name = item["assetFile"]
             if asset_paths.pop(name, None) != item["assetPath"]:
-                raise ValueError(f"Unexpected Paydirt asset {name!r}.")
-            combined.append((slots/name, item["assetPath"], item["assetSha256"]))
+                raise ValueError(f"Unexpected asset {name!r} in {manifest_name}.")
+            combined.append((directory / name, item["assetPath"], item["assetSha256"]))
         if asset_paths:
-            raise ValueError("The Paydirt release is missing native assets.")
+            raise ValueError(f"Missing native assets in {manifest_name}.")
     return {
         "assets": [
             {"assetFile": path.name, "assetPath": key, "assetSha256": expected, "sourcePath": str(path)}
             for path, key, expected in combined
         ]
     }
+
+
+def prepare_transport_preview(selection, work):
+    folder = SOURCE / "Transport"
+    descriptor = json.loads((folder / "transport_preview.json").read_text())
+    config = work / "transport_profile.c"
+    flags = "".join(f"#define TRANSPORT_{mod.upper()} {int(mod in selection)}\n"
+                    for mod in ("slots", "coupe", "tanker", "dump"))
+    config.write_text(flags + f"#include {json.dumps(str(folder / 'transport_preview.c'))}\n")
+    descriptor["sources"] = [str(folder / "transport_preview.S"), str(config)]
+    manifest = work / "transport_preview.json"
+    manifest.write_text(json.dumps(descriptor))
+    return manifest
 
 
 def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()):
@@ -256,6 +299,8 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
     ):
         if selected and not input_path:
             raise ValueError(f"Inputs are missing for profile {name}.")
+    if name == "rail":
+        return [SOURCE/"reader.json", rail]
     modules = [rail] if use_rail else []
     if (use_tanker or use_dump) and not (use_slots or use_coupe):
         modules.insert(0, SOURCE/"reader.json")
@@ -263,18 +308,21 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
         modules.insert(0, SOURCE/"reader.json")
         economy = SOURCE/"economy" if use_rail else slots/"Source/Economy"
         modules += [
-            SOURCE/"dealer/dealer.json", SOURCE/"vehicles/vehicles.json",
-            slots/"Source/Bridge/bridge.json", economy/"paydirt_economy.json",
-            slots/"Source/Cabinet/paydirt_hitch.json",
+            SOURCE/"dealer/dealer.json", SOURCE/"dealer/dealer_pending_vehicle.json",
+            SOURCE/"vehicles/vehicles.json",
+            *shared_hitch_modules(coupe, slots, temporary),
+            coupe/"Source/driver_seat.json", coupe/"Source/road_powertrain.json",
+            slots/"Source/Cabinet/exit.json", slots/"Source/Bridge/bridge.json",
+            economy/"paydirt_economy.json",
         ]
     elif use_slots:
         cabinet = slots/"Source/Cabinet"
         modules += [
-            *module_order(cabinet), cabinet/"seat.json", slots/"Source/Bridge/bridge.json",
+            *(path for path in module_order(cabinet) if path.name != "artwork.json"), cabinet/"seat.json", slots/"Source/Bridge/bridge.json",
             slots/"Source/Economy/paydirt_economy.json",
         ]
     elif use_coupe:
-        modules += module_order(coupe/"Source")
+        modules += [path for path in module_order(coupe/"Source") if path.name != "artwork.json"]
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
     modules.append(assets)
@@ -284,6 +332,8 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
         modules.append(tanker)
     elif use_dump:
         modules.extend(dump_modules)
+    modules.append(SOURCE/"StoreIcons/store_icons.json")
+    modules.append(prepare_transport_preview(selection, temporary))
     return modules
 
 
@@ -297,7 +347,8 @@ def main():
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
-    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.0 archive.")
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.4 archive.")
+    parser.add_argument("--tanker-icon", type=Path, help="Prepare an updated tanker archive with this store icon.")
     parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
@@ -320,7 +371,7 @@ def main():
         if args.railway_zip and rail is None:
             prepare(args.railway_zip.resolve(), work/"rail", args.railway_assets)
             rail = work/"rail/rail_modules.json"
-        tanker = prepare_tanker(args.tanker_zip.resolve(), work) if args.tanker_zip else None
+        tanker = prepare_tanker(args.tanker_zip.resolve(), work, args.tanker_icon) if args.tanker_zip else None
         for profile in args.profile:
             modules = profile_modules(profile, slots, coupe, rail, tanker, work, dump_modules)
             selected_output = output/f"{profile}.json"
@@ -329,7 +380,7 @@ def main():
                     args.selector_exe, modules, args.staging, selected_output,
                     symbols_path=report(profile),
                 )
-            if args.stock_exe and "rail" not in profile.split("-"):
+            if args.stock_exe and (profile == "rail" or "rail" not in profile.split("-")):
                 stock_name = profile + "-stock"
                 stock_output = work/f"{stock_name}.json" if args.selector_exe else selected_output
                 build_delta(
@@ -341,7 +392,7 @@ def main():
                     stock = json.loads(stock_output.read_text())
                     assert selected["assets"] == stock["assets"]
                     selected["variants"] = stock["variants"] + selected["variants"]
-                    selected_output.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
+                    write_manifest(selected_output, selected)
 
 
 if __name__ == "__main__":
