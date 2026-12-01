@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.25
+# Groundwork Mod Launcher v0.2.26
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.25 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.25/Groundwork_Mod_Launcher_v0.2.25.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.25)
+[Download the full v0.2.26 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.26/Groundwork_Mod_Launcher_v0.2.26.zip) · [GitHub release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.26)
 
 ## Install and play
 
@@ -30,7 +30,9 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 
 The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.25
+## What’s in v0.2.26
+
+The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
 
 - **Silverpine Reach.** The four former gravel pads have rounded slopes and blended grass and rock. Three road stretches have muddy ruts and washouts. The fuel and delivery bays remain level.
 - **Paydirt Slots.** Bet €500, €2,500, or €5,000. Aim at the cabinet to see **Play Slots**, then press **E**. **Leave cabinet** or **Esc** places you in front of the cabinet, facing it.
@@ -61,6 +63,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.25 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.26 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.

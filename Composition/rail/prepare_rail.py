@@ -9,7 +9,10 @@ import shutil
 from zipfile import ZipFile
 
 
-ARCHIVE_SHA256 = "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572"
+ARCHIVE_SHA256 = {
+    "24676df6cbbb576688bc0bec0777e2b2b377566a66ea15eea74ab7bdc744f572",
+    "948df8a37f37b98a13c979a3b7d2b520f168c973dbe658ffe0a283c76815479a",
+}
 RAIL_SOURCE = "source/0.1.4.8/"
 RUNTIME = (
     "train_live_hook.S", "train_samples.S", "train_motion.S", "train_drive.c",
@@ -73,7 +76,7 @@ def take_asset(archive, asset, extracted_assets, work):
 
 
 def prepare(archive_path, work, extracted_assets):
-    if sha256(archive_path) != ARCHIVE_SHA256:
+    if sha256(archive_path) not in ARCHIVE_SHA256:
         raise ValueError("Expected the verified Groundwork Railway Shuttle v0.2.10 archive.")
     source = work / "src"
     source.mkdir(parents=True, exist_ok=True)

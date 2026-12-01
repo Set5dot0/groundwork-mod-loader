@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.25
+GROUNDWORK MOD LAUNCHER v0.2.26
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
 INSTALL AND PLAY
@@ -57,3 +57,9 @@ The feet retract when hitched.
 
 See README.md for buying prices, save compatibility, and source builds.
 https://github.com/Set5dot0/groundwork-mod-loader
+
+ASSET USE
+
+See ASSET_LICENSE.txt for SetAName's original mod assets. You may install
+and play. Ask SetAName for permission before reuploading or reusing the
+covered assets. Third-party material follows its existing licenses.

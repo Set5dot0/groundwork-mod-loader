@@ -1,6 +1,6 @@
 package main
 
-const sideDumpChecksum = "bf15dc5876b3d6aa75e88a8b783d175125b05be4693ca7f048e81c9009b0238a"
+const sideDumpChecksum = "2014a360dd611237bae5ded2958faf90651b8ed139bec28aea8164eda45fefee"
 
 var dumpCombinationChecksums = map[string]string{
 	"coupe-dump.json":                   "658aa72e96a1ea1100745d33acafa8366200c0e8e5893464f52559aa9d386d40",
