@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.61
+# Groundwork Mod Launcher v0.2.62
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.61 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.61/Groundwork_Mod_Launcher_v0.2.61.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.61)
+[Download the full v0.2.62 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.62/Groundwork_Mod_Launcher_v0.2.62.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.62)
 
 Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material Factory. Both show different cargo textures for dirt, gravel, rocks, and coarse rocks. With the tractor’s parking brake released, you can tow it while the bottom gate moves.
 
@@ -30,7 +30,7 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | Quarry Side Dump | v0.1.23 | **Machine Dealer**, Quarry Side Dump, €34,000 |
 | Quarry Hopper | v0.1.5 | **Machine Dealer**, Quarry Hopper, €36,000 |
 
-Select Quarry Hopper, Quarry Side Dump, or both with the optional Menu Map Selector and Titan Canyon to use the new trailer features. Existing vehicle combinations with Quarry Side Dump use its v0.1.22 profile. Titan Canyon and Railway Shuttle enable Menu Map Selector automatically.
+Select any combination of the included mods. Quarry Hopper and Quarry Side Dump keep their Material Factory and cargo texture features when combined with other vehicles or Railway Shuttle. Titan Canyon and Railway Shuttle enable Menu Map Selector automatically.
 
 ## Material Factory
 
@@ -79,6 +79,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.61 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.62 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.

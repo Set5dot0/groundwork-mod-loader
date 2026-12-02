@@ -382,7 +382,10 @@ def main():
     parser.add_argument("--coupe", type=Path, required=True)
     parser.add_argument("--compatibility", type=Path, required=True)
     parser.add_argument("--tanker", type=Path, help="Include this verified Ready-Set-Gas archive.")
-    parser.add_argument("--side-dump", type=Path, help="Include this verified Quarry Side Dump archive.")
+    quarry = parser.add_mutually_exclusive_group()
+    quarry.add_argument("--side-dump", type=Path, help="Include the original Quarry Side Dump archive.")
+    quarry.add_argument("--quarry-trailers", type=Path, help="Build the updated hopper and side dump combinations using hopper.zip.")
+    parser.add_argument("--profile", action="append", help="Process only this profile. May be repeated.")
     parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each Railway profile, including rail-only.json.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Build the audio transitions.")
@@ -411,6 +414,18 @@ def main():
                 "rail-dump" if name == "rail-only" else name + "-dump"
                 for name in profiles
             )
+        if args.quarry_trailers:
+            archives.append(stack.enter_context(ZipFile(args.quarry_trailers)))
+            profiles = tuple(
+                ("rail" if name == "rail-only" else name) + "-" + trailer
+                for name in profiles
+                for trailer in ("hopper", "dump", "hopper-dump")
+            )
+        if args.profile:
+            unknown = set(args.profile) - set(profiles)
+            if unknown:
+                parser.error("unknown profiles for this selection: " + ", ".join(sorted(unknown)))
+            profiles = tuple(name for name in profiles if name in args.profile)
         bundles = {name: archive for archive in archives for name in archive.namelist()}
         existing = {}
         if args.verify:

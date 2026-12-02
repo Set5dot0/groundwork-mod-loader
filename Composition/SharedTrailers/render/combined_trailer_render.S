@@ -1,23 +1,27 @@
 .intel_syntax noprefix
 .section .text,"ax",@progbits
 
-# Both callers use bit 8 for their tagged trailer. The native kind separates
-# the Quarry platform (1) from the Ready-Set-Gas fuel trailer (2).
+# Fuel uses native kind 2. The two platform products use kind 1 and persist
+# their independent purchase identities in bits 8-9 of the renderer argument.
+# Keep tag 1 for the original fuel model, name, scale and lamp handlers.
 .global combined_trailer_capture_model_identity
 combined_trailer_capture_model_identity:
-    mov BYTE PTR [rbp + 0x16d], r9b
-    mov BYTE PTR [rbp + 0x16c], 0
+    mov byte ptr [rbp + 0x16d], r9b
+    mov byte ptr [rbp + 0x16c], 0
     pushfq
-    bt r9d, 8
-    jnc .Lscope_ready
-    cmp r9b, 2
-    jne .Lcheck_quarry
-    mov BYTE PTR [rbp + 0x16c], 1
+    cmp r9d, 0x102
+    jne .Lhopper
+    mov byte ptr [rbp + 0x16c], 1
     jmp .Lscope_ready
-.Lcheck_quarry:
-    cmp r9b, 1
+.Lhopper:
+    cmp r9d, 0x101
+    jne .Lside_dump
+    mov byte ptr [rbp + 0x16c], 2
+    jmp .Lscope_ready
+.Lside_dump:
+    cmp r9d, 0x201
     jne .Lscope_ready
-    mov BYTE PTR [rbp + 0x16c], 2
+    mov byte ptr [rbp + 0x16c], 3
 .Lscope_ready:
     popfq
     jmp quarry_model_capture_scope_return
@@ -25,19 +29,12 @@ combined_trailer_capture_model_identity:
 .global combined_trailer_select_model_path
 combined_trailer_select_model_path:
     pushfq
-    cmp BYTE PTR [rbp + 0x16c], 2
-    jne .Lready_set_gas_or_stock
-    lea r8, [rip + .Lquarry_model_path]
-    mov r9d, .Lquarry_model_path_end - .Lquarry_model_path
+    cmp byte ptr [rbp + 0x16c], 2
+    jb .Lfuel_or_stock
     popfq
-    jmp quarry_model_select_path_return
-.Lready_set_gas_or_stock:
+    jmp quarry_model_select_path
+.Lfuel_or_stock:
     popfq
     jmp rsg_render_model_path
-
-.section .rodata,"a",@progbits
-.Lquarry_model_path:
-    .ascii "models/quarry-side-dump.glb"
-.Lquarry_model_path_end:
 
 .section .note.GNU-stack,"",@progbits

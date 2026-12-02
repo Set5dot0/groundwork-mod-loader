@@ -22,10 +22,23 @@ Verification also checks the PE checksum and requires adjacent image sections.
 The preceding writable section includes the sound player's reserved state up to
 the first byte of the added audio code section.
 
+The updated Quarry trailers have 24 additional Railway profiles. Generate their main manifests and linker symbols with `Composition/build_profile_deltas.py`, then build the audio manifest from the release archives.
+
+```sh
+python3 RailwayAudio/build_railway_audio_profiles.py \
+  --original /path/to/stock/game.exe --selector /path/to/selector/game.exe \
+  --railway Mods/railway.zip --paydirt Mods/paydirt.zip --coupe Mods/coupe.zip \
+  --tanker Mods/tanker.zip --quarry-trailers Mods/hopper.zip \
+  --compatibility /path/to/profiles --symbols /path/to/symbols \
+  --output railway-audio.json
+```
+
+Run the command again with `--verify railway-audio.json` to check all 24 outputs and restore their original hashes. The verified manifest belongs at the root of `Mods/quarry-combinations.zip`.
+
 The sound player uses the existing Railway WAVs. Build it with a .NET Framework C# compiler using the two C# files in this folder.
 
 ```powershell
 csc /target:winexe /platform:x64 /optimize+ /reference:System.Runtime.Serialization.dll /reference:System.Xml.dll /out:Mods/RailwayAudio/RailwaySound.exe RailwayAudio/RailwaySound.cs RailwayAudio/RailwaySoundEntry.cs
 ```
 
-If you rebuild either file, set its SHA-256 in the launcher's `Source/railway_audio_checksums.go` before compiling.
+If you rebuild the companion executable or the original `Mods/RailwayAudio/profiles.json`, update its SHA-256 in `Source/railway_audio_checksums.go`. If you rebuild `Mods/quarry-combinations.zip`, update `Source/quarry_matrix_checksum.go` with the new archive checksum before compiling the launcher.

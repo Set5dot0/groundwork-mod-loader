@@ -1,3 +1,5 @@
+#include "dealer_thumbnails.h"
+
 .intel_syntax noprefix
 .section .train_code,"ax",@progbits
 .global dealer_refresh_title
@@ -18,7 +20,7 @@ dealer_refresh_title:
 #if DEALER_SLOTS
     cmp byte ptr [rbp + 0x7c0], 0
     jne .Lafter_slots
-    cmp byte ptr [rbp + 0x798], 3
+    cmp byte ptr [rbp + 0x798], DEALER_SLOTS_SUBTYPE
     jne .Lafter_slots
     lea r15, [rip + .Lslots]
     mov r12d, .Lslots_end - .Lslots

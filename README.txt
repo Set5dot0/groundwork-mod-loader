@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.61
+GROUNDWORK MOD LAUNCHER v0.2.62
 
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
@@ -92,9 +92,9 @@ can keep driving during gate travel.
 
 MATERIAL FACTORY
 
-Select Quarry Hopper, Quarry Side Dump, or both, with optional Menu Map
-Selector and Titan Canyon. Other existing Side Dump vehicle combinations
-use the v0.1.22 profile.
+Select any combination of the included mods. Both trailers keep Material
+Factory support and cargo textures alongside the other vehicles and
+Railway Shuttle. Titan Canyon and Railway Shuttle enable the map selector.
 
 Close the hopper gate or lower the side-dump tub and park its open bin
 under the loading chute. Press G (Y on controller) at the buy prompt,

@@ -25,13 +25,15 @@ BASE_PROFILE_NAMES = (
     "rail-coupe-tanker", "slots-coupe-tanker", "rail-slots-coupe-tanker",
 )
 OTHER_NATIVE_MODS = ("rail", "slots", "coupe", "tanker")
-DUMP_PROFILE_NAMES = tuple(
-    "-".join((*mods, "dump"))
-    for count in range(len(OTHER_NATIVE_MODS) + 1)
-    for mods in combinations(OTHER_NATIVE_MODS, count)
-)
 QUARRY_TRAILER_PROFILES = ("hopper", "factory-dump", "hopper-dump")
-PROFILE_NAMES = ("rail", "slots", "coupe", "tanker", *QUARRY_TRAILER_PROFILES, *BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
+MIXED_QUARRY_PROFILES = tuple(
+    "-".join((*mods, suffix))
+    for count in range(1, len(OTHER_NATIVE_MODS) + 1)
+    for mods in combinations(OTHER_NATIVE_MODS, count)
+    for suffix in ("hopper", "dump", "hopper-dump")
+)
+PROFILE_NAMES = ("rail", "slots", "coupe", "tanker", "dump", *QUARRY_TRAILER_PROFILES,
+                 *BASE_PROFILE_NAMES, *MIXED_QUARRY_PROFILES)
 BASE_WORD_SUMS = {}
 
 
@@ -341,16 +343,17 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
         entry in selection for entry in ("rail", "slots", "coupe", "tanker")
     )
     use_dump = "dump" in selection
+    use_hopper = "hopper" in selection
+    use_quarry = use_hopper or use_dump
     for selected, input_path in (
         (use_rail, rail), (use_slots, slots), (use_coupe, coupe), (use_tanker, tanker),
-        (use_dump, dump_modules),
     ):
         if selected and not input_path:
             raise ValueError(f"Inputs are missing for profile {name}.")
     if name == "rail":
         return [SOURCE/"reader.json", rail]
     modules = [rail] if use_rail else []
-    if (use_tanker or use_dump) and not (use_slots or use_coupe):
+    if (use_tanker or use_quarry) and not (use_slots or use_coupe):
         modules.insert(0, SOURCE/"reader.json")
     if use_slots and use_coupe:
         modules.insert(0, SOURCE/"reader.json")
@@ -378,17 +381,24 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
     modules.append(assets)
-    if use_tanker and use_dump:
-        modules.extend(compose_distinct_trailers(tanker, dump_modules, temporary))
+    if use_quarry:
+        from hopper import trailer_modules
+        if name == "dump" and dump_modules:
+            modules.extend(dump_modules)
+            modules.append(SOURCE / "SharedTrailers/collision/player_collision.json")
+        else:
+            quarry = trailer_modules(temporary, use_hopper, use_dump, selection, include_reader=False)
+            if use_tanker:
+                modules.extend(compose_distinct_trailers(tanker, quarry, temporary))
+            else:
+                modules.extend(quarry)
     elif use_tanker:
         modules.append(tanker)
-    elif use_dump:
-        modules.extend(dump_modules)
-        modules.append(SOURCE / "SharedTrailers/collision/player_collision.json")
     if use_coupe or use_slots:
         modules.append(prepare_dealer_resale(selection, temporary))
-    modules.append(prepare_dealer_thumbnails(selection, temporary))
-    modules.append(prepare_transport_preview(selection, temporary))
+    if not use_quarry or (name == "dump" and dump_modules):
+        modules.append(prepare_dealer_thumbnails(selection, temporary))
+        modules.append(prepare_transport_preview(selection, temporary))
     return modules
 
 

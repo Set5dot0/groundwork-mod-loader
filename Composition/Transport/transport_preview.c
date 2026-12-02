@@ -85,6 +85,19 @@ static int tanker_id_matches(const NativeString *id)
             return 0;
     return 1;
 }
+
+/* Also supplies the delivery notification when both native trailer
+   families use the same purchase dispatcher. */
+#if TRANSPORT_QUARRY_PAIR
+NATIVE
+#else
+static
+#endif
+const TransportProduct *transport_fuel_product(const unsigned char *trailer)
+{
+    return trailer[0x230] == 2 && tanker_id_matches((const void *)(trailer + 0x40))
+        ? &products[2] : NULL;
+}
 #endif
 
 /* Presentation only. Resolve the same instance index used by Machine Transport. */
@@ -114,8 +127,8 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
         if (!trailer)
             return NULL;
 #if TRANSPORT_TANKER
-        if (trailer[0x230] == 2 && tanker_id_matches((const void *)(trailer + 0x40)))
-            return &products[2];
+        const TransportProduct *fuel = transport_fuel_product(trailer);
+        if (fuel) return fuel;
 #endif
 #if TRANSPORT_QUARRY_PAIR
         unsigned kind=quarry_trailer_kind(trailer);
@@ -143,6 +156,15 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
 static const TransportProduct *product_by_key(unsigned int ordinal)
 {
 #if TRANSPORT_QUARRY_PAIR
+#if TRANSPORT_COUPE
+    if (ordinal==1) return &products[0];
+#endif
+#if TRANSPORT_SLOTS
+    if (ordinal==2) return &products[1];
+#endif
+#if TRANSPORT_TANKER
+    if (ordinal==3) return &products[2];
+#endif
 #if TRANSPORT_DUMP
     if (ordinal==4) return &products[3];
 #endif

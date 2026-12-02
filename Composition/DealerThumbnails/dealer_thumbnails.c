@@ -111,7 +111,7 @@ static unsigned product_index(uint16_t product)
     case 0x0200: return 1;
 #endif
 #if DEALER_SLOTS
-    case 0x0300: return 2;
+    case DEALER_SLOTS_SUBTYPE << 8: return 2;
 #endif
 #if DEALER_TANKER
     case 0x0103: return 3;

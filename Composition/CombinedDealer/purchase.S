@@ -107,6 +107,18 @@ quarry_purchase_label:
     jmp quarry_purchase_label_resume
 #endif
 .Llabel_native:
+#if DEALER_TANKER
+    lea rcx,[rbp+0x24a0]
+    sub rsp,0x20
+    call transport_fuel_product
+    add rsp,0x20
+    test rax,rax
+    jz .Lstock_label
+    mov r8d,[rax+4]
+    lea rdx,[rax+12]
+    jmp quarry_purchase_label_resume
+.Lstock_label:
+#endif
     lea rax,[rip+quarry_purchase_native_name_lengths]
     mov r8,[rax+rbx*8]
     lea rax,[rip+quarry_purchase_native_names]

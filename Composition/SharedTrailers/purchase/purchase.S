@@ -5,6 +5,7 @@
 .equ PLATFORM_STORE_GROUP, 2
 .equ QUARRY_PENDING_KIND, 0x81
 .equ RSG_PENDING_KIND, 0x82
+.equ HOPPER_PENDING_KIND, 0x83
 
 .global shared_trailer_purchase_preview
 shared_trailer_purchase_preview:
@@ -26,6 +27,8 @@ shared_trailer_read_request:
 
 .global shared_trailer_assign_id
 shared_trailer_assign_id:
+    cmp bl, HOPPER_PENDING_KIND
+    je quarry_purchase_assign_id
     cmp bl, QUARRY_PENDING_KIND
     je quarry_purchase_assign_id
 

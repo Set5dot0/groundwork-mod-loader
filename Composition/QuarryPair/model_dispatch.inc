@@ -7,9 +7,15 @@
     sub rsp,40
     call quarry_trailer_kind
     add rsp,40
+#ifdef QUARRY_WITH_TANKER
+    # The earlier fuel-trailer hook has already tagged its saved identity in R9D.
+    test eax,eax
+    jz .Lquarry_marked\@
+#endif
     shl eax,8
     and r9d,0xff
     or r9d,eax
+.Lquarry_marked\@:
     pop rcx
     pop rax
     jmp quarry_native_trailer_spawn
@@ -33,13 +39,21 @@ quarry_model_capture_scope:
 
 quarry_model_select_path:
     pushfq
+#ifdef QUARRY_WITH_TANKER
+    cmp byte ptr [rbp+0x16c],2
+#else
     cmp byte ptr [rbp+0x16c],1
+#endif
     jne .Ltry_side_model
     lea r8,[rip+.Lhopper_model]
     mov r9d,.Lhopper_end-.Lhopper_model
     jmp .Lpath_ready
 .Ltry_side_model:
+#ifdef QUARRY_WITH_TANKER
+    cmp byte ptr [rbp+0x16c],3
+#else
     cmp byte ptr [rbp+0x16c],2
+#endif
     jne .Lstock_path
     lea r8,[rip+.Lquarry_model]
     mov r9d,.Lquarry_model_end-.Lquarry_model

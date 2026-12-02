@@ -41,7 +41,7 @@ def write_variant(work, kind, role, src, renames):
     return filename
 
 
-def stage_hopper_runtime(temporary, hopper=True, dump=False):
+def stage_hopper_runtime(temporary, hopper=True, dump=False, with_tanker=False):
     """One set of native hooks serves all enabled, independently owned trailers."""
     work = temporary / "HopperRuntime"
     work.mkdir(parents=True, exist_ok=True)
@@ -86,12 +86,17 @@ def stage_hopper_runtime(temporary, hopper=True, dump=False):
                             (PAIR / "model_dispatch.inc").read_text())
     model = replace_between(model, "quarry_ramp_angle:", "# Native trailer speed",
                             (PAIR / "ramp_angle.inc").read_text() + "\n")
+    if with_tanker:
+        model = "#define QUARRY_WITH_TANKER 1\n" + model
     path.write_text(replace_once(model, ".Lquarry_model:", '.Lhopper_model:\n    .ascii "models/quarry-hopper.glb"\n.Lhopper_end:\n.Lquarry_model:'))
     # Both models share the exact running-light, brake and reverse-lens layout.
     path = work / "quarry_lamps.S"
     lamps = replace_between(path.read_text(), "#ifdef QUARRY_WITH_TANKER", "    cmp bl, 1",
                             "    cmp BYTE PTR [rbp + 0x16c], 1\n    jb .Lpresentation_stock\n"
                             "    cmp BYTE PTR [rbp + 0x16c], 2\n    ja .Lpresentation_stock\n")
+    if with_tanker:
+        lamps = replace_once(lamps, "[rbp + 0x16c], 2", "[rbp + 0x16c], 3")
+        lamps = replace_once(lamps, "[rbp + 0x16c], 1", "[rbp + 0x16c], 2")
     path.write_text(lamps)
 
     shutil.copyfile(HOPPER / "hopper_capture.c", work / "hopper/capture.c")
@@ -140,10 +145,11 @@ def verify_game_texture_formats(glb: bytes) -> None:
                 raise ValueError(f"{name}: texture declared as PNG has an invalid signature")
 
 
-def trailer_modules(temporary: Path, hopper: bool, dump: bool) -> list[Path]:
+def trailer_modules(temporary: Path, hopper: bool, dump: bool, selection=(), include_reader=True) -> list[Path]:
     from CombinedDealer.products import dealer_modules
 
-    work = stage_hopper_runtime(temporary, hopper, dump)
+    with_tanker = "tanker" in selection
+    work = stage_hopper_runtime(temporary, hopper, dump, with_tanker)
     assets = []
     for enabled, key, model in ((hopper, "quarry-hopper", HOPPER / MODEL_NAME),
                                 (dump, "quarry-side-dump", DONOR / "Model/Quarry_Side_Dump.glb")):
@@ -158,11 +164,13 @@ def trailer_modules(temporary: Path, hopper: bool, dump: bool) -> list[Path]:
     rig.write_text(json.dumps(descriptor, indent=2) + "\n")
     factory = SOURCE / "HopperFactory"
     drive = [SOURCE / "HopperDrive/drive.json"] if hopper else []
-    return [SOURCE / "reader.json", rig, work / "quarry_side_dump_capture.json",
+    reader = [SOURCE / "reader.json"] if include_reader else []
+    # Ready-Set-Gas already supplies the identical shared player/vehicle contact module.
+    collision = [] if with_tanker else [SOURCE / "SharedTrailers/collision/player_collision.json"]
+    return [*reader, rig, work / "quarry_side_dump_capture.json",
             work / "quarry_discharge.json", work / "quarry_fill.json",
             factory / "load_quote.json", factory / "load_fulfill.json", factory / "load_ui.json",
-            SOURCE / "SharedTrailers/collision/player_collision.json", *drive,
-            *dealer_modules(work, hopper, dump)]
+            *collision, *drive, *dealer_modules(work, hopper, dump, selection)]
 
 
 def hopper_modules(temporary: Path) -> list[Path]:

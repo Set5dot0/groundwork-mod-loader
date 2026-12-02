@@ -78,7 +78,7 @@ func updateRailwayAudioConfig(path string, file managedFile, before string) (fil
 
 // The audio bridge extends each known railway executable. Keeping its original
 // recipe makes v0.2.0 installations reversible and upgradeable.
-func (catalog *modCatalog) openRailwayAudio(modsDir string, railway modArchive) error {
+func (catalog *modCatalog) openRailwayAudio(modsDir string, railway, quarry modArchive, railParents map[string]profile) error {
 	dir := filepath.Join(modsDir, "RailwayAudio")
 	manifestPath := filepath.Join(dir, "profiles.json")
 	if err := verifyFile(manifestPath, railwayAudioManifestSHA256); err != nil {
@@ -88,7 +88,15 @@ func (catalog *modCatalog) openRailwayAudio(modsDir string, railway modArchive) 
 	if err := readJSON(manifestPath, &manifest); err != nil {
 		return err
 	}
-	config, err := catalog.registerRailwayAudioProfiles(manifest)
+	quarryAudio, err := readNative(quarry, "railway-audio.json")
+	if err != nil {
+		return err
+	}
+	manifest.Variants = append(manifest.Variants, quarryAudio.Variants...)
+	for hash, key := range catalog.railwayProfileKeys() {
+		railParents[hash] = key
+	}
+	config, err := catalog.registerRailwayAudioProfiles(manifest, railParents)
 	if err != nil {
 		return err
 	}
@@ -120,14 +128,18 @@ func (catalog *modCatalog) openRailwayAudio(modsDir string, railway modArchive) 
 	return nil
 }
 
-func (catalog *modCatalog) registerRailwayAudioProfiles(manifest nativeManifest) (railwayAudioConfig, error) {
-	config := railwayAudioConfig{Volume: 0.85, WhistleKey: "0", Profiles: make(map[string]uint32)}
+func (catalog modCatalog) railwayProfileKeys() map[string]profile {
 	pending := make(map[string]profile)
 	for key, hash := range catalog.profiles {
 		if key.railway {
 			pending[hash] = key
 		}
 	}
+	return pending
+}
+
+func (catalog *modCatalog) registerRailwayAudioProfiles(manifest nativeManifest, pending map[string]profile) (railwayAudioConfig, error) {
+	config := railwayAudioConfig{Volume: 0.85, WhistleKey: "0", Profiles: make(map[string]uint32)}
 	for _, variant := range manifest.Variants {
 		key, known := pending[variant.InputSHA256]
 		base := catalog.patches[variant.InputSHA256]
@@ -142,7 +154,11 @@ func (catalog *modCatalog) registerRailwayAudioProfiles(manifest nativeManifest)
 			return railwayAudioConfig{}, err
 		}
 		catalog.patches[patch.outputHash] = patch
-		catalog.profiles[key] = patch.outputHash
+		// Old and current Railway builds can share a checkbox selection.
+		// Retain both recipes and select the one built from the current parent.
+		if catalog.profiles[key] == patch.inputHash {
+			catalog.profiles[key] = patch.outputHash
+		}
 		config.Profiles[patch.outputHash] = variant.SoundRVA
 		delete(pending, variant.InputSHA256)
 	}

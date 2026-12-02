@@ -1,0 +1,3 @@
+package main
+
+const quarryCombinationsChecksum = "506704da6fe38e25df2e4e18d423a939ff1ec58ea27a76fb4f39940176c179d7"

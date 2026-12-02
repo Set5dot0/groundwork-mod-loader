@@ -1,85 +1,74 @@
 # Combined profile source
 
-Build the current Quarry Hopper and Quarry Side Dump using the [Quarry trailer build instructions](Hopper/BUILD.md). The `hopper`, `factory-dump`, and `hopper-dump` profiles build the current trailers for stock and Menu Map Selector game executables. The legacy Side Dump combinations below use `--profile dump` and its combinations.
+Groundwork Mod Launcher builds native profiles for Groundwork Simulator 0.1.4.8 on Windows x64. Each profile includes the selected models, dealer rows, Machine Transport previews and native behavior. Quarry Hopper and Quarry Side Dump can run alongside Railway Shuttle v0.2.11, Paydirt Slots v0.1.17, Orange Lambo v0.1.27 and Ready-Set-Gas Semi v0.3.19. Titan Canyon uses the Menu Map Selector executable.
 
-The profile builder composes Railway Shuttle v0.2.11, Paydirt Slots v0.1.17,
-Orange Lambo v0.1.27, Ready-Set-Gas Semi v0.3.19 and Quarry Side Dump v0.1.22
-for Groundwork Simulator 0.1.4.8.
-It checks the hash of the base executable and each embedded model, checks
-the original bytes at each hook and generates a reversible delta. Each delta
-references the existing mod ZIP assets by filename and SHA-256.
+## Build the 45 mixed Quarry profiles
 
-Use Python 3.11 or newer, GCC and GNU binutils on x86-64 Linux or WSL.
-Extract Paydirt Slots and Orange Lambo to separate folders. The builder reads
-the Railway Shuttle and Ready-Set-Gas Semi ZIPs directly. Railway profiles
-use a copy of your Groundwork Simulator 0.1.4.8 game.exe with Menu Map
-Selector v0.3.4 applied. Pass `--stock-exe` to include a stock variant in
-each profile without Railway.
+Run these commands in Bash from the release's `Composition` directory on x86-64 Linux or WSL. Use Python 3.11 or later, GCC and GNU binutils. Keep the release's `Mods` folder next to `Composition`. Supply your own original game executable and a second copy with Menu Map Selector v0.3.4 applied.
 
-```sh
+```bash
+mods=../Mods
+stock=/path/to/original/game.exe
+selector=/path/to/selector/game.exe
+build=build-quarry
+mkdir -p "$build/inputs/paydirt" "$build/inputs/coupe"
+unzip -qo "$mods/paydirt.zip" -d "$build/inputs/paydirt"
+unzip -qo "$mods/coupe.zip" -d "$build/inputs/coupe"
+
+mapfile -t names < <(python3 -B -c 'from build_profile_deltas import MIXED_QUARRY_PROFILES; print(*MIXED_QUARRY_PROFILES, sep="\n")')
+profile_args=()
+for name in "${names[@]}"
+do
+    profile_args+=(--profile "$name")
+done
 python3 -B build_profile_deltas.py \
-  --selector-exe /path/to/selector/game.exe \
-  --stock-exe /path/to/stock/game.exe \
-  --railway-zip /path/to/railway.zip \
-  --slots /path/to/extracted/slots \
-  --coupe /path/to/extracted/coupe \
-  --tanker-zip /path/to/tanker.zip \
-  --output profiles \
-  --symbols symbols \
-  --profile rail-slots --profile rail-coupe \
-  --profile slots-coupe --profile rail-slots-coupe \
-  --profile slots-tanker --profile coupe-tanker \
-  --profile slots-coupe-tanker --profile rail-tanker \
-  --profile rail-slots-tanker --profile rail-coupe-tanker \
-  --profile rail-slots-coupe-tanker
+    --stock-exe "$stock" --selector-exe "$selector" \
+    --railway-zip "$mods/railway.zip" --tanker-zip "$mods/tanker.zip" \
+    --slots "$build/inputs/paydirt" --coupe "$build/inputs/coupe" \
+    --output "$build/profiles" --symbols "$build/symbols" "${profile_args[@]}"
 ```
 
-The builder uses temporary space for model compilation. Pass `--staging` to
-use another filesystem or `--railway-assets /path/to/extracted/railway` to
-reuse existing model files after verification. The automatic Railway Sound
-builder reads the `--symbols` output for new Railway combinations.
+The 45 names combine each of the 15 nonempty subsets of `rail`, `slots`, `coupe` and `tanker` with `hopper`, `dump` or `hopper-dump`. For example, `--profile slots-tanker-hopper` builds those three products. The 24 Railway profiles require the selector. The other 21 profiles each have an original-game variant and a selector variant, for 66 executable hashes in total. For a build with only Quarry trailers, see [Quarry model and standalone build instructions](Hopper/BUILD.md).
 
-DealerResale matches saved Orange Lambo and Paydirt identities to their showroom rows for the normal sale flow.
+The compiler verifies each embedded asset and the original bytes at every modified game entry point. It records the changes and model digests in reversible deltas. Use `--staging /path/to/scratch` to choose a temporary filesystem and `--railway-assets /path/to/extracted/railway` to reuse previously extracted Railway assets.
 
-The single-product profiles come from the original mod packages.
-The `dealer` and `vehicles` sources implement shared shop entries,
-purchases, delivery, and two products using distinct save identities.
-The shared reader resolves all model paths. The Lambo exhaust and caliper modules run whenever a profile includes Orange Lambo. When Paydirt Slots and Orange Lambo are enabled together, their hitch visuals share one native entry point. The tanker module supplies its
-capacity, semi-trailer rig, fifth-wheel and fuel quote changes. Railway
-reserves Shift+F6 and Shift+F7 for Paydirt's panel in combined builds.
+## Verify and package
 
-For Quarry Side Dump, copy the `Composition/SideDump` source folder to a
-build directory. Extract `Quarry_Side_Dump.glb` from `Mods/sidedump.zip` beside the
-module JSON files. Pass the modules in this order.
+The released `hopper.zip` supplies the two updated Quarry GLBs. The other native model assets come from their respective mod packages. Verify all selector variants and all 21 stock variants with the same inputs the launcher will use.
 
-1. `--dump-module /path/to/SideDump/quarry_rig.json`
-2. `--dump-module /path/to/SideDump/quarry_purchase.json`
-3. `--dump-module /path/to/SideDump/quarry_side_dump_capture.json`
-4. `--dump-module /path/to/SideDump/quarry_discharge.json`
-5. `--dump-module /path/to/SideDump/quarry_fill.json`
-6. `--dump-module /path/to/SideDump/quarry_store.json`
+```bash
+assets=(--archive "$mods/railway.zip" --archive "$mods/paydirt.zip"
+        --archive "$mods/coupe.zip" --archive "$mods/tanker.zip" --archive "$mods/hopper.zip")
+python3 -B verify_profile_deltas.py --game-exe "$selector" "${assets[@]}" "$build"/profiles/*.json
 
-Append `-dump` to a combination to include Quarry Side Dump. Use
-`--profile dump` to build its standalone stock and selector variants.
-
-With both distinct trailers selected, the builder uses `SharedTrailers/`
-for the native delivery and rendering entry points shared by both mods.
-Single-trailer profiles use the individual module hooks. Both trailers use the player collision source in `SharedTrailers/collision/`.
-
-Reconstruct and verify the output hashes without writing game files.
-
-```sh
-python3 -B verify_profile_deltas.py \
-  --selector-exe /path/to/selector/game.exe \
-  --archive /path/to/railway.zip \
-  --archive /path/to/slots.zip \
-  --archive /path/to/coupe.zip \
-  --archive /path/to/tanker.zip \
-  --archive /path/to/sidedump.zip \
-  profiles/*.json
+stock_profiles=()
+for name in "${names[@]}"
+do
+    if [[ $name != rail-* ]]
+    then
+        stock_profiles+=("$build/profiles/$name.json")
+    fi
+done
+python3 -B verify_profile_deltas.py --game-exe "$stock" "${assets[@]}" "${stock_profiles[@]}"
 ```
 
-DealerThumbnails draws the bundled mod artwork through the game’s native UI geometry in the list and details pane. Each profile includes thumbnails for its enabled products. Use `--profile slots`, `--profile coupe`, `--profile tanker` or `--profile dump` for the single-product profiles.
+Build and replay the automatic Railway audio transitions using the same 24 Railway symbol reports. Then pack the 45 native manifests and the audio manifest together.
 
-The shared Machine Transport preview source is in `Transport/`.
-Each profile includes the identity matchers for its enabled vehicle mods.
+```bash
+audio_args=(--original "$stock" --selector "$selector"
+            --railway "$mods/railway.zip" --paydirt "$mods/paydirt.zip"
+            --coupe "$mods/coupe.zip" --tanker "$mods/tanker.zip" --quarry-trailers "$mods/hopper.zip"
+            --compatibility "$build/profiles" --symbols "$build/symbols")
+python3 -B ../RailwayAudio/build_railway_audio_profiles.py "${audio_args[@]}" --output "$build/railway-audio.json"
+python3 -B ../RailwayAudio/build_railway_audio_profiles.py "${audio_args[@]}" --verify "$build/railway-audio.json"
+python3 -B Hopper/pack_combinations.py --profiles "$build/profiles" --audio "$build/railway-audio.json" \
+    --mods "$mods" --output "$mods/quarry-combinations.zip"
+```
+
+The packer checks the assets for each profile against the release's mod ZIPs and confirms that each audio transition uses its matching Railway executable. Set `quarryCombinationsChecksum` in `Source/quarry_matrix_checksum.go` to the printed archive SHA-256 before compiling the launcher. Original mod packages and compatibility manifests also provide recovery for existing installations.
+
+## Shared game behavior
+
+`CombinedDealer` handles the quarry purchase and saved trailer identities. `SharedTrailers` routes tanker and quarry delivery, rendering and player collision. `DealerThumbnails` and `Transport` provide dealer artwork and Machine Transport previews for the enabled products. `DealerResale` matches Orange Lambo and Paydirt purchases to their showroom rows. With both enabled, their hitch visuals use a shared native entry point. The tanker keeps its own fuel capacity and fifth-wheel rig. Railway combinations keep Shift+F6 and Shift+F7 for Paydirt's panel when Paydirt is enabled.
+
+Profiles that contain other mods alone can still be built with the corresponding names, such as `--profile rail-slots-coupe-tanker`. The original assets and module inputs for those products come from their public mod archives. [Railway audio build instructions](../RailwayAudio/README.md)

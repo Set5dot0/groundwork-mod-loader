@@ -2,6 +2,7 @@ package main
 
 // Exact default Railway Sound settings produced by earlier launcher versions.
 var earlierTankerRailwayConfigs = map[string]bool{
+	"3f0e07dac3de963d4283104c50457c92d41c2c1b4ca5698daae831b3b8a36eb4": true, // v0.2.56 and v0.2.61
 	"68d61def6bfd523162dcd5df5a3bb143af9ff227126868e8fa305f777ca01d99": true,
 	"2071946b302d2fe4145d016070b83c5f4e1c180e4bed4528330ed0c468acffc8": true,
 	"b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639": true,

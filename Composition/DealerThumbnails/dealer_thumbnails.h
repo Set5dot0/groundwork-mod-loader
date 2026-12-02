@@ -1,6 +1,10 @@
 #ifndef DEALER_THUMBNAILS_H
 #define DEALER_THUMBNAILS_H
 
+#ifndef DEALER_SLOTS_SUBTYPE
+#define DEALER_SLOTS_SUBTYPE 3
+#endif
+
 /* These offsets belong to the verified 0.1.4.8 Windows UI render code. */
 #define THUMBNAIL_ASSET_OFFSET 0x94
 #define THUMBNAIL_UUID_PREFIX 0x526cab68

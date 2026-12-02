@@ -497,9 +497,8 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err != nil {
 		return modCatalog{}, err
 	}
-	// Keep the published Side Dump patch available for recovery and for
-	// existing multi-product profiles. The current trailer profiles supply the
-	// updated single-trailer and two-trailer selections.
+	// Register the original Side Dump recipe before selecting the current
+	// trailer recipes so existing game files can be restored without a backup.
 	for _, item := range []compatibilityFile{
 		{"Quarry_Hopper_Patch.json", profile{hopper: true}},
 		{"Quarry_Side_Dump_Factory_Patch.json", profile{dump: true}},
@@ -516,7 +515,17 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker, dump}); err != nil {
 		return modCatalog{}, err
 	}
-	if err := catalog.openRailwayAudio(dir, rail); err != nil {
+	railParents := catalog.railwayProfileKeys()
+	quarry, err := openModArchive(dir, "quarry-combinations.zip", quarryCombinationsChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
+	// Updated Quarry models come from hopper.zip. The public sidedump.zip
+	// remains the model source for restoring earlier combinations.
+	if err := catalog.openQuarryCombinations(quarry, []modArchive{quarry, hopper, rail, slots, coupe, tanker}); err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.openRailwayAudio(dir, rail, quarry, railParents); err != nil {
 		return modCatalog{}, err
 	}
 	if err := catalog.registerPreviousLauncher(); err != nil {
@@ -585,7 +594,7 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 		{"slots-coupe-tanker.json", profile{slots: true, coupe: true, tanker: true}},
 		{"rail-slots-coupe-tanker.json", profile{railway: true, slots: true, coupe: true, tanker: true}},
 	}
-	combinations = append(combinations, dumpCombinations()...)
+	combinations = append(combinations, combinationsForTrailer("dump", profile{dump: true})...)
 	for _, combo := range combinations {
 		path := filepath.Join(dir, "Compatibility", combo.file)
 		expected := combinationChecksums[combo.file]
@@ -606,7 +615,7 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 	return nil
 }
 
-func dumpCombinations() []compatibilityFile {
+func combinationsForTrailer(trailer string, selected profile) []compatibilityFile {
 	const railFlag, slotsFlag, coupeFlag, tankerFlag = 1, 2, 4, 8
 	names := [...]string{"rail", "slots", "coupe", "tanker"}
 	combinations := make([]compatibilityFile, 0, 15)
@@ -617,14 +626,13 @@ func dumpCombinations() []compatibilityFile {
 				parts = append(parts, name)
 			}
 		}
-		key := profile{
-			railway: flags&railFlag != 0,
-			slots:   flags&slotsFlag != 0,
-			coupe:   flags&coupeFlag != 0,
-			tanker:  flags&tankerFlag != 0,
-			dump:    true,
-		}
-		combinations = append(combinations, compatibilityFile{strings.Join(parts, "-") + "-dump.json", key})
+		key := selected
+		key.railway = flags&railFlag != 0
+		key.slots = flags&slotsFlag != 0
+		key.coupe = flags&coupeFlag != 0
+		key.tanker = flags&tankerFlag != 0
+		name := strings.Join(append(parts, trailer), "-") + ".json"
+		combinations = append(combinations, compatibilityFile{name, key})
 	}
 	return combinations
 }
@@ -740,9 +748,6 @@ func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 		tanker:  slices.Contains(selected, tankerID),
 		dump:    slices.Contains(selected, dumpID),
 		hopper:  slices.Contains(selected, hopperID),
-	}
-	if key.hopper && (key.railway || key.slots || key.coupe || key.tanker) {
-		return profile{}, fmt.Errorf("Quarry Hopper can be combined with Quarry Side Dump, Menu Map Selector and Titan Canyon")
 	}
 	key.menu = key.menu || key.railway
 	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {
