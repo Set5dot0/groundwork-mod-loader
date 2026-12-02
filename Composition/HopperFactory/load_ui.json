@@ -1,0 +1,60 @@
+{
+  "sources": [
+    "load_ui.S",
+    "load_ui.c"
+  ],
+  "hooks": [
+    {
+      "address": 5434948019,
+      "symbol": "hopper_silo_key_input",
+      "original": "e8a8304003",
+      "transfer": "call"
+    },
+    {
+      "address": 5434949523,
+      "symbol": "hopper_silo_key_input",
+      "original": "e8c82a4003",
+      "transfer": "call"
+    },
+    {
+      "address": 5434951918,
+      "symbol": "hopper_silo_key_input_card",
+      "original": "e86d214003",
+      "transfer": "call"
+    },
+    {
+      "address": 5447619605,
+      "symbol": "hopper_silo_key_hud",
+      "original": "e846d67e02",
+      "transfer": "call"
+    },
+    {
+      "address": 5447625896,
+      "symbol": "hopper_silo_key_hud",
+      "original": "e8b3bd7e02",
+      "transfer": "call"
+    },
+    {
+      "address": 5448601306,
+      "symbol": "hopper_silo_key_cancel",
+      "original": "e881db6f02",
+      "transfer": "call"
+    },
+    {
+      "address": 5447626075,
+      "symbol": "hopper_silo_hud_chute",
+      "original": "e8e0bd7e02",
+      "transfer": "call"
+    },
+    {
+      "address": 5434951876,
+      "symbol": "hopper_silo_input_chute",
+      "original": "e827c22e02",
+      "transfer": "call"
+    }
+  ],
+  "symbols": {
+    "hopper_silo_stock_alignment": 5489486656,
+    "hopper_silo_stock_find_factory": 5471570672
+  }
+}

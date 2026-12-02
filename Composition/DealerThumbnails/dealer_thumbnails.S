@@ -47,6 +47,10 @@
 dealer_thumbnail_detail_hook:
     mov r10, [rbp + 0x7b0]
     pushfq
+#if DEALER_HOPPER
+    cmp al, 0x83
+    je .Ldetail_card
+#endif
     cmp al, 0x81
     je .Ldetail_card
     cmp al, 1

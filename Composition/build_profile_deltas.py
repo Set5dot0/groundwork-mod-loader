@@ -6,6 +6,7 @@ from itertools import combinations
 import json
 import mmap
 from pathlib import Path
+import shutil
 import struct
 from tempfile import TemporaryDirectory
 
@@ -29,7 +30,8 @@ DUMP_PROFILE_NAMES = tuple(
     for count in range(len(OTHER_NATIVE_MODS) + 1)
     for mods in combinations(OTHER_NATIVE_MODS, count)
 )
-PROFILE_NAMES = ("rail", "slots", "coupe", "tanker", *BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
+QUARRY_TRAILER_PROFILES = ("hopper", "factory-dump", "hopper-dump")
+PROFILE_NAMES = ("rail", "slots", "coupe", "tanker", *QUARRY_TRAILER_PROFILES, *BASE_PROFILE_NAMES, *DUMP_PROFILE_NAMES)
 BASE_WORD_SUMS = {}
 
 
@@ -330,6 +332,10 @@ def prepare_dealer_resale(selection, work):
 
 
 def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()):
+    if name in QUARRY_TRAILER_PROFILES:
+        from hopper import combined_trailer_modules, dump_factory_modules, hopper_modules
+        builders = {"hopper": hopper_modules, "factory-dump": dump_factory_modules, "hopper-dump": combined_trailer_modules}
+        return builders[name](temporary)
     selection = name.split("-")
     use_rail, use_slots, use_coupe, use_tanker = (
         entry in selection for entry in ("rail", "slots", "coupe", "tanker")
@@ -399,6 +405,7 @@ def main():
     parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.19 archive.")
     parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--asset-output", type=Path, help="Copy the referenced assets into a directory per profile for packaging.")
     parser.add_argument("--staging", type=Path)
     parser.add_argument("--profile", action="append", choices=PROFILE_NAMES, required=True)
     args = parser.parse_args()
@@ -422,6 +429,14 @@ def main():
         tanker = prepare_tanker(args.tanker_zip.resolve(), work) if args.tanker_zip else None
         for profile in args.profile:
             modules = profile_modules(profile, slots, coupe, rail, tanker, work, dump_modules)
+            if args.asset_output:
+                directory = args.asset_output / profile
+                directory.mkdir(parents=True, exist_ok=True)
+                for asset in amalgamate_modules(modules)[3]:
+                    filename = asset["assetFile"]
+                    if Path(filename).name != filename or filename in {"", ".", ".."}:
+                        raise ValueError(f"Invalid asset filename {filename!r}")
+                    shutil.copyfile(asset["sourcePath"], directory / filename)
             selected_output = output/f"{profile}.json"
             if args.selector_exe:
                 build_delta(

@@ -41,11 +41,17 @@ static const TransportProduct products[] = {
     PRODUCT(2, "Paydirt Slots", "models/map/quarry/paydirt-cabinet.glb"),
     PRODUCT(3, "Ready-Set-Gas Semi", "models/ready-set-gas-semi.glb"),
     PRODUCT(4, "Quarry Side Dump", "models/quarry-side-dump.glb"),
+#if TRANSPORT_HOPPER
+    PRODUCT(5, "Quarry Hopper", "models/quarry-hopper.glb"),
+#endif
 };
 
 extern int NATIVE coupe_identity_matches(const void *vehicle);
 extern int NATIVE paydirt_identity_matches(const void *vehicle);
 extern int NATIVE quarry_side_dump_instance(const void *trailer);
+#if TRANSPORT_QUARRY_PAIR
+extern int NATIVE quarry_trailer_kind(const void *trailer);
+#endif
 extern NATIVE char *transport_native_allocate(size_t unused, unsigned flags, size_t size);
 extern void NATIVE transport_native_path(NativeString *out, const char *path, size_t length);
 extern NATIVE PreviewTarget *transport_native_target(PreviewTarget *out, const void *world,
@@ -102,7 +108,7 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
 #endif
     }
 #endif
-#if TRANSPORT_TANKER || TRANSPORT_DUMP
+#if TRANSPORT_TANKER || TRANSPORT_DUMP || TRANSPORT_HOPPER
     if (subject == 1) {
         const unsigned char *trailer = record_at(world, 0x29e8, 0x238, index);
         if (!trailer)
@@ -111,9 +117,23 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
         if (trailer[0x230] == 2 && tanker_id_matches((const void *)(trailer + 0x40)))
             return &products[2];
 #endif
+#if TRANSPORT_QUARRY_PAIR
+        unsigned kind=quarry_trailer_kind(trailer);
+#if TRANSPORT_HOPPER
+        if (kind==1) return &products[4];
+#endif
+#if TRANSPORT_DUMP
+        if (kind==2) return &products[3];
+#endif
+#else
+#if TRANSPORT_HOPPER
+        if (quarry_side_dump_instance(trailer))
+            return &products[4];
+#endif
 #if TRANSPORT_DUMP
         if (quarry_side_dump_instance(trailer))
             return &products[3];
+#endif
 #endif
     }
 #endif
@@ -122,8 +142,20 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
 
 static const TransportProduct *product_by_key(unsigned int ordinal)
 {
+#if TRANSPORT_QUARRY_PAIR
+#if TRANSPORT_DUMP
+    if (ordinal==4) return &products[3];
+#endif
+#if TRANSPORT_HOPPER
+    if (ordinal==5) return &products[4];
+#endif
+    return NULL;
+#elif TRANSPORT_HOPPER
+    return ordinal == 5 ? &products[4] : NULL;
+#else
     return ordinal && ordinal <= sizeof(products) / sizeof(products[0])
         ? &products[ordinal-1] : NULL;
+#endif
 }
 
 NATIVE const TransportProduct *transport_active_product(const unsigned char *world)

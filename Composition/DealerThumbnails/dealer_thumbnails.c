@@ -12,6 +12,10 @@ typedef struct {
 
 #include "thumbnail_rectangles.inc"
 
+#if DEALER_HOPPER
+#include "../HopperDealer/hopper_rectangles.inc"
+#endif
+
 typedef struct {
     uint8_t tag;
     uint8_t uuid[16];
@@ -93,6 +97,9 @@ static Thumbnail thumbnail_for(unsigned index)
 #if DEALER_DUMP
     case 4: return THUMBNAIL(dump);
 #endif
+#if DEALER_HOPPER
+    case 5: return THUMBNAIL(hopper);
+#endif
     default: return (Thumbnail){0};
     }
 }
@@ -112,6 +119,9 @@ static unsigned product_index(uint16_t product)
 #if DEALER_DUMP
     case 0x8102: return 4;
 #endif
+#if DEALER_HOPPER
+    case 0x8302: return 5;
+#endif
     default: return 0;
     }
 }
@@ -128,10 +138,16 @@ int NATIVE dealer_thumbnail_mark(ImageUuid *out, uint16_t product)
     return 1;
 }
 
+#if DEALER_HOPPER
+enum { THUMBNAIL_MAX_INDEX = 5 };
+#else
+enum { THUMBNAIL_MAX_INDEX = 4 };
+#endif
+
 static unsigned tint_index(const uint32_t rgb[3])
 {
     unsigned index = rgb[0] - THUMBNAIL_RED_BASE;
-    if (index >= 1 && index <= 4 && rgb[1] == THUMBNAIL_GREEN && rgb[2] == THUMBNAIL_BLUE)
+    if (index >= 1 && index <= THUMBNAIL_MAX_INDEX && rgb[1] == THUMBNAIL_GREEN && rgb[2] == THUMBNAIL_BLUE)
         return index;
     return 0;
 }

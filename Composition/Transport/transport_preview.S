@@ -64,7 +64,11 @@ transport_ghost_model:
     movzx r9d, byte ptr [rbp + 0xf69]
     cmp r9d, 1
     jb .Lnative_model
+#if TRANSPORT_HOPPER
+    cmp r9d, 5
+#else
     cmp r9d, 4
+#endif
     ja .Lnative_model
     # The mod model files already specify their in-world dimensions.
     movss xmm12, dword ptr [rip + .Lfull_size]

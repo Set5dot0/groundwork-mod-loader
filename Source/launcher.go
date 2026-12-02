@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.56"
+const launcherVersion = "0.2.61"
 
 type Mod struct {
 	ID          string
@@ -63,7 +63,8 @@ func OpenLauncher() (*Launcher, error) {
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.17", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
 			{ID: coupeID, Name: "Orange Lambo", Version: "0.1.27", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
 			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.3.19", Description: "Refuel from the cab beside this 25,000 L trailer.", Available: true},
-			{ID: dumpID, Name: "Quarry Side Dump", Version: "0.1.22", Description: "Tow a 50 m³ left-tipping trailer with a compatible semi tractor.", Available: true},
+			{ID: dumpID, Name: "Quarry Side Dump", Version: "0.1.23", Description: "Haul 50 m³ from the Material Factory and tip the bed to the left.", Available: true},
+			{ID: hopperID, Name: "Quarry Hopper", Version: "0.1.5", Description: "Haul 42 m³ from the Material Factory and slide the bottom gate open while driving.", Available: true},
 		},
 	}
 	var settings launcherSettings

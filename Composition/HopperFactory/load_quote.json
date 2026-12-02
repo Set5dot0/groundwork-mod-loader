@@ -1,0 +1,73 @@
+{
+  "sources": [
+    "load_rig.c",
+    "load_quote.S"
+  ],
+  "hooks": [
+    {
+      "symbol": "hopper_silo_machine_pose",
+      "address": 5489486974,
+      "original": "488d4c24244889fa",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_silo_capture_mouth",
+      "address": 5489487257,
+      "original": "f30f105c2424",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_silo_quote_kind",
+      "address": 5489492813,
+      "original": "410fb68c0616060000",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_silo_quote_gate",
+      "address": 5489493125,
+      "original": "f3410f1086e4050000",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_silo_quote_room",
+      "address": 5489493440,
+      "original": "410fb68616060000",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_silo_quote_alignment",
+      "address": 5489493043,
+      "original": "e808e7ffff",
+      "transfer": "call"
+    },
+    {
+      "symbol": "hopper_silo_quote_id",
+      "address": 5489493231,
+      "original": "e86ce5ffff",
+      "transfer": "call"
+    },
+    {
+      "symbol": "hopper_silo_quote_id",
+      "address": 5489493770,
+      "original": "e851e3ffff",
+      "transfer": "call"
+    }
+  ],
+  "symbols": {
+    "hopper_silo_transform_start": 5489486766,
+    "hopper_silo_pose_done": 5489486987,
+    "hopper_silo_pose_call": 5489486982,
+    "hopper_silo_transform_epilogue": 5489487665,
+    "hopper_silo_relative_transform": 5489487263,
+    "hopper_silo_quote_machine": 5489492837,
+    "hopper_silo_quote_refuse": 5489492850,
+    "hopper_silo_stock_align": 5489486656,
+    "hopper_silo_quote_gate_ok": 5489493167,
+    "hopper_silo_quote_native_angle": 5489493134,
+    "hopper_silo_quote_remaining": 5489493591,
+    "hopper_silo_quote_stock_capacity": 5489493448,
+    "hopper_silo_clone_string": 5369203232,
+    "hopper_silo_stock_id": 5489486432,
+    "hopper_silo_quote_error_return": 5489492869
+  }
+}

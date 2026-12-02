@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.56
+GROUNDWORK MOD LAUNCHER v0.2.61
 
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
@@ -6,7 +6,7 @@ With Ready-Set-Gas Semi enabled, drive a diesel machine beside either
 side of the tanker and press A at the refuel prompt while seated.
 
 The Machine Dealer list and detail pages show distinct artwork for
-Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi and Quarry Side Dump.
+Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, Quarry Side Dump and Quarry Hopper.
 Each mod uses a sharper 208-pixel thumbnail with full-color shading.
 The dealer refresh preserves mod titles and keeps text textures active.
 
@@ -33,17 +33,17 @@ INCLUDED MODS
 
 Menu Map Selector v0.3.4, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.11,
 Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
-Ready-Set-Gas Semi v0.3.19, and Quarry Side Dump v0.1.22.
+Ready-Set-Gas Semi v0.3.19, Quarry Side Dump v0.1.23, and Quarry Hopper v0.1.5.
 
-Silverpine Reach is temporarily unavailable in the launcher. Applying
-v0.2.56 removes v2.6 copies installed by the launcher and preserves
+Silverpine Reach is temporarily unavailable in the launcher. The launcher removes
+v2.6 copies installed by the launcher and preserves
 saved games and manually installed maps.
 
 Find the maps under New Game. The Loading Stops railway route works with
 both supported MAIN MAP v2 revisions. No. 17's sound starts when the
 train loads. Press top-row 0 in the cab to sound the whistle.
 
-Find the four purchasable mods at the Machine Dealer. Each has its own
+Find the five purchasable mods at the Machine Dealer. Each has its own
 name, dealer thumbnail and Machine Transport placement model.
 
 Paydirt Slots has €500, €2,500, and €5,000 bets. Aim at the cabinet to
@@ -86,15 +86,31 @@ The cylinders follow the tub. Tail, turn and reverse lights use the rear housing
 Stop, set the parking brake, and use Trailer loading toggle to tip left
 up to 70 degrees.
 
+Quarry Hopper holds 42 m³ and has a sliding bottom gate. Use Trailer
+loading toggle to open or close it. With the parking brake released, you
+can keep driving during gate travel.
+
+MATERIAL FACTORY
+
+Select Quarry Hopper, Quarry Side Dump, or both, with optional Menu Map
+Selector and Titan Canyon. Other existing Side Dump vehicle combinations
+use the v0.1.22 profile.
+
+Close the hopper gate or lower the side-dump tub and park its open bin
+under the loading chute. Press G (Y on controller) at the buy prompt,
+choose a material and amount, and select Purchase & load. The trailers
+show distinct textures for dirt, gravel, rocks, and coarse rocks.
+
+To sell, park with the hopper bottom gate or the Side Dump's left hatch
+over the separate unloading grate. Set the parking brake and use Trailer
+loading toggle. The market pays when material reaches the grate.
+
 The tanker and side dump check for contact along the player's movement path.
 The side dump leaves the fifth-wheel approach clear for vehicle collision checks.
 
 In a sharp turn the hitch spreads large heading corrections across several
 physics steps. Both trailers deploy their landing feet to wheel level when parked.
 The feet retract when hitched.
-
-In-game test: Turn sharply left and right with each trailer, driving forward
-and in reverse. Check whether it sticks and then snaps to a new position.
 
 See README.md for buying prices, save compatibility, and source builds.
 https://github.com/Set5dot0/groundwork-mod-loader

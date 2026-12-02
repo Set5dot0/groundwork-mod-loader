@@ -1,0 +1,86 @@
+{
+  "sources": [
+    "hopper_transport_preview.S",
+    "hopper_transport_preview.c"
+  ],
+  "hooks": [
+    {
+      "address": 5431277965,
+      "symbol": "transport_active_ghost",
+      "original": "0fb796b8100000",
+      "transfer": "jmp"
+    },
+    {
+      "address": 5431279054,
+      "symbol": "transport_compare_ghost",
+      "original": "388d640f0000",
+      "transfer": "jmp"
+    },
+    {
+      "address": 5431279611,
+      "symbol": "transport_fallback_target",
+      "original": "e810099503",
+      "transfer": "call"
+    },
+    {
+      "address": 5431279384,
+      "symbol": "transport_has_preview",
+      "original": "e86394d401",
+      "transfer": "call"
+    },
+    {
+      "address": 5431279544,
+      "symbol": "transport_has_preview",
+      "original": "e8c393d401",
+      "transfer": "call"
+    },
+    {
+      "address": 5431284318,
+      "symbol": "transport_ghost_model",
+      "original": "e8ad52a600",
+      "transfer": "call"
+    },
+    {
+      "address": 5431280004,
+      "symbol": "transport_ghost_name",
+      "original": "e827c9cd03",
+      "transfer": "call"
+    },
+    {
+      "address": 5490140240,
+      "symbol": "transport_subject_name",
+      "original": "4883ec384d89c1",
+      "transfer": "jmp"
+    },
+    {
+      "address": 5491374198,
+      "symbol": "transport_selection_name",
+      "original": "0fb645e6c1e0100fb77de409c789f9e826d23800",
+      "transfer": "jmp"
+    },
+    {
+      "address": 5447620619,
+      "symbol": "transport_overlay_name",
+      "original": "e8a072d402",
+      "transfer": "call"
+    },
+    {
+      "address": 5447620826,
+      "symbol": "transport_overlay_name",
+      "original": "e8d171d402",
+      "transfer": "call"
+    }
+  ],
+  "symbols": {
+    "transport_active_continue": 5431277972,
+    "transport_compare_continue": 5431279060,
+    "transport_reject_ghost": 5431279264,
+    "transport_subject_continue": 5490140247,
+    "transport_selection_continue": 5491374218,
+    "transport_native_target": 5491378448,
+    "transport_native_has_ghost": 5461988224,
+    "transport_native_path": 5442184464,
+    "transport_native_name": 5495098032,
+    "transport_native_allocate": 5518517936
+  }
+}

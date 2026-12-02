@@ -35,6 +35,16 @@ dealer_refresh_title:
     jmp .Lallocate
 .Lafter_tanker:
 #endif
+#if DEALER_HOPPER
+    cmp byte ptr [rbp + 0x7c0], 2
+    jne .Lafter_hopper
+    cmp byte ptr [rbp + 0x798], 0x83
+    jne .Lafter_hopper
+    lea r15, [rip + .Lhopper]
+    mov r12d, .Lhopper_end - .Lhopper
+    jmp .Lallocate
+.Lafter_hopper:
+#endif
 #if DEALER_DUMP
     cmp byte ptr [rbp + 0x7c0], 2
     jne .Lallocate
@@ -67,5 +77,10 @@ dealer_refresh_title:
 .Ldump:
     .ascii "Quarry Side Dump"
 .Ldump_end:
+#endif
+#if DEALER_HOPPER
+.Lhopper:
+    .ascii "Quarry Hopper"
+.Lhopper_end:
 #endif
 .section .note.GNU-stack,"",@progbits

@@ -1,0 +1,3 @@
+package main
+
+const hopperChecksum = "494d905332a852a6e1c8824855d77c0d69ad38fec7589b456bb0418343db514d"

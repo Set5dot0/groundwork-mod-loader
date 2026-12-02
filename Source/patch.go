@@ -26,6 +26,7 @@ const (
 	coupeID     = "orange-road-coupe"
 	tankerID    = "ready-set-gas-semi"
 	dumpID      = "quarry-side-dump"
+	hopperID    = "quarry-hopper"
 )
 
 type menuManifest struct {
@@ -123,7 +124,7 @@ type modCatalog struct {
 }
 
 type profile struct {
-	menu, railway, slots, coupe, tanker, dump bool
+	menu, railway, slots, coupe, tanker, dump, hopper bool
 }
 
 func digest(data []byte) string {
@@ -492,6 +493,26 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.addProfiles(dumpManifest, []modArchive{dump}, profile{dump: true}); err != nil {
 		return modCatalog{}, err
 	}
+	hopper, err := openModArchive(dir, "hopper.zip", hopperChecksum)
+	if err != nil {
+		return modCatalog{}, err
+	}
+	// Keep the published Side Dump patch available for recovery and for
+	// existing multi-product profiles. The current trailer profiles supply the
+	// updated single-trailer and two-trailer selections.
+	for _, item := range []compatibilityFile{
+		{"Quarry_Hopper_Patch.json", profile{hopper: true}},
+		{"Quarry_Side_Dump_Factory_Patch.json", profile{dump: true}},
+		{"Quarry_Both_Trailers_Patch.json", profile{dump: true, hopper: true}},
+	} {
+		manifest, err := readNative(hopper, item.file)
+		if err != nil {
+			return modCatalog{}, err
+		}
+		if err := catalog.addProfiles(manifest, []modArchive{hopper}, item.key); err != nil {
+			return modCatalog{}, err
+		}
+	}
 	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker, dump}); err != nil {
 		return modCatalog{}, err
 	}
@@ -718,6 +739,10 @@ func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 		coupe:   slices.Contains(selected, coupeID),
 		tanker:  slices.Contains(selected, tankerID),
 		dump:    slices.Contains(selected, dumpID),
+		hopper:  slices.Contains(selected, hopperID),
+	}
+	if key.hopper && (key.railway || key.slots || key.coupe || key.tanker) {
+		return profile{}, fmt.Errorf("Quarry Hopper can be combined with Quarry Side Dump, Menu Map Selector and Titan Canyon")
 	}
 	key.menu = key.menu || key.railway
 	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {

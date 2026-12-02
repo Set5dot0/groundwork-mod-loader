@@ -1,5 +1,7 @@
 # Combined profile source
 
+Build the current Quarry Hopper and Quarry Side Dump using the [Quarry trailer build instructions](Hopper/BUILD.md). The `hopper`, `factory-dump`, and `hopper-dump` profiles build the current trailers for stock and Menu Map Selector game executables. The legacy Side Dump combinations below use `--profile dump` and its combinations.
+
 The profile builder composes Railway Shuttle v0.2.11, Paydirt Slots v0.1.17,
 Orange Lambo v0.1.27, Ready-Set-Gas Semi v0.3.19 and Quarry Side Dump v0.1.22
 for Groundwork Simulator 0.1.4.8.

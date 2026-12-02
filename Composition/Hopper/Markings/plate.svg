@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+<defs>
+  <linearGradient id="edge" x2=".5" y2="1"><stop stop-color="#c6cbc8"/><stop offset=".45" stop-color="#7f8989"/><stop offset="1" stop-color="#c1c7c6"/></linearGradient>
+  <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#20343b"/><stop offset="1" stop-color="#16262d"/></linearGradient>
+  <g id="rivet"><circle r="10" fill="#122327"/><circle cy="-1" r="8" fill="url(#edge)"/><circle r="3" fill="#536064"/></g>
+</defs>
+<rect width="640" height="400" fill="url(#edge)"/><rect x="5" y="5" width="630" height="390" rx="5" fill="url(#ink)"/>
+<g fill="#eba742" transform="translate(43 42)"><path d="M0 40l24-40h11L11 40zm19 0L43 0h11L30 40zm19 0L62 0h11L49 40z"/></g>
+<g font-family="DejaVu Sans,sans-serif" fill="#e7ece6"><text x="132" y="80" font-size="49" font-weight="bold" letter-spacing="1">QUARRY</text>
+<path d="M44 103h552" stroke="#a1afad" stroke-width="2"/>
+<text x="45" y="145" font-size="21" letter-spacing="2">MODEL</text>
+<text x="43" y="222" font-size="78" font-weight="bold" letter-spacing="-4">QH-42</text>
+<text x="365" y="142" font-size="19" letter-spacing="1">WORKING VOLUME</text>
+<text x="363" y="211" font-size="58" font-weight="bold">42 m³</text>
+<path d="M44 247h552" stroke="#a1afad" stroke-width="2"/>
+<text x="45" y="292" font-size="29" font-weight="bold">BOTTOM DISCHARGE SEMI</text>
+<text x="45" y="335" font-size="23" letter-spacing="1">TRIDEM  /  PNEUMATIC SLIDE GATE</text></g>
+<use href="#rivet" x="20" y="20"/><use href="#rivet" x="620" y="20"/><use href="#rivet" x="20" y="380"/><use href="#rivet" x="620" y="380"/>
+</svg>

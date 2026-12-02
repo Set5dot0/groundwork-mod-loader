@@ -1,0 +1,53 @@
+{
+  "sources": [
+    "drive.S"
+  ],
+  "hooks": [
+    {
+      "symbol": "hopper_gate_close",
+      "address": 5491548523,
+      "original": "488b85200d0000",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_gate_open",
+      "address": 5491549297,
+      "original": "488b85200d0000",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_gate_fixed_step",
+      "address": 5495174421,
+      "original": "80fb037456",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_gate_frame_step",
+      "address": 5489822517,
+      "original": "4080fe037445",
+      "transfer": "jump"
+    },
+    {
+      "symbol": "hopper_drive_frame_height",
+      "address": 5489829597,
+      "original": "f30f1087e4010000",
+      "transfer": "jump"
+    }
+  ],
+  "symbols": {
+    "hopper_close_native": 5491548530,
+    "hopper_open_native": 5491549304,
+    "hopper_drive_allocate": 5518517936,
+    "hopper_drive_copy": 5523863808,
+    "hopper_drive_oom": 5491554281,
+    "hopper_drive_post": 5491552001,
+    "hopper_gate_fixed_delta": 5555259300,
+    "hopper_fixed_tow": 5495176048,
+    "hopper_fixed_close_native": 5495174512,
+    "hopper_fixed_other_native": 5495174426,
+    "hopper_frame_tow": 5489824311,
+    "hopper_frame_close_native": 5489822592,
+    "hopper_frame_other_native": 5489822523,
+    "hopper_frame_height_native": 5489829605
+  }
+}

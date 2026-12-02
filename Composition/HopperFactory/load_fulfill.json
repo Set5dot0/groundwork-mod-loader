@@ -1,0 +1,55 @@
+{
+  "sources": [
+    "load_fulfill.c",
+    "load_fulfill.S"
+  ],
+  "hooks": [
+    {
+      "address": 5489494213,
+      "original": "0f84c2000000",
+      "symbol": "hopper_silo_order_resolve",
+      "transfer": "jump"
+    },
+    {
+      "address": 5489494700,
+      "original": "e88fe0ffff",
+      "symbol": "hopper_silo_order_alignment",
+      "transfer": "call"
+    },
+    {
+      "address": 5489494713,
+      "original": "4c8b65d04d8b3424",
+      "symbol": "hopper_silo_order_key",
+      "transfer": "jump"
+    },
+    {
+      "address": 5489495265,
+      "original": "410fb6b716060000488d05602c0204f3440f100cb0",
+      "symbol": "hopper_silo_order_cap",
+      "transfer": "jump"
+    },
+    {
+      "address": 5489495340,
+      "original": "e8af1d5900",
+      "symbol": "hopper_silo_order_set_cap",
+      "transfer": "call"
+    },
+    {
+      "address": 5489495418,
+      "original": "f30f1045bc",
+      "symbol": "hopper_silo_order_publish",
+      "transfer": "jump"
+    }
+  ],
+  "symbols": {
+    "silo_order_no_machines": 5489494413,
+    "silo_order_stock_search": 5489494219,
+    "silo_order_found_slot": 5489494438,
+    "silo_stock_aligned": 5489486656,
+    "silo_order_key_continue": 5489494721,
+    "silo_stock_capacities": 5556746576,
+    "silo_order_cap_continue": 5489495286,
+    "silo_stock_set_capacity": 5495335648,
+    "silo_order_publish_continue": 5489495423
+  }
+}
