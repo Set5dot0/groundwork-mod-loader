@@ -397,7 +397,7 @@ func openCatalog(dir string) (modCatalog, error) {
 	const railChecksum = "6a56a93e7ac718dc9d756af8349de81a3d675b71c521caa4e98e7af410640f63"
 	const slotsChecksum = "708746271d7af389b22cdee08e97de1749c881146a1b7debf70857944d72d05b"
 	const coupeChecksum = "354a41357bc96d8965aa1dabca36fe522df1a19f4e88850803769ad7db4b734c"
-	const tankerChecksum = "7f6b98982a6e3c88f7a0b67987fc66dc88cfc77f1a8949dd4817772fceddadd2"
+	const tankerChecksum = "f9b65955316dbb87cfd24db7b8c6c84c4d459ea5a5c0dfda0f240eafe4c1015b"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err

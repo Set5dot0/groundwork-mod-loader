@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.55"
+const launcherVersion = "0.2.56"
 
 type Mod struct {
 	ID          string
@@ -62,7 +62,7 @@ func OpenLauncher() (*Launcher, error) {
 			{ID: railID, Name: "Railway Shuttle (WIP)", Version: "0.2.11", Description: "Drive No. 17 on the loading loop or quarry tracks with automatic steam audio.", Requires: []string{menuID}, Available: true},
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.17", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
 			{ID: coupeID, Name: "Orange Lambo", Version: "0.1.27", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
-			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.3.18", Description: "Tow a 25,000 L fuel trailer with a TT-64, TT-44C, or TT-66.", Available: true},
+			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.3.19", Description: "Refuel from the cab beside this 25,000 L trailer.", Available: true},
 			{ID: dumpID, Name: "Quarry Side Dump", Version: "0.1.22", Description: "Tow a 50 m³ left-tipping trailer with a compatible semi tractor.", Available: true},
 		},
 	}

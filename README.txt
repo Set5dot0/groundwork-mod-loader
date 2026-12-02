@@ -1,5 +1,9 @@
-GROUNDWORK MOD LAUNCHER v0.2.55
+GROUNDWORK MOD LAUNCHER v0.2.56
+
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
+
+With Ready-Set-Gas Semi enabled, drive a diesel machine beside either
+side of the tanker and press A at the refuel prompt while seated.
 
 The Machine Dealer list and detail pages show distinct artwork for
 Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi and Quarry Side Dump.
@@ -29,10 +33,10 @@ INCLUDED MODS
 
 Menu Map Selector v0.3.4, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.11,
 Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
-Ready-Set-Gas Semi v0.3.18, and Quarry Side Dump v0.1.22.
+Ready-Set-Gas Semi v0.3.19, and Quarry Side Dump v0.1.22.
 
 Silverpine Reach is temporarily unavailable in the launcher. Applying
-v0.2.55 removes v2.6 copies installed by the launcher and preserves
+v0.2.56 removes v2.6 copies installed by the launcher and preserves
 saved games and manually installed maps.
 
 Find the maps under New Game. The Loading Stops railway route works with

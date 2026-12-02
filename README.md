@@ -1,8 +1,10 @@
-# Groundwork Mod Launcher v0.2.55
+# Groundwork Mod Launcher v0.2.56
+
+With Ready-Set-Gas Semi enabled, drive a diesel machine beside the tanker and press **A** at the refuel prompt while seated. You can use either side.
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.55 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.55/Groundwork_Mod_Launcher_v0.2.55.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.55)
+[Download the full v0.2.56 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.56/Groundwork_Mod_Launcher_v0.2.56.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.56)
 
 The Machine Dealer shows sharper artwork for Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump. The dealer refresh keeps the selected mod’s title and the font renderer keeps sampling its text textures.
 
@@ -26,12 +28,12 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | Railway Shuttle (WIP) | v0.2.11 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
 | Paydirt Slots | v0.1.17 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
 | Orange Lambo | v0.1.27 | **Machine Dealer**, Orange Lambo, €1,000,000 |
-| Ready-Set-Gas Semi | v0.3.18 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
+| Ready-Set-Gas Semi | v0.3.19 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
 | Quarry Side Dump | v0.1.22 | **Machine Dealer**, Quarry Side Dump, €34,000 |
 
 The seven mods can run together. Titan Canyon and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.55
+## Included changes
 
 The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
 
@@ -41,7 +43,7 @@ The playable packages include asset terms for SetAName’s original work. The Re
 - **Dealer and Machine Transport.** Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump have separate listings, names, and thumbnails. Machine Transport uses their own placement previews.
 - **Orange Lambo.** The dealer price is €1,000,000 and the listed weight is 1,950 kg. Stronger service braking targets a 25% reduction in stopping time from the same speed. The lights line up with the lamp housings. All four calipers follow suspension travel. The front calipers also follow steering, and the rotors spin independently. Closed mesh surfaces cover visible gaps in the rear vents and around the taillights. Aim at the car for **Enter Lambo**. The refueling prompt calls the car **Lambo**. Rear preload targets about 20 mm more ride height at rest. Front and rear spring rates are 15% higher than in the previous version. It has tinted windows, seats lowered by 75 mm, and a 120 km/h forward speed limit. Exhaust smoke starts at the tailpipes. The V10 sound follows throttle and speed.
 - **Railway Shuttle.** Speed changes ramp smoothly. The driver exits onto the deck at bridge crossings and stays seated through rendering gaps. Rails, bridge decks, and supports have collision. The bridges and their hitboxes allow more road clearance at West Road, South Meadows, West Highline, and West Slope. Sound starts automatically when No. 17 loads. Press **0** on the top keyboard row while in the cab to blow the whistle.
-- **Ready-Set-Gas Semi.** The 45-foot tanker holds 25,000 L of diesel. The three middle rear markers keep marker brightness when braking. A frame crossbar supports them, and the ladder posts mount to the frame, tank, and catwalk. Collision follows the tanker body, including the shell, frame, and service hardware. The front air and electrical sockets are mounted to the frame. Park by a fuel yard pump and use its normal refuel prompt to fill the tanker. To fuel nearby equipment, stand at the rearward valve position on either side. The landing gear sits 0.80 m farther back for tractor clearance. Back a TT-64, TT-44C, or TT-66 to the kingpin and press **G** to hitch.
+- **Ready-Set-Gas Semi.** The 45-foot tanker holds 25,000 L of diesel. The three middle rear markers keep marker brightness when braking. A frame crossbar supports them, and the ladder posts mount to the frame, tank, and catwalk. Collision follows the tanker body, including the shell, frame, and service hardware. The front air and electrical sockets are mounted to the frame. Park by a fuel yard pump and use its normal refuel prompt to fill the tanker. To fuel nearby equipment on foot, stand at the rearward valve position on either side. The landing gear sits 0.80 m farther back for tractor clearance. Back a TT-64, TT-44C, or TT-66 to the kingpin and press **G** to hitch.
 - **Quarry Side Dump.** Rectangular rear lamps fit the working tail, brake, turn, and reverse lights. The hydraulic cylinders follow the tub through its 70° tip range with clearance under the floor. Frame collisions follow the chassis. The 50 m³ bed rests on the chassis and tips independently up to 70°. A hatch halfway along the left wall slides forward as the tub tips, and material falls through the opening. The visible load recedes as the bed empties and clears at zero load. The cargo and its material type survive saving and reloading. The tires are 1.02 m in diameter. The rear collision follows the Quarry body for players and machinery. The invisible rear ramp is removed. Back a compatible semi tractor under the kingpin and press **G** to hitch. Stop, engage the parking brake, and use **Trailer loading toggle** to tip to the left.
 
 Launcher updates keep your Railway Sound volume, whistle key, and custom audio directory. Disabling a mod keeps pre-existing maps and support files used by the standalone Orange Lambo and Paydirt installers.
@@ -58,7 +60,7 @@ Purchased Paydirt Slot Machines and Orange Lambos can be sold from their Machine
 
 ## Existing saves
 
-Silverpine Reach saves still need the map they were created with. Applying v0.2.55 removes v2.6 copies installed by the launcher and preserves saved games and manually installed maps.
+Silverpine Reach saves still need the map they were created with. Applying v0.2.56 removes v2.6 copies installed by the launcher and preserves saved games and manually installed maps.
 
 The launcher keeps existing verified Loading Stops maps available to their saves and can build the route from either supported revision of MAIN MAP v2. Its two quarry maps are also available.
 
@@ -75,6 +77,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.55 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.56 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.

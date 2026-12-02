@@ -1,7 +1,7 @@
 # Combined profile source
 
 The profile builder composes Railway Shuttle v0.2.11, Paydirt Slots v0.1.17,
-Orange Lambo v0.1.27, Ready-Set-Gas Semi v0.3.18 and Quarry Side Dump v0.1.22
+Orange Lambo v0.1.27, Ready-Set-Gas Semi v0.3.19 and Quarry Side Dump v0.1.22
 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
