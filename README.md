@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.53
+# Groundwork Mod Launcher v0.2.54
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.53 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.53/Groundwork_Mod_Launcher_v0.2.53.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.53)
+[Download the full v0.2.54 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.54/Groundwork_Mod_Launcher_v0.2.54.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.54)
 
 The Machine Dealer shows sharper artwork for Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump. The dealer refresh keeps the selected mod’s title and the font renderer keeps sampling its text textures.
 
@@ -24,7 +24,7 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | Menu Map Selector | v0.3.4 | Custom maps in **New Game** |
 | Titan Canyon | v0.36 | **New Game**, Titan Canyon |
 | Silverpine Reach | v2.6 | **New Game**, Silverpine Reach v2.6 — The Old Survey Trail |
-| Railway Shuttle | v0.2.11 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
+| Railway Shuttle (WIP) | v0.2.11 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
 | Paydirt Slots | v0.1.17 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
 | Orange Lambo | v0.1.27 | **Machine Dealer**, Orange Lambo, €1,000,000 |
 | Ready-Set-Gas Semi | v0.3.18 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
@@ -32,7 +32,7 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 
 The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.53
+## What’s in v0.2.54
 
 The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
 
@@ -76,6 +76,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.53 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.54 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.
