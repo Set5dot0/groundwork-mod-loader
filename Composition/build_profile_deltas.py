@@ -243,16 +243,30 @@ def shared_hitch_modules(coupe, slots, temporary):
     return combined
 
 
+def shared_entry_prompt(coupe, slots, work):
+    module = json.loads((coupe / "Source/entry_prompt.json").read_text())
+    cabinet = json.loads((slots / "Source/Cabinet/entry_prompt.json").read_text())
+    for field in ("address", "original"):
+        if [h[field] for h in module["hooks"]] != [h[field] for h in cabinet["hooks"]]:
+            raise ValueError("The coupe and Paydirt entry prompts use different HUD sites.")
+    source, = module["sources"]
+    wrapper = work / "shared_entry_prompt.S"
+    wrapper.write_text(".set ENTRY_PROMPT_PAYDIRT, 1\n.include "
+                       + json.dumps(str((coupe / "Source" / source).resolve())) + "\n")
+    module["sources"] = [str(wrapper.resolve())]
+    descriptor = work / "shared_entry_prompt.json"
+    descriptor.write_text(json.dumps(module))
+    return descriptor
+
+
 def product_assets(slots, coupe):
     combined = []
     products = (
         (coupe, "Campaign_Patch_Data.json", {
             "Orange_Road_Coupe_PU44.glb": "models/map/quarry/orange-road-coupe-pu44.glb",
-            "Orange_Road_Coupe_Store_Card.png": "ui/store-cards/orange-road-coupe.png",
         }),
         (slots, "Paydirt_Patch_Data.json", {
             "Paydirt_Cabinet_Groundwork.glb": "models/map/quarry/paydirt-cabinet.glb",
-            "Paydirt_Dealer_Card.png": "ui/store-cards/paydirt-cabinet.png",
         }),
     )
     for directory, manifest_name, asset_paths in products:
@@ -287,6 +301,34 @@ def prepare_transport_preview(selection, work):
     return manifest
 
 
+def prepare_dealer_thumbnails(selection, work):
+    folder = SOURCE / "DealerThumbnails"
+    descriptor = json.loads((folder / "dealer_thumbnails.json").read_text())
+    config = work / "dealer_thumbnail_profile.c"
+    flags = "".join(f"#define DEALER_{mod.upper()} {int(mod in selection)}\n"
+                    for mod in ("slots", "coupe", "tanker", "dump"))
+    config.write_text(flags + f"#include {json.dumps(str(folder / 'dealer_thumbnails.c'))}\n")
+    titles = work / "dealer_title_profile.S"
+    titles.write_text(flags + f"#include {json.dumps(str(folder / 'dealer_titles.S'))}\n")
+    descriptor["sources"] = [str(folder / "dealer_thumbnails.S"), str(config), str(titles)]
+    manifest = work / "dealer_thumbnails.json"
+    manifest.write_text(json.dumps(descriptor))
+    return manifest
+
+
+def prepare_dealer_resale(selection, work):
+    folder = SOURCE / "DealerResale"
+    descriptor = json.loads((folder / "dealer_resale.json").read_text())
+    profile = work / "dealer_resale_profile.S"
+    flags = "".join(f"#define RESALE_{mod.upper()} {int(mod in selection)}\n"
+                    for mod in ("slots", "coupe"))
+    profile.write_text(flags + f"#include {json.dumps(str(folder / 'dealer_resale.S'))}\n")
+    descriptor["sources"] = [str(profile)]
+    manifest = work / "dealer_resale.json"
+    manifest.write_text(json.dumps(descriptor))
+    return manifest
+
+
 def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()):
     selection = name.split("-")
     use_rail, use_slots, use_coupe, use_tanker = (
@@ -311,20 +353,22 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
             SOURCE/"dealer/dealer.json", SOURCE/"dealer/dealer_pending_vehicle.json",
             SOURCE/"vehicles/vehicles.json",
             *shared_hitch_modules(coupe, slots, temporary),
+            coupe/"Source/calipers.json",
             coupe/"Source/driver_seat.json", coupe/"Source/road_powertrain.json",
-            coupe/"Source/lights.json",
-            slots/"Source/Cabinet/exit.json", slots/"Source/Cabinet/entry_prompt.json",
+            coupe/"Source/lights.json", coupe/"Source/exhaust.json", coupe/"Source/fuel_prompt.json",
+            slots/"Source/Cabinet/exit.json", slots/"Source/Cabinet/cabinet_collision.json",
+            slots/"Source/Cabinet/interaction_bounds.json", shared_entry_prompt(coupe, slots, temporary),
             slots/"Source/Bridge/bridge.json",
             economy/"paydirt_economy.json",
         ]
     elif use_slots:
         cabinet = slots/"Source/Cabinet"
         modules += [
-            *(path for path in module_order(cabinet) if path.name != "artwork.json"), cabinet/"seat.json", slots/"Source/Bridge/bridge.json",
+            *module_order(cabinet), cabinet/"seat.json", slots/"Source/Bridge/bridge.json",
             slots/"Source/Economy/paydirt_economy.json",
         ]
     elif use_coupe:
-        modules += [path for path in module_order(coupe/"Source") if path.name != "artwork.json"]
+        modules += module_order(coupe/"Source")
     assets = temporary/"products.json"
     assets.write_text(json.dumps(product_assets(slots if use_slots else None, coupe if use_coupe else None)))
     modules.append(assets)
@@ -334,7 +378,10 @@ def profile_modules(name, slots, coupe, rail, tanker, temporary, dump_modules=()
         modules.append(tanker)
     elif use_dump:
         modules.extend(dump_modules)
-    modules.append(SOURCE/"StoreIcons/store_icons.json")
+        modules.append(SOURCE / "SharedTrailers/collision/player_collision.json")
+    if use_coupe or use_slots:
+        modules.append(prepare_dealer_resale(selection, temporary))
+    modules.append(prepare_dealer_thumbnails(selection, temporary))
     modules.append(prepare_transport_preview(selection, temporary))
     return modules
 
@@ -349,8 +396,7 @@ def main():
     parser.add_argument("--railway-manifest", type=Path, help="Reuse a previously prepared Railway module manifest.")
     parser.add_argument("--slots", type=Path)
     parser.add_argument("--coupe", type=Path)
-    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.6 archive.")
-    parser.add_argument("--tanker-icon", type=Path, help="Prepare an updated tanker archive with this store icon.")
+    parser.add_argument("--tanker-zip", type=Path, help="Ready-Set-Gas Semi v0.3.18 archive.")
     parser.add_argument("--dump-module", type=Path, action="append", help="Quarry Side Dump module JSON, with sources and model relative to the JSON.")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--staging", type=Path)
@@ -373,7 +419,7 @@ def main():
         if args.railway_zip and rail is None:
             prepare(args.railway_zip.resolve(), work/"rail", args.railway_assets)
             rail = work/"rail/rail_modules.json"
-        tanker = prepare_tanker(args.tanker_zip.resolve(), work, args.tanker_icon) if args.tanker_zip else None
+        tanker = prepare_tanker(args.tanker_zip.resolve(), work) if args.tanker_zip else None
         for profile in args.profile:
             modules = profile_modules(profile, slots, coupe, rail, tanker, work, dump_modules)
             selected_output = output/f"{profile}.json"

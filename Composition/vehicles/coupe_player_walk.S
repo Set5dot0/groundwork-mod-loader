@@ -17,8 +17,7 @@ coupe_player_walk:
     lea rsp, [rsp + 0x20]
     pop rcx
     pop rax
-    jb .Lstock
-    ja .Lpaydirt
+    jne .Lstock
 
     movss xmm7, dword ptr [rip + .Lhalf_length]
 
@@ -68,11 +67,6 @@ coupe_player_walk:
     addss xmm6, xmm3
     jmp coupe_player_walk_solve
 
-.Lpaydirt:
-    movss xmm6, dword ptr [rip + .Lpaydirt_half_width]
-    movss xmm7, dword ptr [rip + .Lpaydirt_half_length]
-    jmp paydirt_player_walk_rectangular
-
 .Lstock:
     cmp byte ptr [r15 + 0x604], 0
     jmp coupe_player_walk_stock
@@ -87,8 +81,6 @@ coupe_player_walk:
 # longitudinally and includes 0.14 m of native-style lateral clearance.
 # Neighboring knot values add the measured interpolation shortfall and
 # 1 mm rounding so that the interpolated width covers the original fit.
-.Lpaydirt_half_length: .float 0.43
-.Lpaydirt_half_width:  .float 0.54
 .Lhalf_length:   .float 2.2625
 .Lcenter_along:  .float 0.1575
 .Lprofile_units_per_meter: .float 28.287292817680

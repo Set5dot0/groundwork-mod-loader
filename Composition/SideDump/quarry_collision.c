@@ -67,6 +67,11 @@ static inline Point subtract(Point a, Point b)
     return (Point){a.x-b.x, a.y-b.y, a.z-b.z};
 }
 
+static inline float dot(Point a, Point b)
+{
+    return a.x*b.x + a.y*b.y + a.z*b.z;
+}
+
 static inline Rotation compose(Rotation a, Rotation b)
 {
     Point imaginary = plus(plus(scale(a.imaginary, b.w), scale(b.imaginary, a.w)),
@@ -143,6 +148,14 @@ static const BoxPlacement bulkhead_bands[] = {
 };
 static const float bulkhead_z[] = {4.615f, -4.815f};
 static const Point hinge = {QUARRY_HINGE_X, QUARRY_HINGE_Y, 0};
+/* The game's Platform chassis contact ends here, short of the 5.278 m pin.
+   Use the same opening for every machine contact query in every hitch state. */
+static const float platform_front = 2.885f;
+#define TRAILER_WALK_BOX UINT32_C(0x47574454)
+enum {
+    box_count = COUNT_OF(frame_parts) + 1 + 2*COUNT_OF(wall_panels)
+              + COUNT_OF(bulkhead_z)*COUNT_OF(bulkhead_bands),
+};
 
 static NativeBox tub_box(Point center, Point size, Rotation local,
                          Rotation bed_swing, Rotation body, Point origin)
@@ -150,48 +163,59 @@ static NativeBox tub_box(Point center, Point size, Rotation local,
     Point swung_center = transform(subtract(center, hinge), bed_swing, hinge);
     return (NativeBox){
         .kind = 1,
+        .reserved = {TRAILER_WALK_BOX},
         .center = transform(swung_center, body, origin),
         .rotation = compose(compose(body, bed_swing), local),
         .half_size = size,
     };
 }
 
-WIN HIDDEN NativeParts *quarry_layout_boxes(NativeParts *result, const unsigned char *state)
+static int read_pose(const unsigned char *state, Rotation *body, Point *origin)
 {
-    Rotation body;
-    Point origin;
-    __builtin_memcpy(&body, state + 0x178, sizeof body);
-    __builtin_memcpy(&origin, state + 0x188, sizeof origin);
-    if (!finite(origin) || !finite(body.imaginary) || !__builtin_isfinite(body.w)) {
-        *result = (NativeParts){0, (NativeBox *)(uintptr_t)4, 0};
-        return result;
-    }
+    __builtin_memcpy(body, state + 0x178, sizeof *body);
+    __builtin_memcpy(origin, state + 0x188, sizeof *origin);
+    return finite(*origin) && finite(body->imaginary) && __builtin_isfinite(body->w);
+}
 
-    const size_t count = COUNT_OF(frame_parts) + 1 + 2*COUNT_OF(wall_panels)
-                       + COUNT_OF(bulkhead_z)*COUNT_OF(bulkhead_bands);
-    NativeBox *parts = quarry_native_allocate(NULL, 0, count*sizeof *parts);
-    if (!parts)
-        quarry_native_oom(4, count*sizeof *parts);
+static int clip_front(BoxPlacement *part, float front)
+{
+    const float start = part->center.z - part->half_size.z;
+    const float end = part->center.z + part->half_size.z;
+    if (start >= front)
+        return 0;
+    if (end > front) {
+        part->center.z = 0.5f * (start + front);
+        part->half_size.z = 0.5f * (front - start);
+    }
+    return 1;
+}
+
+static size_t write_boxes(NativeBox *parts, Rotation body, Point origin, Rotation bed_swing,
+                          float front)
+{
     size_t next = 0;
     for (size_t i = 0; i < COUNT_OF(frame_parts); ++i) {
-        const BoxPlacement frame = frame_parts[i];
+        BoxPlacement frame = frame_parts[i];
+        if (!clip_front(&frame, front))
+            continue;
         parts[next++] = (NativeBox){
             .kind = 1,
+            .reserved = {TRAILER_WALK_BOX},
             .center = transform(frame.center, body, origin),
             .rotation = body,
             .half_size = frame.half_size,
         };
     }
 
-    const Rotation bed_swing = tub_rotation(state);
     const Rotation flat = {{0, 0, 0}, 1};
-    parts[next++] = tub_box((Point){0, 1.7045f, -0.10f}, (Point){0.519f, 0.039f, 4.76f},
-                            flat, bed_swing, body, origin);
+    BoxPlacement floor = {{0, 1.7045f, -0.10f}, {0.519f, 0.039f, 4.76f}};
+    clip_front(&floor, front);
+    parts[next++] = tub_box(floor.center, floor.half_size, flat, bed_swing, body, origin);
     for (int side = -1; side <= 1; side += 2) {
         for (size_t i = 0; i < COUNT_OF(wall_panels); ++i) {
             const WallPanel panel = wall_panels[i];
-            parts[next++] = tub_box((Point){side*panel.x, panel.y, -0.10f},
-                                    (Point){panel.half_length, 0.043f, 4.76f},
+            parts[next++] = tub_box((Point){side*panel.x, panel.y, floor.center.z},
+                                    (Point){panel.half_length, 0.043f, floor.half_size.z},
                                     (Rotation){{0, 0, side*panel.sine}, panel.cosine},
                                     bed_swing, body, origin);
         }
@@ -200,10 +224,85 @@ WIN HIDDEN NativeParts *quarry_layout_boxes(NativeParts *result, const unsigned 
         for (size_t i = 0; i < COUNT_OF(bulkhead_bands); ++i) {
             BoxPlacement band = bulkhead_bands[i];
             band.center.z = bulkhead_z[end];
-            parts[next++] = tub_box(band.center, band.half_size, flat, bed_swing, body, origin);
+            if (clip_front(&band, front))
+                parts[next++] = tub_box(band.center, band.half_size, flat, bed_swing, body, origin);
         }
     }
+    return next;
+}
 
-    *result = (NativeParts){count, parts, next};
+WIN HIDDEN NativeParts *quarry_layout_boxes(NativeParts *result, const unsigned char *state,
+                                           unsigned on_foot)
+{
+    Rotation body;
+    Point origin;
+    if (!read_pose(state, &body, &origin)) {
+        *result = (NativeParts){0, (NativeBox *)(uintptr_t)4, 0};
+        return result;
+    }
+
+    NativeBox *parts = quarry_native_allocate(NULL, 0, box_count*sizeof *parts);
+    if (!parts)
+        quarry_native_oom(4, box_count*sizeof *parts);
+    const float front = on_foot ? __builtin_inff() : platform_front;
+    const size_t length = write_boxes(parts, body, origin, tub_rotation(state), front);
+    *result = (NativeParts){box_count, parts, length};
     return result;
+}
+
+/* The player stands on upward, walkable faces of the same oriented boxes
+   that block movement. A vertical line intersects each upper face in world
+   space, so pitching or lowering the trailer moves the floor with the mesh. */
+static float upper_face(const NativeBox *box, float x, float z)
+{
+    const Point zero = {0.0f, 0.0f, 0.0f};
+    const Point up = transform((Point){0.0f, 1.0f, 0.0f}, box->rotation, zero);
+    if (up.y < 0.55f)
+        return -__builtin_inff();
+
+    Point offset = {x - box->center.x, 0.0f, z - box->center.z};
+    offset.y = (box->half_size.y - dot(up, offset)) / up.y;
+    const Point across = transform((Point){1.0f, 0.0f, 0.0f}, box->rotation, zero);
+    const Point along = transform((Point){0.0f, 0.0f, 1.0f}, box->rotation, zero);
+    if (__builtin_fabsf(dot(across, offset)) > box->half_size.x ||
+        __builtin_fabsf(dot(along, offset)) > box->half_size.z)
+        return -__builtin_inff();
+
+    return box->center.y + offset.y;
+}
+
+static float support_at(Rotation body, Point origin, Rotation swing, float x, float z, float ceiling)
+{
+    const float dx = x - origin.x;
+    const float dz = z - origin.z;
+    if (!__builtin_isfinite(x) || !__builtin_isfinite(z) || dx*dx + dz*dz > 49.0f)
+        return __builtin_nanf("");
+
+    NativeBox parts[box_count];
+    const float front = __builtin_isfinite(ceiling) ? __builtin_inff() : platform_front;
+    const size_t count = write_boxes(parts, body, origin, swing, front);
+    float support = -__builtin_inff();
+    for (size_t i = 0; i < count; ++i) {
+        const float height = upper_face(&parts[i], x, z);
+        if (height <= ceiling && height > support)
+            support = height;
+    }
+    return __builtin_isfinite(support) ? support : __builtin_nanf("");
+}
+
+WIN HIDDEN float quarry_world_support(const unsigned char *state, float x, float z, float ceiling)
+{
+    Rotation body;
+    Point origin;
+    if (!read_pose(state, &body, &origin))
+        return __builtin_nanf("");
+
+    return support_at(body, origin, tub_rotation(state), x, z, ceiling);
+}
+
+WIN HIDDEN float quarry_local_support(const unsigned char *state, float x, float z)
+{
+    const Rotation body = {{0.0f, 0.0f, 0.0f}, 1.0f};
+    const Point origin = {0.0f, 0.0f, 0.0f};
+    return support_at(body, origin, tub_rotation(state), x, z, __builtin_inff());
 }

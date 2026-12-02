@@ -1,5 +1,10 @@
-GROUNDWORK MOD LAUNCHER v0.2.32
+GROUNDWORK MOD LAUNCHER v0.2.53
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
+
+The Machine Dealer list and detail pages show distinct artwork for
+Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi and Quarry Side Dump.
+Each mod uses a sharper 208-pixel thumbnail with full-color shading.
+The dealer refresh preserves mod titles and keeps text textures active.
 
 INSTALL AND PLAY
 
@@ -17,11 +22,14 @@ Open Save Editor launches the bundled Groundwork Save Editor v0.1.0.
 Clear earlier --map or --no-menu launch options in Steam before playing.
 Later game executables need matching patches.
 
+Sell owned Paydirt Slot Machines or Orange Lambos from their Machine
+Dealer listings. The normal resale rate applies to the mod's dealer price.
+
 INCLUDED MODS
 
 Menu Map Selector v0.3.4, Titan Canyon v0.36, Silverpine Reach v2.6,
-Railway Shuttle v0.2.11, Paydirt Slots v0.1.7, Orange Lambo v0.1.13,
-Ready-Set-Gas Semi v0.3.6, and Quarry Side Dump v0.1.8.
+Railway Shuttle v0.2.11, Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
+Ready-Set-Gas Semi v0.3.18, and Quarry Side Dump v0.1.22.
 
 Silverpine Reach v2.6 has smoother slopes at the former pads and rutted
 roads in three areas. Choose v2.6 under New Game for the updated terrain.
@@ -33,14 +41,18 @@ both supported MAIN MAP v2 revisions. No. 17's sound starts when the
 train loads. Press top-row 0 in the cab to sound the whistle.
 
 Find the four purchasable mods at the Machine Dealer. Each has its own
-dealer thumbnail, name, and Machine Transport placement model.
+name, dealer thumbnail and Machine Transport placement model.
 
 Paydirt Slots has €500, €2,500, and €5,000 bets. Aim at the cabinet to
-see Play Slots, then press E. Leave cabinet or Esc returns you to its controls.
+see Play Slots, then press E once. The hitbox follows the cabinet. Press E
+once to exit facing the machine. With a custom binding, use Enter Machine.
 
 Orange Lambo costs €1,000,000 and is listed at 1,950 kg. Its service
-brakes target a 25% reduction in stopping time.
-The lights line up with the lamp housings. The car has tinted
+brakes target a 25% reduction in stopping time. Aim at the car for Enter Lambo.
+The refueling prompt calls the car Lambo. All four calipers follow
+suspension travel. The front calipers also follow steering. The rotors spin independently.
+Rear preload targets about 20 mm more ride height at rest. Front and rear spring rates are 15% higher than in the previous version.
+Exhaust smoke starts at the tailpipes. The lights line up with the lamp housings. The car has tinted
 glass, lower seats, firmer suspension, V10 audio, and a 120 km/h speed limit.
 
 Railway Shuttle keeps the driver seated through render gaps. Rails,
@@ -55,17 +67,34 @@ files used by the standalone Orange Lambo and Paydirt installers.
 Ready-Set-Gas Semi holds 25,000 L. Hitch with G using a TT-64, TT-44C,
 or TT-66. The three middle rear lights have a frame crossbar and both
 ladder posts mount to the trailer. The centre markers stay dim under braking.
+Collision follows the tank shell, frame and service hardware. The front
+air and electrical sockets are bolted to the frame. Park by a fuel yard pump and use its normal refuel
+prompt to fill the tanker. To fuel nearby equipment, stand at the rearward valve position on
+either side. The landing gear sits 0.80 m farther back for clearance.
 
-Quarry Side Dump holds 22 m³ and shows the dirt in its bed as it fills.
+Quarry Side Dump holds 50 m³ and has 1.02 m tires. Rear collision follows the actual bed for players and machinery. The invisible rear ramp is removed.
+The middle hatch on the left wall slides forward as the tub tips.
+Material falls through the hatch, and the visible load clears at zero.
+The cargo and its material type survive saving and reloading.
+Rectangular rear lamps match the working tail, brake, turn, and reverse lights.
+Hydraulic cylinders clear the tub floor through the tip range. Dirt reaches both ends of its 9.34 m bed
+and rises with the load.
 The cylinders follow the tub. Tail, turn and reverse lights use the rear housings.
 Stop, set the parking brake, and use Trailer loading toggle to tip left
 up to 70 degrees.
 
-Both trailers deploy their landing feet to wheel level when parked.
+The tanker and side dump check for contact along the player's movement path.
+The side dump leaves the fifth-wheel approach clear for vehicle collision checks.
+
+In a sharp turn the hitch spreads large heading corrections across several
+physics steps. Both trailers deploy their landing feet to wheel level when parked.
 The feet retract when hitched.
 
+In-game test: Turn sharply left and right with each trailer, driving forward
+and in reverse. Check whether it sticks and then snaps to a new position.
+
 See README.md for buying prices, save compatibility, and source builds.
-https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.32-r1
+https://github.com/Set5dot0/groundwork-mod-loader
 
 ASSET USE
 

@@ -3,6 +3,7 @@
 
 #define QUARRY_HINGE_X (-1.05f)
 #define QUARRY_HINGE_Y 1.59f
+#define QUARRY_DISCHARGE_ANGLE 0x1.17e0d2p-1f /* 31.32 degrees */
 
 extern const float quarry_tub_total_radians __attribute__((visibility("hidden")));
 

@@ -395,9 +395,9 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "5a4e72c72620a257d1a6e5905aa158bef5f96b5a9118d8f029807aa9e8dec9a2"
 	const railChecksum = "6a56a93e7ac718dc9d756af8349de81a3d675b71c521caa4e98e7af410640f63"
-	const slotsChecksum = "13cfcf25b2419df65227a7a82cf84edb4c5ead0a5e788360b9fdc85a2af20ff2"
-	const coupeChecksum = "136a846e159f6cf15dd0d118510a1777f492b885f8bc8837195e178a7ddb8b15"
-	const tankerChecksum = "eca49c2e7e92d0998af09f8216754a262fc3dddd6758dc53c613cfeee5b928f3"
+	const slotsChecksum = "708746271d7af389b22cdee08e97de1749c881146a1b7debf70857944d72d05b"
+	const coupeChecksum = "354a41357bc96d8965aa1dabca36fe522df1a19f4e88850803769ad7db4b734c"
+	const tankerChecksum = "7f6b98982a6e3c88f7a0b67987fc66dc88cfc77f1a8949dd4817772fceddadd2"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err

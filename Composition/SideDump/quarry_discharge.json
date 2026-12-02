@@ -11,6 +11,11 @@
     "quarry_native_drain_cell": 5495325264,
     "quarry_native_summarize_bed": 5495331216,
     "quarry_native_emit_parcel": 5494801712,
+    "quarry_native_queue_spill": 5492407664,
+    "quarry_native_powf": 5523863898,
+    "quarry_native_roundf": 5523863952,
+    "quarry_native_mark_cargo_changed": 5499271312,
+    "quarry_native_cargo_revision": 5579375328,
     "quarry_native_material_speed_factors": 5556733684,
     "quarry_native_material_spread_factors": 5555236784
   }

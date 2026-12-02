@@ -58,7 +58,56 @@ quarry_ramp_angle:
     popfq
     jmp quarry_ramp_angle_return
 
+# Native trailer speed is projected along its heading, then divided by the
+# wheel radius before the six independent wheel angles are integrated.
+# Both simulation paths run this operation once per trailer per step.
+.global quarry_wheel_roll, quarry_wheel_roll_inline
+quarry_wheel_roll:
+    pushfq
+    quarry_matches r15
+    jz .Lstock_wheel_roll
+    divss xmm6, dword ptr [rip + .Lwheel_radius]
+    jmp .Lwheel_roll_ready
+.Lstock_wheel_roll:
+    divss xmm6, dword ptr [rbx + 0x74]
+.Lwheel_roll_ready:
+    popfq
+    jmp quarry_wheel_roll_return
+
+quarry_wheel_roll_inline:
+    pushfq
+    quarry_matches rdi
+    jz .Lstock_wheel_roll_inline
+    divss xmm9, dword ptr [rip + .Lwheel_radius]
+    jmp .Lwheel_roll_inline_ready
+.Lstock_wheel_roll_inline:
+    divss xmm9, dword ptr [rax + 0x74]
+.Lwheel_roll_inline_ready:
+    popfq
+    jmp quarry_wheel_roll_inline_return
+
+# The terrain/interpolation correction compares the same point on two body
+# transforms. Sample the actual hub height on pitched or rolling Quarry rigs.
+.global quarry_render_wheel_radius
+quarry_render_wheel_radius:
+    pushfq
+    push r11
+    mov r11, qword ptr [rdx]
+    quarry_matches r11, 32
+    pop r11
+    jz .Lstock_render_radius
+    movss xmm10, dword ptr [rip + .Lwheel_radius]
+    jmp .Lrender_radius_ready
+.Lstock_render_radius:
+    movss xmm10, dword ptr [rax + 0x74]
+.Lrender_radius_ready:
+    popfq
+    jmp quarry_render_wheel_radius_return
+
 .section .rodata,"a",@progbits
+.p2align 2
+.Lwheel_radius:
+    .float 0.510
 .Lquarry_model:
     .ascii "models/quarry-side-dump.glb"
 .Lquarry_model_end:

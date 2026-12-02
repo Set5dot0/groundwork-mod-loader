@@ -1,6 +1,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "quarry_capacity.h"
+
 #define WIN __attribute__((ms_abi))
 #define HIDDEN __attribute__((visibility("hidden")))
 
@@ -17,10 +19,8 @@ typedef struct {
 
 static const size_t native_none = (size_t) 1 << 63;
 static const size_t trailer_stride = 0x238;
-static const float bed_capacity = 22.0f;
 static const float bed_width_half = 1.185f;
 static const float floor_height = 1.739f;
-static const float bed_length = 9.34f;
 
 extern WIN HIDDEN size_t quarry_side_dump_key(const unsigned char *trailer);
 extern WIN HIDDEN unsigned char *quarry_capture_bed_at(unsigned char *fleet, size_t key);
@@ -52,7 +52,7 @@ static Point cross(Point a, Point b)
 
 static Point bed_origin(Rotation rotation, Point translation)
 {
-    const Point local = {0.0f, floor_height, -4.77f};
+    const Point local = {0.0f, floor_height, QUARRY_BED_START_Z};
     const Point perpendicular = cross(rotation.axis, local);
     const Point double_cross = cross(rotation.axis, perpendicular);
     return (Point){
@@ -85,7 +85,7 @@ static void configure_bed_shape(unsigned char *target, Rotation orientation, Poi
     store_float(target + 0x98, 0.0f);
     store_float(target + 0x9c, 1.329f);
     store_float(target + 0xa0, 0.0f);
-    store_float(target + 0xa4, bed_length);
+    store_float(target + 0xa4, QUARRY_BED_LENGTH);
 }
 
 WIN HIDDEN void quarry_capture_candidate(unsigned char *target, NativeBedIterator *iterator)
@@ -116,7 +116,9 @@ WIN HIDDEN void quarry_capture_candidate(unsigned char *target, NativeBedIterato
             continue;
 
         unsigned char *bed = quarry_capture_bed_at(iterator->fleet, key);
-        store_float(bed + 0x164, bed_capacity);
+        /* A loaded 22 m³ bed retains its key, material cells and volume.
+           Promote its limit before the stock candidate sees the bed. */
+        store_float(bed + 0x164, QUARRY_BED_CAPACITY_M3);
         unsigned char receiver_template[0x620] = {0};
         receiver_template[0x616] = 9;
         NativeBedIterator adapter = {

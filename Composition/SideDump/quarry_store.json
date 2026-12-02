@@ -56,13 +56,5 @@
     "quarry_store_detail_label_resume": 5448724400,
     "quarry_store_hire_resume": 5448732323,
     "quarry_compare_store_resume": 5419670404
-  },
-  "assets": [
-    {
-      "assetFile": "Quarry_Side_Dump_Store_Card.png",
-      "sourcePath": "Quarry_Side_Dump_Store_Card.png",
-      "assetPath": "ui/store-cards/quarry-side-dump.png",
-      "assetSha256": "0188685034b155c5b0ae2bab0df6ac540e1481bea3579c7e4d0fbb71b7607702"
-    }
-  ]
+  }
 }

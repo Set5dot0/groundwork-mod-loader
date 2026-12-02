@@ -350,12 +350,12 @@ func managedFileMatches(file managedFile, hash string) bool {
 			hash == launcherV0214RailwayAudioConfigSHA || hash == launcherV0215RailwayAudioConfigSHA ||
 			hash == launcherV0216RailwayAudioConfigSHA ||
 			hash == launcherV0217RailwayAudioConfigSHA || hash == launcherV0218RailwayAudioConfigSHA || hash == launcherV0219RailwayAudioConfigSHA || hash == launcherV0220RailwayAudioConfigSHA || hash == launcherV0221RailwayAudioConfigSHA || hash == launcherV0222RailwayAudioConfigSHA || hash == launcherV0223RailwayAudioConfigSHA || hash == launcherLamboV0214RailwayAudioConfigSHA ||
-			hash == launcherV0226RailwayAudioConfigSHA || hash == launcherV0228RailwayAudioConfigSHA || hash == launcherV0229RailwayAudioConfigSHA || hash == launcherV0230RailwayAudioConfigSHA || hash == launcherV0231RailwayAudioConfigSHA ||
+			hash == launcherV0226RailwayAudioConfigSHA || hash == launcherV0228RailwayAudioConfigSHA || hash == launcherV0229RailwayAudioConfigSHA || hash == launcherV0230RailwayAudioConfigSHA || hash == launcherV0231RailwayAudioConfigSHA || hash == launcherV0232RailwayAudioConfigSHA || hash == launcherV0233RailwayAudioConfigSHA || hash == launcherV0234RailwayAudioConfigSHA || hash == launcherV0235RailwayAudioConfigSHA || hash == launcherV0236RailwayAudioConfigSHA || hash == launcherV0237RailwayAudioConfigSHA || hash == launcherV0238RailwayAudioConfigSHA || hash == launcherV0239RailwayAudioConfigSHA || hash == launcherV0240RailwayAudioConfigSHA || hash == launcherV0241RailwayAudioConfigSHA || hash == launcherV0242RailwayAudioConfigSHA || hash == launcherV0244RailwayAudioConfigSHA || hash == launcherV0245RailwayAudioConfigSHA || hash == launcherV0247RailwayAudioConfigSHA || hash == launcherV0248RailwayAudioConfigSHA || hash == launcherV0249RailwayAudioConfigSHA || hash == launcherV0250RailwayAudioConfigSHA || hash == launcherV0252RailwayAudioConfigSHA || hash == launcherV0251RailwayAudioConfigSHA || hash == launcherV0246RailwayAudioConfigSHA || hash == launcherV0243RailwayAudioConfigSHA ||
 			hash == "43d845d38ab18cf4aa4beff6e94b0202ee5891f75a08c43d78f9590c8947ee5f" || hash == "f82210c575db7bf31b2e89b0deda9351b8788390e34da423db60c994a229b610") {
 		return true
 	}
 	return hash == file.hash ||
-		(file.name == "Paydirt_Slots/PaydirtSlots.exe" && (hash == launcherV0211PaydirtPanelSHA || hash == launcherV0221PaydirtPanelSHA || hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb")) ||
+		(file.name == "Paydirt_Slots/PaydirtSlots.exe" && (hash == launcherV0211PaydirtPanelSHA || hash == launcherV0221PaydirtPanelSHA || hash == launcherV0233PaydirtPanelSHA || hash == launcherV0234PaydirtPanelSHA || hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb")) ||
 		(file.name == railwayAudioDir+"RailwaySound.json" &&
 			(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
 				hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||

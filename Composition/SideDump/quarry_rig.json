@@ -121,6 +121,41 @@
       "symbol": "quarry_reverse_lamp_state",
       "address": 5431610563,
       "original": "430fb60401"
+    },
+    {
+      "address": 5489822402,
+      "original": "0f28f0f30f1186e0010000",
+      "symbol": "quarry_turn_vehicle"
+    },
+    {
+      "address": 5495174317,
+      "original": "0f28f0f30f1186e0010000",
+      "symbol": "quarry_turn_trailer"
+    },
+    {
+      "symbol": "quarry_wheel_roll",
+      "address": 5495178799,
+      "original": "f30f5e7374"
+    },
+    {
+      "symbol": "quarry_wheel_roll_inline",
+      "address": 5489828601,
+      "original": "f3440f5e4874"
+    },
+    {
+      "address": 5495196672,
+      "original": "4157415656",
+      "symbol": "quarry_world_floor"
+    },
+    {
+      "address": 5495136512,
+      "original": "4883ec680f29742450",
+      "symbol": "quarry_local_floor"
+    },
+    {
+      "symbol": "quarry_render_wheel_radius",
+      "address": 5440415256,
+      "original": "f3440f105074"
     }
   ],
   "symbols": {
@@ -156,14 +191,24 @@
     "quarry_platform_stable_height_return": 5495179673,
     "quarry_actuator_stock": 5435192882,
     "quarry_actuator_publish": 5435196130,
-    "quarry_reverse_lamp_state_continue": 5431610568
+    "quarry_reverse_lamp_state_continue": 5431610568,
+    "quarry_turn_vehicle_next": 5489822413,
+    "quarry_turn_trailer_next": 5495174328,
+    "quarry_wheel_roll_return": 5495178804,
+    "quarry_wheel_roll_inline_return": 5489828607,
+    "quarry_world_floor_continue": 5495196677,
+    "quarry_local_floor_continue": 5495136521,
+    "quarry_player_floor_first_after": 5490083248,
+    "quarry_player_floor_next_after": 5490083356,
+    "quarry_render_wheel_radius_return": 5440415262,
+    "quarry_player_boxes_after": 5499621698
   },
   "assets": [
     {
       "assetFile": "Quarry_Side_Dump.glb",
       "sourcePath": "Quarry_Side_Dump.glb",
       "assetPath": "models/quarry-side-dump.glb",
-      "assetSha256": "779948af1027f38c5c501d8b414357c934160a586b1b6241c5822e5dff38dfa7"
+      "assetSha256": "265475cf98a5dec6e21787885e9f220c47735dbc34e1925e115837fb0fa5d7a6"
     }
   ]
 }

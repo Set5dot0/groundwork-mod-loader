@@ -1,0 +1,14 @@
+#ifndef DEALER_THUMBNAILS_H
+#define DEALER_THUMBNAILS_H
+
+/* These offsets belong to the verified 0.1.4.8 Windows UI render code. */
+#define THUMBNAIL_ASSET_OFFSET 0x94
+#define THUMBNAIL_UUID_PREFIX 0x526cab68
+#define THUMBNAIL_IMAGE_COMPONENT_HANDLE 0x20
+#define THUMBNAIL_IMAGE_COMPONENT_COLOR 0x38
+#define THUMBNAIL_EXTRACTED_COLOR 0x4c
+#define THUMBNAIL_RED_BASE 0x3f7ffcf0
+#define THUMBNAIL_GREEN 0x3f7ffde8
+#define THUMBNAIL_BLUE 0x3f7ffb71
+
+#endif

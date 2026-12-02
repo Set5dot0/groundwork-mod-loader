@@ -21,14 +21,14 @@
 .endm
 
 # Stock reached this branch after verifying a platform part has 23 name bytes.
-# Pass only Quarry_Hydraulic_Part_A through _H to the dedicated pose calculation.
+# Apply the dedicated pose to the hydraulic parts and the side sliding hatch.
 quarry_actuator_pose:
     mov rcx, qword ptr [rsp + 0x60]
     pushfq
     push rax
     movabs rax, 0x485f797272617551  # Quarry_H
     cmp qword ptr [rcx], rax
-    jne .Lordinary_part
+    jne .Lcheck_hatch
     movabs rax, 0x63696c7561726479  # ydraulic
     cmp qword ptr [rcx + 8], rax
     jne .Lordinary_part
@@ -40,7 +40,24 @@ quarry_actuator_pose:
     sub eax, 'A'
     cmp eax, 7
     ja .Lordinary_part
+    jmp .Lresolve_pose
 
+.Lcheck_hatch:
+    movabs rax, 0x535f797272617551  # Quarry_S
+    cmp qword ptr [rcx], rax
+    jne .Lordinary_part
+    movabs rax, 0x64696c535f656469  # ide_Slid
+    cmp qword ptr [rcx + 8], rax
+    jne .Lordinary_part
+    cmp dword ptr [rcx + 16], 0x61485f65  # e_Ha
+    jne .Lordinary_part
+    cmp word ptr [rcx + 20], 0x6374  # tc
+    jne .Lordinary_part
+    cmp byte ptr [rcx + 22], 'h'
+    jne .Lordinary_part
+    mov eax, 8
+
+.Lresolve_pose:
     push rcx
     push rdx
     push r8

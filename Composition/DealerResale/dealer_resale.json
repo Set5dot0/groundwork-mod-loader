@@ -1,0 +1,37 @@
+{
+  "hooks": [
+    {
+      "address": 5448716282,
+      "original": "41388616060000",
+      "symbol": "dealer_resale_match_owned",
+      "transfer": "jump"
+    },
+    {
+      "address": 5448655736,
+      "original": "0fb6840816060000",
+      "symbol": "dealer_resale_find_price",
+      "transfer": "jump"
+    },
+    {
+      "address": 5448656036,
+      "original": "e8e761c302",
+      "symbol": "dealer_resale_receipt_name",
+      "transfer": "call"
+    },
+    {
+      "address": 5447445457,
+      "original": "0fb6c3c1e003",
+      "symbol": "dealer_resale_ledger_name",
+      "transfer": "jump"
+    }
+  ],
+  "symbols": {
+    "dealer_resale_match_resume": 5448716289,
+    "dealer_resale_price_resume": 5448655744,
+    "dealer_resale_custom_price": 5448655769,
+    "dealer_resale_stock_name": 5495015056,
+    "dealer_resale_ledger_return": 5448655971,
+    "dealer_resale_ledger_resume": 5447445463,
+    "dealer_resale_ledger_label": 5447446011
+  }
+}

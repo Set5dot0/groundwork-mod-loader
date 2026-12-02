@@ -50,7 +50,25 @@ select_constant upper_sweep, movss, xmm0, dword, compression, compression
 select_constant full_extension, movss, xmm13, dword, extension, extension
 select_constant lower_pair, movsd, xmm4, qword, lower_pair, lower_pair
 select_constant upper_pair, movsd, xmm2, qword, upper_pair, upper_pair
-select_constant speed_damping, lea, rax, byte, high_damping, high_damping
+
+# Native code has combined gravitational preload and spring force in XMM14.
+# Add rear preload here so the native damping mass and wheel travel stay intact.
+.global coupe_suspension_speed_damping
+coupe_suspension_speed_damping:
+    pushfq
+    cmp byte ptr [rsp+0xcc8], 1
+    jne .Lstock_damping
+    cmp r12, 2
+    jb .Lcoupe_damping
+    addss xmm14, dword ptr [rip+.Lrear_ride_height_preload]
+.Lcoupe_damping:
+    lea rax, [rip+.Lhigh_damping]
+    popfq
+    jmp suspension_after_speed_damping
+.Lstock_damping:
+    lea rax, [rip+suspension_stock_high_damping]
+    popfq
+    jmp suspension_after_speed_damping
 
 # Select the native support calculation's axle inputs. The weight share and
 # gravitational preload retain native static equilibrium at the stock chassis
@@ -90,16 +108,18 @@ coupe_suspension_axle:
 .Lquarters:           .float -0.0475, 0.0015
 .Llower_pair:         .float -8.0, -0.072
 .Lupper_pair:         .float 8.0, 0.026
-.Lfront_spring:       .float 80000.0
-.Lrear_spring:        .float 92000.0
+.Lfront_spring:       .float 101200.0
+.Lrear_spring:        .float 116380.0
 .Lfront_damping:      .float 0.68
 .Lrear_damping:       .float 0.72
 .Lhigh_damping:       .float 0.82, 0.87
 .Lfront_bump_start:   .float 0.011
 .Lrear_bump_start:    .float 0.013
-.Lfront_progression:  .float 75000.0
-.Lrear_progression:   .float 86000.0
-.Lfront_fast_rate:    .float 112000.0
-.Lrear_fast_rate:     .float 125000.0
+.Lfront_progression:  .float 94875.0
+.Lrear_progression:   .float 108790.0
+.Lfront_fast_rate:    .float 141680.0
+.Lrear_fast_rate:     .float 158125.0
+# 20 mm at the rear spring's linear rate closes the modeled fender-gap difference.
+.Lrear_ride_height_preload: .float 2327.6
 
 .section .note.GNU-stack,"",@progbits

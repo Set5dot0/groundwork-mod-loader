@@ -1,7 +1,7 @@
 # Combined profile source
 
-The profile builder composes Railway Shuttle v0.2.11, Paydirt Slots v0.1.7,
-Orange Lambo v0.1.13, Ready-Set-Gas Semi v0.3.6 and Quarry Side Dump v0.1.8
+The profile builder composes Railway Shuttle v0.2.11, Paydirt Slots v0.1.17,
+Orange Lambo v0.1.27, Ready-Set-Gas Semi v0.3.18 and Quarry Side Dump v0.1.22
 for Groundwork Simulator 0.1.4.8.
 It checks the hash of the base executable and each embedded model, checks
 the original bytes at each hook and generates a reversible delta. Each delta
@@ -37,16 +37,17 @@ use another filesystem or `--railway-assets /path/to/extracted/railway` to
 reuse existing model files after verification. The automatic Railway Sound
 builder reads the `--symbols` output for new Railway combinations.
 
+DealerResale matches saved Orange Lambo and Paydirt identities to their showroom rows for the normal sale flow.
+
 The single-product profiles come from the original mod packages.
 The `dealer` and `vehicles` sources implement shared shop entries,
 purchases, delivery, and two products using distinct save identities.
-The shared reader resolves all model paths. When Paydirt Slots and Orange Lambo are enabled together, their hitch visuals share one native entry point. The tanker module supplies its
+The shared reader resolves all model paths. The Lambo exhaust and caliper modules run whenever a profile includes Orange Lambo. When Paydirt Slots and Orange Lambo are enabled together, their hitch visuals share one native entry point. The tanker module supplies its
 capacity, semi-trailer rig, fifth-wheel and fuel quote changes. Railway
 reserves Shift+F6 and Shift+F7 for Paydirt's panel in combined builds.
 
 For Quarry Side Dump, copy the `Composition/SideDump` source folder to a
-build directory. Extract `Quarry_Side_Dump.glb` and
-`Quarry_Side_Dump_Store_Card.png` from `Mods/sidedump.zip` beside the
+build directory. Extract `Quarry_Side_Dump.glb` from `Mods/sidedump.zip` beside the
 module JSON files. Pass the modules in this order.
 
 1. `--dump-module /path/to/SideDump/quarry_rig.json`
@@ -61,7 +62,7 @@ Append `-dump` to a combination to include Quarry Side Dump. Use
 
 With both distinct trailers selected, the builder uses `SharedTrailers/`
 for the native delivery and rendering entry points shared by both mods.
-Single-trailer profiles use the individual module hooks.
+Single-trailer profiles use the individual module hooks. Both trailers use the player collision source in `SharedTrailers/collision/`.
 
 Reconstruct and verify the output hashes without writing game files.
 
@@ -76,7 +77,7 @@ python3 -B verify_profile_deltas.py \
   profiles/*.json
 ```
 
-The shared dealer artwork loads the thumbnails bundled with each selected product. Use `--profile slots`, `--profile coupe`, `--profile tanker` or `--profile dump` for the single-product profiles.
+DealerThumbnails draws the bundled mod artwork through the game’s native UI geometry in the list and details pane. Each profile includes thumbnails for its enabled products. Use `--profile slots`, `--profile coupe`, `--profile tanker` or `--profile dump` for the single-product profiles.
 
 The shared Machine Transport preview source is in `Transport/`.
 Each profile includes the identity matchers for its enabled vehicle mods.

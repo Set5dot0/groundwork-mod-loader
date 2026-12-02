@@ -16,14 +16,14 @@
       "original": "e81dc8c502"
     },
     {
-      "address": 5448720016,
+      "address": 5448720656,
       "symbol": "coupe_detail_header",
-      "original": "488d0d21c25605"
+      "original": "660f6f0548161c05"
     },
     {
-      "address": 5448723822,
+      "address": 5448724400,
       "symbol": "coupe_detail_label",
-      "original": "488d0d43b35605"
+      "original": "660f6f05a8071c05"
     },
     {
       "address": 5448732310,
@@ -95,11 +95,6 @@
     "coupe_showroom_card_continue": 5448498803,
     "coupe_machine_display_name": 5495015056,
     "coupe_showroom_reserve": 5524257088,
-    "coupe_stock_dealer_names": 5538291896,
-    "coupe_detail_header_stock": 5448720023,
-    "coupe_detail_header_custom": 5448720656,
-    "coupe_detail_label_stock": 5448723829,
-    "coupe_detail_label_custom": 5448724400,
     "coupe_showroom_hire_continue": 5448732316,
     "coupe_buy_button_resume": 5448733341,
     "coupe_buy_action_equal": 5419670304,
@@ -119,7 +114,10 @@
     "stock_purchase_key": 5448657200,
     "coupe_native_deliver_vehicle": 5489497472,
     "coupe_native_runtime_formatter": 5369201984,
-    "coupe_delivery_dispatch_resume": 5491427937
+    "coupe_delivery_dispatch_resume": 5491427937,
+    "coupe_detail_header_resume": 5448720664,
+    "coupe_detail_label_resume": 5448724408,
+    "coupe_detail_stock_style": 5534447456
   },
   "sources": [
     "dealer.S",

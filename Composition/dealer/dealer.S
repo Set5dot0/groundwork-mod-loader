@@ -86,35 +86,35 @@ coupe_showroom_append_hook:
 DEALER_NAME coupe_showroom_name_debug, coupe_showroom_debug_continue
 DEALER_NAME coupe_showroom_name_card, coupe_showroom_card_continue
 
-.macro DEALER_LABEL entry, stock_continuation, custom_continuation
+# The native dealer draws these two text slices at a shared tail.  Match the
+# actual product key so copied dealer rows get the same name as catalog rows.
+.macro DEALER_LABEL entry, continuation
 .global \entry
 \entry:
     pushfq
-    lea rcx, [rip + coupe_showroom_row]
-    cmp qword ptr [rbp + 0x7a8], rcx
+    push rax
+    mov rax, qword ptr [rbp + 0x7a8]
+    test rax, rax
+    je .Lfinish_label_\@
+    cmp word ptr [rax + 0x34], COUPE_CODE
     je .Lcoupe_label_\@
-    lea rcx, [rip + paydirt_showroom_row]
-    cmp qword ptr [rbp + 0x7a8], rcx
-    je .Lpaydirt_label_\@
-    popfq
-    lea rcx, [rip + coupe_stock_dealer_names]
-    jmp \stock_continuation
-.Lcoupe_label_\@:
-    popfq
-    lea r8, [rip + .Lcoupe_title]
-    mov r9d, .Lcoupe_title_end - .Lcoupe_title
-    lea rcx, [rbp + 0x340]
-    jmp \custom_continuation
-.Lpaydirt_label_\@:
-    popfq
+    cmp word ptr [rax + 0x34], PAYDIRT_CODE
+    jne .Lfinish_label_\@
     lea r8, [rip + .Lpaydirt_title]
     mov r9d, .Lpaydirt_title_end - .Lpaydirt_title
-    lea rcx, [rbp + 0x340]
-    jmp \custom_continuation
+    jmp .Lfinish_label_\@
+.Lcoupe_label_\@:
+    lea r8, [rip + .Lcoupe_title]
+    mov r9d, .Lcoupe_title_end - .Lcoupe_title
+.Lfinish_label_\@:
+    pop rax
+    popfq
+    movdqa xmm0, [rip + coupe_detail_stock_style]
+    jmp \continuation
 .endm
 
-DEALER_LABEL coupe_detail_header, coupe_detail_header_stock, coupe_detail_header_custom
-DEALER_LABEL coupe_detail_label, coupe_detail_label_stock, coupe_detail_label_custom
+DEALER_LABEL coupe_detail_header, coupe_detail_header_resume
+DEALER_LABEL coupe_detail_label, coupe_detail_label_resume
 
 .global coupe_showroom_hire_eligibility
 coupe_showroom_hire_eligibility:

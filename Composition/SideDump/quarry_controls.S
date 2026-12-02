@@ -119,6 +119,27 @@ quarry_platform_stable_height:
     popfq
     jmp quarry_platform_stable_height_return
 
+
+#include "trailer_turn.inc"
+
+# The native target has already been normalized. This site follows the
+# tanker's optional hook so either trailer can use the same towing solver.
+.macro quarry_turn name, next
+    .global \name
+\name:
+    pushfq
+    quarry_matches rsi
+    jz .Lquarry_turn_publish\@
+    limit_towed_heading rsi
+.Lquarry_turn_publish\@:
+    popfq
+    movaps xmm6, xmm0
+    movss DWORD PTR [rsi+0x1e0], xmm0
+    jmp \next
+.endm
+quarry_turn quarry_turn_vehicle, quarry_turn_vehicle_next
+quarry_turn quarry_turn_trailer, quarry_turn_trailer_next
+
 .section .rodata,"a",@progbits
 .p2align 2
 .Ltransport_progress:

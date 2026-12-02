@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "quarry_capacity.h"
+
 #define WIN __attribute__((ms_abi, visibility("hidden")))
 
 typedef struct {
@@ -41,7 +43,7 @@ WIN const DealerRow *quarry_store_descriptor(void) {
     if (__atomic_compare_exchange_n(&row_state, &empty, 1, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
         static const char category[] = "SIDE DUMP TRAILER";
         static const char description[] =
-            "22 m\xc2\xb3 semi trailer. Set the parking brake before tipping the bed to the left.";
+            QUARRY_BED_CAPACITY_LABEL " semi trailer. Set the parking brake before tipping the bed to the left.";
         quarry_store_row = (DealerRow){
             .class_name = category,
             .class_name_length = sizeof category - 1,

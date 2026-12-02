@@ -1,14 +1,18 @@
 {
   "sources": ["quarry_capture.c", "quarry_capture.S"],
   "hooks": [
+    {"symbol": "quarry_capture_capacity", "address": 5488365713, "original": "0fb6c9f3410f101488"},
     {"symbol": "quarry_capture_candidate", "address": 5490458071, "original": "e85411e0ff", "transfer": "call"},
     {"symbol": "quarry_capture_candidate", "address": 5490458351, "original": "e83c10e0ff", "transfer": "call"},
     {"symbol": "quarry_capture_axes", "address": 5490470623, "original": "498b9424502e0000"},
     {"symbol": "quarry_capture_material", "address": 5490477831, "original": "498b9424502e0000"},
     {"symbol": "quarry_capture_report", "address": 5490479046, "original": "4939de0f8431040000"},
-    {"symbol": "quarry_capture_state", "address": 5490480173, "original": "498b9424502e0000"}
+    {"symbol": "quarry_capture_state", "address": 5490480173, "original": "498b9424502e0000"},
+    {"symbol": "quarry_restore_remap_bed", "address": 5495299431, "original": "4939f80f8330feffff"},
+    {"symbol": "quarry_restore_sanitize_bed", "address": 5495301962, "original": "4839f273e1"}
   ],
   "symbols": {
+    "quarry_capture_capacity_resume": 5488365722,
     "quarry_capture_bed_at": 5495300784,
     "quarry_capture_native_candidate": 5488365360,
     "quarry_capture_stock_axes": 5490470631,
@@ -18,6 +22,12 @@
     "quarry_capture_stock_report": 5490479055,
     "quarry_capture_finish_report": 5490480128,
     "quarry_capture_stock_state": 5490480181,
-    "quarry_capture_finish_state": 5490477731
+    "quarry_capture_finish_state": 5490477731,
+    "quarry_restore_remap_stock": 5495299440,
+    "quarry_restore_remap_next": 5495298976,
+    "quarry_restore_remap_clone": 5495299480,
+    "quarry_restore_sanitize_stock": 5495301967,
+    "quarry_restore_sanitize_remove": 5495301936,
+    "quarry_restore_sanitize_keep": 5495301997
   }
 }

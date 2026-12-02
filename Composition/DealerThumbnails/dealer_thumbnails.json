@@ -1,0 +1,58 @@
+{
+  "sources": [
+    "dealer_thumbnails.S",
+    "dealer_thumbnails.c",
+    "dealer_titles.S"
+  ],
+  "hooks": [
+    {
+      "address": 5448728611,
+      "symbol": "dealer_thumbnail_detail_hook",
+      "original": "4c8b95b0070000"
+    },
+    {
+      "address": 5412026640,
+      "symbol": "dealer_thumbnail_flags_hook",
+      "original": "48ffc683cb01"
+    },
+    {
+      "address": 5448498230,
+      "symbol": "dealer_thumbnail_card_image_hook",
+      "original": "c7850406000002000000"
+    },
+    {
+      "address": 5448730323,
+      "symbol": "dealer_thumbnail_detail_image_hook",
+      "original": "e986fbffff"
+    },
+    {
+      "address": 5412058597,
+      "symbol": "dealer_thumbnail_extract_hook",
+      "original": "49ffc24c895110"
+    },
+    {
+      "address": 5448742966,
+      "symbol": "dealer_refresh_title",
+      "original": "e875ae2804",
+      "transfer": "call"
+    },
+    {
+      "address": 5448729682,
+      "symbol": "dealer_thumbnail_detail_existing_hook",
+      "original": "807a200048899580070000"
+    }
+  ],
+  "symbols": {
+    "dealer_thumbnail_detail_continue": 5448728618,
+    "dealer_thumbnail_flags_continue": 5412026646,
+    "dealer_thumbnail_detail_uuid": 5448728999,
+    "dealer_thumbnail_game_alloc": 5518517936,
+    "dealer_thumbnail_process_heap": 5528067072,
+    "dealer_thumbnail_heap_realloc": 5528066952,
+    "dealer_thumbnail_card_image_continue": 5448498240,
+    "dealer_thumbnail_detail_image_continue": 5448729182,
+    "dealer_thumbnail_extract_continue": 5412058604,
+    "dealer_title_allocate": 5518517936,
+    "dealer_thumbnail_detail_existing_continue": 5448729693
+  }
+}
