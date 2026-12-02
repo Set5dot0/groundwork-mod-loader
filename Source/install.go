@@ -15,6 +15,8 @@ const installDirName = ".groundwork-mod-launcher"
 const (
 	legacySilverpineMapName = "assets/maps/Silverpine_Reach_v2.4.groundwork-simulator-map"
 	legacySilverpineMapHash = "5dedddec09f1ccd10412ef7b2535df5aba9e5a3239dc3bc31cab4dd9c9e48e9a"
+	silverpineMapName       = "assets/maps/Silverpine_Reach_v2.6.groundwork-simulator-map"
+	silverpineMapHash       = "6cb21466d1d99c33c3ebb30179cad97c4037d07f007c89c225ec6a4c47895022"
 )
 
 type fileChange struct {
@@ -74,6 +76,13 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 	ownership, beforeOwnership, err := install.loadOwnership()
 	if err != nil {
 		return nil, err
+	}
+	if owned := ownership.Owned[silverpineMapName]; owned != "" {
+		// Withdraw the released map only when the launcher installed this copy.
+		if existing, err := currentHash(install.destination(silverpineMapName)); err == nil && existing == silverpineMapHash && owned == existing {
+			changes = append(changes, fileChange{Name: silverpineMapName, Before: existing})
+		}
+		delete(ownership.Owned, silverpineMapName)
 	}
 	standalone := map[string]standaloneCompanions{
 		coupeID: install.standaloneCompanions(coupeID, "Orange_Road_Coupe/", "SetAName.OrangeRoadCoupe.Campaign"),
@@ -200,7 +209,7 @@ func (install installation) validChange(change fileChange) bool {
 	if change.Name == "game.exe" {
 		return install.catalog.knows(change.Before) && install.catalog.knows(change.After)
 	}
-	if change.Name == railwayMainMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
+	if change.Name == railwayMainMapName || change.Name == silverpineMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
 	}
 	// Older launchers could include this map in an interrupted transaction.

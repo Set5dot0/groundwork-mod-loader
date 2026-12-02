@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.54"
+const launcherVersion = "0.2.55"
 
 type Mod struct {
 	ID          string
@@ -59,7 +59,6 @@ func OpenLauncher() (*Launcher, error) {
 		Mods: []Mod{
 			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.4", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
-			{ID: silverID, Name: "Silverpine Reach", Version: "2.6", Description: "Explore the old survey trail, with smoother slopes and rutted roads.", Requires: []string{menuID}, Available: true},
 			{ID: railID, Name: "Railway Shuttle (WIP)", Version: "0.2.11", Description: "Drive No. 17 on the loading loop or quarry tracks with automatic steam audio.", Requires: []string{menuID}, Available: true},
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.17", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
 			{ID: coupeID, Name: "Orange Lambo", Version: "0.1.27", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
@@ -69,7 +68,7 @@ func OpenLauncher() (*Launcher, error) {
 	}
 	var settings launcherSettings
 	if err := readJSON(launcher.settingsPath, &settings); err == nil {
-		launcher.Selected = settings.Selected
+		launcher.Selected = slices.DeleteFunc(settings.Selected, func(id string) bool { return id == silverID })
 		if dir, err := validGameDir(settings.GameDir); err == nil {
 			launcher.GameDir = dir
 		}

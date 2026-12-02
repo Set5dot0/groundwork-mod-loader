@@ -504,17 +504,13 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.registerQuarryRecovery(); err != nil {
 		return modCatalog{}, err
 	}
-	packagedMaps := []struct{ modID, name, hash string }{
-		{titanID, "Titan_Canyon_v0.36.groundwork-simulator-map", "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"},
-		{silverID, "Silverpine_Reach_v2.6.groundwork-simulator-map", "6cb21466d1d99c33c3ebb30179cad97c4037d07f007c89c225ec6a4c47895022"},
+	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"
+	const titanMapHash = "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"
+	titanMap, err := os.ReadFile(filepath.Join(dir, titanMapName))
+	if err != nil {
+		return modCatalog{}, err
 	}
-	for _, item := range packagedMaps {
-		data, err := os.ReadFile(filepath.Join(dir, item.name))
-		if err != nil {
-			return modCatalog{}, err
-		}
-		catalog.files = append(catalog.files, managedFile{item.modID, "assets/maps/" + item.name, item.hash, data})
-	}
+	catalog.files = append(catalog.files, managedFile{titanID, "assets/maps/" + titanMapName, titanMapHash, titanMap})
 	railMaps := []struct{ name, hash string }{
 		{"Flat_Railway_No_17_Freight.groundwork-simulator-map", "9978c1cce529f2ea735de74e255706dd542987495e7adb68753d1439b97ee827"},
 		{"Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map", "ccaa5fd888afb4354a50456a99ed64133a26506bd63eee894e3db8ff019777d6"},
@@ -716,7 +712,7 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 
 func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 	key := profile{
-		menu:    slices.Contains(selected, menuID) || slices.Contains(selected, titanID) || slices.Contains(selected, silverID),
+		menu:    slices.Contains(selected, menuID) || slices.Contains(selected, titanID),
 		railway: slices.Contains(selected, railID),
 		slots:   slices.Contains(selected, slotsID),
 		coupe:   slices.Contains(selected, coupeID),

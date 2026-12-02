@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.54
+# Groundwork Mod Launcher v0.2.55
 
 A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.54 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.54/Groundwork_Mod_Launcher_v0.2.54.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.54)
+[Download the full v0.2.55 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.55/Groundwork_Mod_Launcher_v0.2.55.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.55)
 
 The Machine Dealer shows sharper artwork for Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump. The dealer refresh keeps the selected mod’s title and the font renderer keeps sampling its text textures.
 
@@ -23,21 +23,20 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 | --- | --- | --- |
 | Menu Map Selector | v0.3.4 | Custom maps in **New Game** |
 | Titan Canyon | v0.36 | **New Game**, Titan Canyon |
-| Silverpine Reach | v2.6 | **New Game**, Silverpine Reach v2.6 — The Old Survey Trail |
 | Railway Shuttle (WIP) | v0.2.11 | **New Game**, MAIN MAP v2 – Perimeter Railway (Loading Stops) or one of the two quarry maps |
 | Paydirt Slots | v0.1.17 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
 | Orange Lambo | v0.1.27 | **Machine Dealer**, Orange Lambo, €1,000,000 |
 | Ready-Set-Gas Semi | v0.3.18 | **Machine Dealer**, Ready-Set-Gas Semi, €35,000 |
 | Quarry Side Dump | v0.1.22 | **Machine Dealer**, Quarry Side Dump, €34,000 |
 
-The eight mods can run together. Titan Canyon, Silverpine Reach, and Railway Shuttle enable Menu Map Selector automatically.
+The seven mods can run together. Titan Canyon and Railway Shuttle enable Menu Map Selector automatically.
 
-## What’s in v0.2.54
+## What’s in v0.2.55
 
 The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
 
 - **Menu Map Selector.** The standalone installer can restore from the launcher’s verified stock backup. Existing saves use the map’s installed filename.
-- **Silverpine Reach.** The launcher installs only v2.6. The four former gravel pads have rounded slopes and blended grass and rock. Three road stretches have muddy ruts and washouts. The fuel and delivery bays remain level.
+- **Silverpine Reach.** The map is temporarily unavailable in the launcher.
 - **Paydirt Slots.** Bet €500, €2,500, or €5,000. Aim at the cabinet to see **Play Slots**, then press **E**. The hitbox follows the cabinet. Press **E** once to exit and step back in front of the machine. With a custom keyboard binding, use **Enter Machine**. The standalone installer preserves files shared with the launcher.
 - **Dealer and Machine Transport.** Orange Lambo, Paydirt Slots, Ready-Set-Gas Semi, and Quarry Side Dump have separate listings, names, and thumbnails. Machine Transport uses their own placement previews.
 - **Orange Lambo.** The dealer price is €1,000,000 and the listed weight is 1,950 kg. Stronger service braking targets a 25% reduction in stopping time from the same speed. The lights line up with the lamp housings. All four calipers follow suspension travel. The front calipers also follow steering, and the rotors spin independently. Closed mesh surfaces cover visible gaps in the rear vents and around the taillights. Aim at the car for **Enter Lambo**. The refueling prompt calls the car **Lambo**. Rear preload targets about 20 mm more ride height at rest. Front and rear spring rates are 15% higher than in the previous version. It has tinted windows, seats lowered by 75 mm, and a 120 km/h forward speed limit. Exhaust smoke starts at the tailpipes. The V10 sound follows throttle and speed.
@@ -59,7 +58,7 @@ Purchased Paydirt Slot Machines and Orange Lambos can be sold from their Machine
 
 ## Existing saves
 
-Silverpine Reach saves made on v2.4 still use that map file. The launcher leaves existing v2.4 copies in the game folder for those saves. Choose v2.6 under **New Game** for the updated terrain.
+Silverpine Reach saves still need the map they were created with. Applying v0.2.55 removes v2.6 copies installed by the launcher and preserves saved games and manually installed maps.
 
 The launcher keeps existing verified Loading Stops maps available to their saves and can build the route from either supported revision of MAIN MAP v2. Its two quarry maps are also available.
 
@@ -76,6 +75,6 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the extracted v0.2.54 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the extracted v0.2.55 ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
 
 Model Spawner v0.3 and Sandbox Controls v0.1 are included in `Extras/Legacy` with their original instructions for supported 0.1.3.3 builds.
