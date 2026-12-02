@@ -52,11 +52,6 @@ The tanker and side dump check the player’s path against their body hitboxes w
 
 When towing either trailer through a sharp turn, the hitch now spreads large heading corrections across several physics steps. The landing feet on both semi-trailers extend to wheel level when parked and retract when hitched.
 
-## Testing sharp turns
-
-Hitch each trailer, start with an open area, and turn sharply in both directions. Repeat in reverse. Watch for the trailer sticking and then snapping to a new position. This behavior still needs an in-game check.
-
-Purchased Paydirt Slot Machines and Orange Lambos can be sold from their Machine Dealer entries. The dealer applies its usual depreciation to each mod’s listed price.
 
 ## Existing saves
 
