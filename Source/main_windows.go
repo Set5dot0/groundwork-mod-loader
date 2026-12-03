@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"runtime"
@@ -158,6 +159,7 @@ type launcherWindow struct {
 type launcherResult struct {
 	message string
 	err     error
+	warning error
 }
 
 func main() {
@@ -576,39 +578,51 @@ func (window *launcherWindow) startAction(action int) {
 func (window *launcherWindow) runAction(action int, path string, selected []string) launcherResult {
 	if action == idSaveEditor {
 		if err := window.launcher.OpenSaveEditor(); err != nil {
-			return launcherResult{"Could not open the save editor.", err}
+			return launcherResult{message: "Could not open the save editor.", err: err}
 		}
 		return launcherResult{message: "Save editor launch requested."}
 	}
 	if !strings.EqualFold(filepath.Clean(path), filepath.Clean(window.launcher.GameDir)) || window.launcher.GameDir == "" {
 		if err := window.launcher.SetGameDir(path); err != nil {
-			return launcherResult{"Could not use this game folder.", err}
+			return launcherResult{message: "Could not use this game folder.", err: err}
 		}
 	}
 	if action == idVanilla {
 		if err := window.launcher.PlayVanilla(); err != nil {
-			return launcherResult{"Could not launch in vanilla mode.", err}
+			return launcherResult{message: "Could not launch in vanilla mode.", err: err}
 		}
 		return launcherResult{message: "Vanilla launch requested."}
 	}
-	if err := window.launcher.Apply(selected); err != nil {
-		return launcherResult{"Could not apply the mod selection.", err}
+	if action == idPlay {
+		outcome, err := window.launcher.playSelection(selected, true)
+		if err != nil && !outcome.applied {
+			return launcherResult{message: "Could not apply the mod selection.", err: err}
+		}
+		if err != nil {
+			return launcherResult{message: "Mods applied. The game could not be launched.", err: err, warning: outcome.preferences}
+		}
+		if outcome.sound != nil {
+			err = fmt.Errorf("Railway Sound could not start: %w", outcome.sound)
+		}
+		return launcherResult{message: "Mods applied. Groundwork launch requested.", err: err, warning: outcome.preferences}
+	}
+	var settingsWarning *selectionSaveError
+	if err := window.launcher.Apply(selected); err != nil && !errors.As(err, &settingsWarning) {
+		return launcherResult{message: "Could not apply the mod selection.", err: err}
+	}
+	var warning error
+	if settingsWarning != nil {
+		warning = settingsWarning
 	}
 	soundErr := window.launcher.startRailwaySoundWatcher()
 	status := "Mod selection applied."
 	if slices.Contains(selected, railID) {
 		status = "Earthwork terrain v" + launcherVersion + " applied."
 	}
-	if action == idPlay {
-		if err := window.launcher.Play(); err != nil {
-			return launcherResult{"Mods applied. The game could not be launched.", err}
-		}
-		status = "Mods applied. Groundwork launch requested."
-	}
 	if soundErr != nil {
-		return launcherResult{message: status, err: fmt.Errorf("Railway Sound could not start: %w", soundErr)}
+		return launcherResult{message: status, err: fmt.Errorf("Railway Sound could not start: %w", soundErr), warning: warning}
 	}
-	return launcherResult{message: status}
+	return launcherResult{message: status, warning: warning}
 }
 
 func (window *launcherWindow) finishAction(result launcherResult) {
@@ -616,6 +630,9 @@ func (window *launcherWindow) finishAction(result launcherResult) {
 	window.showStatus(result.message, result.err != nil)
 	if result.err != nil {
 		showLauncherError(window.window, result.err)
+	}
+	if result.warning != nil {
+		showLauncherMessage(window.window, result.warning, 0x30)
 	}
 }
 
@@ -654,9 +671,13 @@ func controlText(control uintptr) string {
 }
 
 func showLauncherError(window uintptr, err error) {
+	showLauncherMessage(window, err, 0x10)
+}
+
+func showLauncherMessage(window uintptr, err error, icon uintptr) {
 	message := utf16Pointer(err.Error())
 	title := utf16Pointer("Groundwork Mod Launcher")
-	procMessageBox.Call(window, uintptr(unsafe.Pointer(message)), uintptr(unsafe.Pointer(title)), 0x10)
+	procMessageBox.Call(window, uintptr(unsafe.Pointer(message)), uintptr(unsafe.Pointer(title)), icon)
 	runtime.KeepAlive(message)
 	runtime.KeepAlive(title)
 }

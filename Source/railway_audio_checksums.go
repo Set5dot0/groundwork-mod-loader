@@ -1,13 +1,15 @@
 package main
 
 const (
+	launcherV0277RailwayAudioWorkerSHA = "d7f4fb66aacb5ed4f4fc141c53928e26d814f25469b48f74c832ab9578a7be44"
+	launcherV0277RailwayAudioConfigSHA = "669938a84c5223e9b57f10ee3522496297248bee54181f14c0ff69bce83e4048"
 	launcherV0268RailwayAudioWorkerSHA = "85323c947038eba5d0bb8781e3e78952e8c524816403c09e6c902dfeec88b969"
 	launcherV0265RailwaySteamIdleSHA   = "410e0922ca3ac9d45eedbe0fde632c93cea4c12f87dbffffc4ea0f55604c8a88"
 	launcherV0258RailwayAudioWorkerSHA = "4e3786100778d0f83702eef267c9baab09541634cb2a2789254ceca7690710d2"
 	launcherV0259RailwayAudioWorkerSHA = "7382b1667af7f0db9d9850a59d96bfe910bef06144a3821cd2158794c980aee7"
 	launcherV0260RailwayAudioWorkerSHA = "b0268d6fd113a8ddcb49f0c85711638584ce0474078b8c8c0a989d76506a9843"
-	railwayAudioWorkerSHA256           = "d7f4fb66aacb5ed4f4fc141c53928e26d814f25469b48f74c832ab9578a7be44"
-	railwayAudioManifestSHA256         = "758537290132ac4e77e1ce71d43c1b7b8c3c711be1d543c531ed3ec04cd7a48d"
+	railwayAudioWorkerSHA256           = "aca74426640d40ecc92a294e830de5d16e9f59c763303a52cc3646260b3aa2c7"
+	railwayAudioManifestSHA256         = "d1c03c35527fcc9720718c22c313c60978a583fe28fe80ca2b1aca0bdcb08478"
 	launcherV0256RailwayAudioWorkerSHA = "7df7007e1eb0b2bec72742a9b5595b1b51eed51fd58bf3362af7a66fed0c6fff"
 )
 

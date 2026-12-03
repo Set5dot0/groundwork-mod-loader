@@ -1,4 +1,7 @@
-GROUNDWORK MOD LAUNCHER v0.2.77
+GROUNDWORK MOD LAUNCHER v0.2.79
+
+Download the complete v0.2.79 release ZIP at
+https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.79
 
 SetAName | Groundwork Simulator 0.1.4.10 | Windows x64 | Single-player
 
@@ -24,7 +27,7 @@ INSTALL AND PLAY
 
 Play Vanilla restores the verified stock game.exe, removes the managed
 mod files, and starts the game.
-Open Save Editor launches the bundled Groundwork Save Editor v0.1.0.
+Open Save Editor launches the bundled Groundwork Save Editor v0.1.2.
 Clear earlier --map or --no-menu launch options in Steam before playing.
 Later game executables need matching patches.
 If Steam updated the game while mods were installed, point this launcher
@@ -142,3 +145,12 @@ ASSET USE
 See ASSET_LICENSE.txt for SetAName's original mod assets. You may install
 and play. Ask SetAName for permission before reuploading or reusing the
 covered assets. Third-party material follows its existing licenses.
+
+
+WHAT CHANGED IN 0.2.78
+
+Improved recovery after Steam Verify, interrupted changes, and a damaged game backup. Railway Shuttle is unavailable if its sound helper is missing or damaged. Other mods and Play Vanilla remain available. Invalid optional Railway Sound samples fall back to bundled audio behavior. The Save Editor shows player coordinates before large machine lists and can export a verified earlier commit from affected saves. Updated Lambo lighting normals, Paydirt cabinet mesh, and the visible middle driver on No. 17.
+
+CHANGES IN V0.2.79
+
+Fixed a timing issue that could overwrite a Steam replacement of game.exe during Apply. The launcher checks the executable again when starting Groundwork. The standalone installers clear stale launcher ownership after Steam Verify. The Save Editor can recover a verified earlier save point when recent world data is damaged. Use the current Ready-Set-Gas Remove command when switching between standalone and launcher installs.

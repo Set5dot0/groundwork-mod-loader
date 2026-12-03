@@ -18,6 +18,7 @@ const (
 var (
 	kernel32          = syscall.NewLazyDLL("kernel32.dll")
 	moveFileEx        = kernel32.NewProc("MoveFileExW")
+	replaceFileW      = kernel32.NewProc("ReplaceFileW")
 	createSnapshot    = kernel32.NewProc("CreateToolhelp32Snapshot")
 	processFirst      = kernel32.NewProc("Process32FirstW")
 	processNext       = kernel32.NewProc("Process32NextW")
@@ -27,6 +28,16 @@ var (
 )
 
 func moveReplace(source, destination string) error {
+	const replaceExistingAndWriteThrough = 1 | 8
+	return moveWindowsFile(source, destination, replaceExistingAndWriteThrough)
+}
+
+func moveNoReplace(source, destination string) error {
+	const writeThrough = 8
+	return moveWindowsFile(source, destination, writeThrough)
+}
+
+func moveWindowsFile(source, destination string, flags uintptr) error {
 	from, err := syscall.UTF16PtrFromString(source)
 	if err != nil {
 		return err
@@ -35,10 +46,32 @@ func moveReplace(source, destination string) error {
 	if err != nil {
 		return err
 	}
-	const replaceExistingAndWriteThrough = 1 | 8
-	ok, _, err := moveFileEx.Call(uintptr(unsafe.Pointer(from)), uintptr(unsafe.Pointer(to)), replaceExistingAndWriteThrough)
+	ok, _, err := moveFileEx.Call(uintptr(unsafe.Pointer(from)), uintptr(unsafe.Pointer(to)), flags)
 	if ok == 0 {
 		return &os.LinkError{Op: "replace", Old: source, New: destination, Err: err}
+	}
+	return nil
+}
+
+func replaceExecutableRetaining(source, destination, displaced string) error {
+	replacement, err := syscall.UTF16PtrFromString(source)
+	if err != nil {
+		return err
+	}
+	target, err := syscall.UTF16PtrFromString(destination)
+	if err != nil {
+		return err
+	}
+	backup, err := syscall.UTF16PtrFromString(displaced)
+	if err != nil {
+		return err
+	}
+	ok, _, callErr := replaceFileW.Call(
+		uintptr(unsafe.Pointer(target)), uintptr(unsafe.Pointer(replacement)),
+		uintptr(unsafe.Pointer(backup)), 0, 0, 0,
+	)
+	if ok == 0 {
+		return &os.LinkError{Op: "replace with backup", Old: source, New: destination, Err: callErr}
 	}
 	return nil
 }
@@ -70,10 +103,21 @@ type processEntry struct {
 }
 
 func ensureGameClosed(dir string) error {
+	running, err := gameProcessPresent(dir, true)
+	if err != nil {
+		return err
+	}
+	if running {
+		return fmt.Errorf("close Groundwork Simulator before changing mods or launching it again")
+	}
+	return nil
+}
+
+func gameProcessPresent(dir string, unknownIsRunning bool) (bool, error) {
 	const processSnapshot = 2
 	handle, _, err := createSnapshot.Call(processSnapshot, 0)
 	if syscall.Handle(handle) == syscall.InvalidHandle {
-		return fmt.Errorf("check whether Groundwork is open: %w", err)
+		return false, fmt.Errorf("check whether Groundwork is open: %w", err)
 	}
 	defer syscall.CloseHandle(syscall.Handle(handle))
 	entry := processEntry{size: uint32(unsafe.Sizeof(processEntry{}))}
@@ -82,9 +126,9 @@ func ensureGameClosed(dir string) error {
 		ok, _, scanErr := proc.Call(handle, uintptr(unsafe.Pointer(&entry)))
 		if ok == 0 {
 			if errno, ok := scanErr.(syscall.Errno); ok && errno == 18 {
-				return nil
+				return false, nil
 			}
-			return fmt.Errorf("check whether Groundwork is open: %w", scanErr)
+			return false, fmt.Errorf("check whether Groundwork is open: %w", scanErr)
 		}
 		if !strings.EqualFold(syscall.UTF16ToString(entry.executableName[:]), "game.exe") {
 			continue
@@ -94,8 +138,14 @@ func ensureGameClosed(dir string) error {
 		if imageErr == processExited {
 			continue
 		}
-		if imageErr != nil || strings.EqualFold(filepath.Clean(image), executable) {
-			return fmt.Errorf("close Groundwork Simulator before changing mods or launching it again")
+		if imageErr != nil {
+			if unknownIsRunning {
+				return true, nil
+			}
+			continue
+		}
+		if strings.EqualFold(filepath.Clean(image), executable) {
+			return true, nil
 		}
 	}
 }

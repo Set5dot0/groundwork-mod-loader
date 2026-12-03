@@ -1,4 +1,6 @@
-# Groundwork Mod Launcher v0.2.77
+# Groundwork Mod Launcher v0.2.79
+
+Download the complete [v0.2.79 release ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.79).
 
 A portable launcher for **Groundwork Simulator 0.1.4.10 on Windows x64**. Use it to install and combine mods for single-player saves.
 
@@ -15,7 +17,7 @@ Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material F
 3. Choose the mods you want and click **Play Groundwork**. To launch from Steam, click **Apply** first. The launcher installs the selected files automatically.
 4. Start a new single-player slot for a custom map. Enable the matching map and mods before reopening a modded save.
 
-**Play Vanilla** restores the verified original `game.exe`, removes the managed mod files, and starts the game. **Open Save Editor** opens the bundled Groundwork Save Editor v0.1.0.
+**Play Vanilla** restores the verified original `game.exe`, removes the managed mod files, and starts the game. **Open Save Editor** opens the bundled Groundwork Save Editor v0.1.2.
 
 Clear earlier `--map` or `--no-menu` options in Steam before launching. If Steam updated your installation to 0.1.4.10 while mods were installed, open this launcher and click **Apply** again.
 
@@ -70,3 +72,12 @@ go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundw
 ```
 
 Keep the `Mods` and `Tools` folders from the matching release beside the executable you build.
+
+
+WHAT CHANGED IN 0.2.78
+
+Improved recovery after Steam Verify, interrupted changes, and a damaged game backup. Railway Shuttle is unavailable if its sound helper is missing or damaged. Other mods and Play Vanilla remain available. Invalid optional Railway Sound samples fall back to bundled audio behavior. The Save Editor shows player coordinates before large machine lists and can export a verified earlier commit from affected saves. Updated Lambo lighting normals, Paydirt cabinet mesh, and the visible middle driver on No. 17.
+
+## Changes in v0.2.79
+
+Fixed a timing issue that could overwrite a Steam replacement of game.exe during Apply. The launcher checks the executable again when starting Groundwork. The standalone installers clear stale launcher ownership after Steam Verify. The Save Editor can recover a verified earlier save point when recent world data is damaged. Use the current Ready-Set-Gas Remove command when switching between standalone and launcher installs.

@@ -44,8 +44,8 @@ func TestRefineInstalledEarthwork(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(changes) != 3 || changes[0].Name != previousEarthworkBackup(original.hash) || changes[1].Name != spec.name {
-				t.Fatalf("expected backup, map replacement, and ownership update: %v", len(changes))
+			if len(changes) != 4 || changes[0].Name != previousEarthworkBackup(original.hash) || changes[1].Name != spec.name {
+				t.Fatalf("expected backup, map replacement, executable check and ownership update: %v", len(changes))
 			}
 			for _, change := range changes {
 				if !install.validChange(change) {

@@ -17,6 +17,7 @@ type installOwnership struct {
 	Owned       map[string]string `json:"owned"`
 	UsesCoupe   bool              `json:"usesCoupe"`
 	UsesPaydirt bool              `json:"usesPaydirt"`
+	UsesTanker  bool              `json:"usesTanker"`
 }
 
 func managedMapPath(name string) bool {
@@ -52,6 +53,7 @@ func (state installOwnership) change(before, desired string, key profile) (fileC
 	state.GameSHA256 = desired
 	state.UsesCoupe = key.coupe
 	state.UsesPaydirt = key.slots
+	state.UsesTanker = key.tanker
 	data, err := json.MarshalIndent(state, "", "  ")
 	if err != nil {
 		return fileChange{}, err

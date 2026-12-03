@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.77"
+const launcherVersion = "0.2.79"
 
 type Mod struct {
 	ID          string
@@ -38,6 +38,16 @@ type launcherSettings struct {
 	Selected []string `json:"selected"`
 }
 
+type selectionSaveError struct {
+	err error
+}
+
+func (err *selectionSaveError) Error() string {
+	return "The mod selection was applied. The launcher could not save your preferences.\n\n" + err.err.Error()
+}
+
+func (err *selectionSaveError) Unwrap() error { return err.err }
+
 func OpenLauncher() (*Launcher, error) {
 	program, err := os.Executable()
 	if err != nil {
@@ -59,13 +69,20 @@ func OpenLauncher() (*Launcher, error) {
 		Mods: []Mod{
 			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.6", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
-			{ID: railID, Name: "Railway Shuttle (WIP)", Version: "0.2.23", Description: "Board No. 17 with E on the Earthwork perimeter railway.", Requires: []string{menuID}, Available: true},
+			{ID: railID, Name: "Railway Shuttle (WIP)", Version: "0.2.23", Description: "Board No. 17 with E on the Earthwork perimeter railway.", Requires: []string{menuID}, Available: catalog.railwayAudioWorkerErr == nil},
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.17", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},
 			{ID: coupeID, Name: "Orange Lambo", Version: "0.1.27", Description: "Buy and drive the orange sports car in a regular single-player campaign.", Available: true},
 			{ID: tankerID, Name: "Ready-Set-Gas Semi", Version: "0.3.19", Description: "Refuel from the cab beside this 25,000 L trailer.", Available: true},
 			{ID: dumpID, Name: "Quarry Side Dump", Version: "0.1.23", Description: "Haul 50 m³ from the Material Factory and tip the bed to the left.", Available: true},
 			{ID: hopperID, Name: "Quarry Hopper", Version: "0.1.5", Description: "Haul 42 m³ from the Material Factory and slide the bottom gate open while driving.", Available: true},
 		},
+	}
+	if catalog.railwayAudioWorkerErr != nil {
+		for i := range launcher.Mods {
+			if launcher.Mods[i].ID == railID {
+				launcher.Mods[i].Description = "Extract the full launcher ZIP again to restore RailwaySound.exe."
+			}
+		}
 	}
 	var settings launcherSettings
 	if err := readJSON(launcher.settingsPath, &settings); err == nil {
@@ -93,6 +110,9 @@ func validGameDir(path string) (string, error) {
 		return "", err
 	}
 	info, err := os.Stat(filepath.Join(absolute, "game.exe"))
+	if errors.Is(err, os.ErrNotExist) && pendingExecutableSwap(absolute) {
+		return absolute, nil
+	}
 	if err != nil || !info.Mode().IsRegular() {
 		return "", fmt.Errorf("game.exe was not found in %s", absolute)
 	}
@@ -123,39 +143,61 @@ func (launcher *Launcher) Apply(selected []string) error {
 	if err := launcher.apply(selected); err != nil {
 		return err
 	}
+	return launcher.rememberSelection(selected)
+}
+
+func (launcher *Launcher) rememberSelection(selected []string) error {
 	launcher.Selected = slices.Clone(selected)
 	if err := launcher.saveSettings(); err != nil {
-		return fmt.Errorf("mods were applied, but the launcher could not save your selection: %w", err)
+		return &selectionSaveError{err: err}
 	}
 	return nil
 }
 
 func (launcher *Launcher) Play() error {
-	dir, err := validGameDir(launcher.GameDir)
+	key, err := launcher.catalog.profileFor(launcher.Selected)
 	if err != nil {
 		return err
 	}
-	if err := ensureGameClosed(dir); err != nil {
-		return err
-	}
-	if steam := findSteamApp(dir); steam != "" {
-		return startGameCommand(exec.Command(steam, "-applaunch", "5306540"))
-	}
-	game := exec.Command(filepath.Join(dir, "game.exe"))
-	game.Dir = dir
-	return startGameCommand(game)
+	return launcher.withInstallation(func(install *installation) error {
+		return startVerifiedGame(install.root, install.catalog.profiles[key], nil)
+	})
 }
 
 func (launcher *Launcher) PlayVanilla() error {
-	if err := launcher.apply(nil); err != nil {
-		return err
-	}
-	return launcher.Play()
+	_, err := launcher.playSelection(nil, false)
+	return err
+}
+
+type launchOutcome struct {
+	applied     bool
+	preferences error
+	sound       error
+}
+
+func (launcher *Launcher) playSelection(selected []string, remember bool) (launchOutcome, error) {
+	var outcome launchOutcome
+	err := launcher.withInstallation(func(install *installation) error {
+		expected, err := install.applySelection(selected)
+		if err != nil {
+			return err
+		}
+		outcome.applied = true
+		if remember {
+			outcome.preferences = launcher.rememberSelection(selected)
+		}
+		return startVerifiedGame(install.root, expected, func() {
+			if slices.Contains(selected, railID) {
+				outcome.sound = launcher.startRailwaySoundWatcher()
+			}
+		})
+	})
+	return outcome, err
 }
 
 func (launcher *Launcher) OpenSaveEditor() error {
 	path := filepath.Join(launcher.bundleDir, "Tools", "Save Editor", "Groundwork_Save_Editor.exe")
-	const editorHash = "c45960d80195d9b0eacbf6b6c41d55a36bbccb307d2e913add74603bd7275581"
+	const editorHash = "4ace7c654d76a058c4798ba23915e87e189b32bfb4a1490d147fc4ac66db9175"
 	if err := verifyFile(path, editorHash); err != nil {
 		return fmt.Errorf("keep the Tools folder next to the launcher: %w", err)
 	}

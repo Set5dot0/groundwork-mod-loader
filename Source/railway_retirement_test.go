@@ -87,8 +87,8 @@ func TestRecoverInterruptedRailwayMapRetirement(t *testing.T) {
 	putTestMap(t, install, name, data)
 	putTestMap(t, install, railwayLowMapName, []byte("user edited this map"))
 	changes, err := install.plan(profile{}, nil)
-	if err != nil || len(changes) != 3 {
-		t.Fatalf("expected archive, removal and ownership update: %v, %d changes", err, len(changes))
+	if err != nil || len(changes) != 4 || changes[2].Name != "game.exe" || changes[2].Before != changes[2].After {
+		t.Fatalf("expected archive, removal, executable check and ownership update: %v, %d changes", err, len(changes))
 	}
 	pending := filepath.Join(install.dataDir, "pending")
 	if err := os.Mkdir(pending, 0700); err != nil {

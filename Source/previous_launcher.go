@@ -8,7 +8,7 @@ import (
 	"fmt"
 )
 
-//go:embed recovery/previous-launcher.json.gz
+//go:embed recovery/previous-077.json.gz
 var previousLauncherData []byte
 
 const (

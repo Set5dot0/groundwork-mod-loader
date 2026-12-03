@@ -11,6 +11,7 @@ import (
 )
 
 const railwayAudioDir = "Railway_Sound/"
+const railwayAudioWorkerPath = railwayAudioDir + "RailwaySound.exe"
 
 type railwayAudioConfig struct {
 	Volume          float64           `json:"volume"`
@@ -105,14 +106,15 @@ func (catalog *modCatalog) openRailwayAudio(modsDir string, railway, quarry modA
 		return err
 	}
 	worker, err := os.ReadFile(filepath.Join(dir, "RailwaySound.exe"))
-	if err != nil {
-		return err
+	if err == nil && digest(worker) != railwayAudioWorkerSHA256 {
+		err = fmt.Errorf("RailwaySound.exe failed the integrity check")
 	}
-	if digest(worker) != railwayAudioWorkerSHA256 {
-		return fmt.Errorf("automatic railway sound companion failed the integrity check")
+	if err != nil {
+		catalog.railwayAudioWorkerErr = err
+		worker = nil
 	}
 	catalog.files = append(catalog.files,
-		managedFile{railID, railwayAudioDir + "RailwaySound.exe", railwayAudioWorkerSHA256, worker},
+		managedFile{railID, railwayAudioWorkerPath, railwayAudioWorkerSHA256, worker},
 		managedFile{railID, railwayAudioDir + "RailwaySound.json", digest(data), data},
 	)
 	for _, sound := range []string{

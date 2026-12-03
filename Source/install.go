@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 const installDirName = ".groundwork-mod-launcher"
@@ -33,11 +34,15 @@ type installation struct {
 }
 
 func (launcher *Launcher) apply(selected []string) error {
+	return launcher.withInstallation(func(install *installation) error {
+		_, err := install.applySelection(selected)
+		return err
+	})
+}
+
+func (launcher *Launcher) withInstallation(action func(*installation) error) error {
 	root, err := validGameDir(launcher.GameDir)
 	if err != nil {
-		return err
-	}
-	if err := ensureGameClosed(root); err != nil {
 		return err
 	}
 	install := installation{root: root, dataDir: filepath.Join(root, installDirName), catalog: launcher.catalog}
@@ -49,18 +54,30 @@ func (launcher *Launcher) apply(selected []string) error {
 		return fmt.Errorf("lock the game folder for changes: %w", err)
 	}
 	defer unlock()
+	return action(&install)
+}
+
+func (install *installation) applySelection(selected []string) (string, error) {
+	if err := ensureGameClosed(install.root); err != nil {
+		return "", err
+	}
+	install.cleanOrphanTransactions()
 	if err := install.recover(); err != nil {
-		return fmt.Errorf("recover the previous mod change: %w", err)
+		return "", fmt.Errorf("recover the previous mod change: %w", err)
 	}
 	key, err := install.catalog.profileFor(selected)
 	if err != nil {
-		return err
+		return "", err
 	}
 	changes, err := install.plan(key, selected)
-	if err != nil || len(changes) == 0 {
-		return err
+	if err != nil {
+		return "", err
 	}
-	return install.execute(changes)
+	desired := install.catalog.profiles[key]
+	if len(changes) == 0 {
+		return desired, install.checkTransactionExecutable(desired)
+	}
+	return desired, install.execute(changes)
 }
 
 func (install *installation) plan(key profile, selected []string) ([]fileChange, error) {
@@ -188,12 +205,21 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 			}
 		}
 	}
-	if active != desired {
-		changes = append(changes, fileChange{Name: "game.exe", Before: active, After: desired})
+	receipt, err := install.protectTankerStandaloneReceipt(desired)
+	if err != nil {
+		return nil, err
+	}
+	if receipt.Name != "" {
+		changes = append(changes, receipt)
 	}
 	state, err := ownership.change(beforeOwnership, desired, key)
 	if err != nil {
 		return nil, err
+	}
+	// Even a file-only change must commit against the executable it was
+	// planned for. Steam can replace it without taking the launcher lock.
+	if active != desired || len(changes) != 0 || state.Before != state.After {
+		changes = append(changes, fileChange{Name: "game.exe", Before: active, After: desired})
 	}
 	if state.Before != state.After {
 		changes = append(changes, state)
@@ -203,6 +229,26 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 
 func (install installation) destination(name string) string {
 	return filepath.Join(install.root, filepath.FromSlash(name))
+}
+
+func (install installation) cleanOrphanTransactions() {
+	entries, err := os.ReadDir(install.dataDir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		suffix, generated := strings.CutPrefix(entry.Name(), "stage-")
+		if !generated {
+			suffix, generated = strings.CutPrefix(entry.Name(), "complete-")
+		}
+		if _, err := strconv.ParseUint(suffix, 10, 32); generated && err == nil {
+			// Retry on the next Apply if a file is still open.
+			os.RemoveAll(filepath.Join(install.dataDir, entry.Name()))
+		}
+	}
 }
 
 func (install installation) recover() error {
@@ -240,12 +286,54 @@ func (install installation) recover() error {
 			return fmt.Errorf("invalid file in saved mod transaction")
 		}
 	}
+	gameIndex := slices.IndexFunc(changes, func(change fileChange) bool { return change.Name == "game.exe" })
+	if gameIndex >= 0 {
+		// An unrecognized executable requires resolving the conflict before
+		// rolling back files that may be needed by that executable.
+		if err := install.put(pending, gameIndex, changes[gameIndex], true); err != nil {
+			return err
+		}
+	}
+	ownershipIndex := -1
+	var conflicts error
 	for i := len(changes) - 1; i >= 0; i-- {
-		if err := install.put(pending, i, changes[i], true); err != nil {
+		change := changes[i]
+		if i == gameIndex {
+			continue
+		}
+		if change.Name == ownershipName {
+			ownershipIndex = i
+			continue
+		}
+		err := install.restoreTransactionFile(pending, i, change)
+		if err != nil {
+			conflicts = errors.Join(conflicts, err)
+		}
+	}
+	if conflicts != nil {
+		// Keep the ownership record and any unused snapshots with the
+		// pending journal so recovery can safely retry.
+		return conflicts
+	}
+	if ownershipIndex >= 0 {
+		if err := install.put(pending, ownershipIndex, changes[ownershipIndex], true); err != nil {
 			return err
 		}
 	}
 	return finishTransaction(pending)
+}
+
+func (install installation) restoreTransactionFile(pending string, index int, change fileChange) error {
+	if validRetiredRailwayBackup(change) {
+		// Remove an archive created by the transaction only after the exact
+		// original is back at its visible path.
+		name := "assets/maps/" + filepath.Base(change.Name)
+		hash, err := currentHash(install.destination(name))
+		if err != nil || hash != change.After {
+			return err
+		}
+	}
+	return install.put(pending, index, change, true)
 }
 
 func (install installation) validChange(change fileChange) bool {
@@ -254,6 +342,9 @@ func (install installation) validChange(change fileChange) bool {
 	}
 	if change.Name == "game.exe" {
 		return install.knowsTransactionExecutable(change.Before) && install.knowsTransactionExecutable(change.After)
+	}
+	if change.Name == tankerReceiptPath {
+		return change.Before != "" && change.After != "" && validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
 	}
 	if railwayMapByName(change.Name) != nil || slices.Contains(retiredRailwayMapNames[:], change.Name) || change.Name == silverpineMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
@@ -304,17 +395,42 @@ func (install installation) execute(changes []fileChange) error {
 	if err := ensureGameClosed(install.root); err != nil {
 		return err
 	}
+	gameIndex := slices.IndexFunc(changes, func(change fileChange) bool { return change.Name == "game.exe" })
+	if gameIndex >= 0 && changes[gameIndex].Before == changes[gameIndex].After {
+		if err := install.checkTransactionExecutable(changes[gameIndex].Before); err != nil {
+			return err
+		}
+	}
 	pending := filepath.Join(install.dataDir, "pending")
 	if err := os.Rename(staged, pending); err != nil {
 		return err
 	}
 	for i, change := range changes {
+		if i == gameIndex && change.Before == change.After {
+			continue
+		}
 		if err := install.put(pending, i, change, false); err != nil {
 			rollback := install.recover()
 			return errors.Join(fmt.Errorf("change %s: %w", change.Name, err), rollback)
 		}
 	}
+	if gameIndex >= 0 {
+		if err := install.checkTransactionExecutable(changes[gameIndex].After); err != nil {
+			return errors.Join(err, install.recover())
+		}
+	}
 	return finishTransaction(pending)
+}
+
+func (install installation) checkTransactionExecutable(expected string) error {
+	active, err := currentHash(install.destination("game.exe"))
+	if err != nil {
+		return err
+	}
+	if active != expected {
+		return errors.New("game.exe changed outside the launcher")
+	}
+	return nil
 }
 
 func finishTransaction(pending string) error {
@@ -331,6 +447,9 @@ func finishTransaction(pending string) error {
 }
 
 func (install installation) prepare(staged string, index int, change fileChange) error {
+	if change.Name == "game.exe" && change.Before == change.After {
+		return nil
+	}
 	target := install.destination(change.Name)
 	if change.Before != "" {
 		before := changeBlob(staged, index, true)
@@ -371,10 +490,11 @@ func (install installation) prepare(staged string, index int, change fileChange)
 
 func (install installation) buildExecutable(change fileChange, before, after string) error {
 	stock := filepath.Join(install.dataDir, "original-"+gameVersion+".exe.bak")
-	if err := verifyFile(stock, stockHash); err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("verify the launcher backup: %w", err)
-		}
+	backupHash, err := currentHash(stock)
+	if err != nil {
+		return fmt.Errorf("verify the launcher backup: %w", err)
+	}
+	if backupHash != stockHash {
 		baseFile, baseHash := before, change.Before
 		if slices.Contains(install.catalog.olderRailway, baseHash) {
 			manual := filepath.Join(install.root, "game.exe.before-railway-shuttle-"+gameVersion+".bak")
@@ -390,10 +510,27 @@ func (install installation) buildExecutable(change fileChange, before, after str
 		}
 		rebuilt := after + ".stock"
 		if err := install.catalog.restoreStock(baseFile, rebuilt, baseHash); err != nil {
-			return err
+			return fmt.Errorf("rebuild the launcher backup from a verified executable: %w", err)
 		}
 		if err := verifyFile(rebuilt, stockHash); err != nil {
 			return err
+		}
+		if backupHash != "" {
+			archive, err := os.MkdirTemp(install.dataDir, "invalid-original-")
+			if err != nil {
+				return err
+			}
+			retained := filepath.Join(archive, filepath.Base(stock))
+			if err := os.Link(stock, retained); err != nil {
+				if err := copyFile(stock, retained); err != nil {
+					os.RemoveAll(archive)
+					return fmt.Errorf("retain the damaged launcher backup: %w", err)
+				}
+			}
+			if err := verifyFile(retained, backupHash); err != nil {
+				os.RemoveAll(archive)
+				return fmt.Errorf("retain the damaged launcher backup: %w", err)
+			}
 		}
 		if err := moveReplace(rebuilt, stock); err != nil {
 			return err
@@ -422,7 +559,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 		return true
 	}
 	return hash == file.hash ||
-		(file.name == railwayAudioDir+"RailwaySound.exe" && (hash == launcherV0256RailwayAudioWorkerSHA ||
+		(file.name == railwayAudioWorkerPath && (hash == launcherV0277RailwayAudioWorkerSHA || hash == launcherV0256RailwayAudioWorkerSHA ||
 			hash == launcherV0258RailwayAudioWorkerSHA || hash == launcherV0259RailwayAudioWorkerSHA ||
 			hash == launcherV0260RailwayAudioWorkerSHA || hash == launcherV0268RailwayAudioWorkerSHA)) ||
 		(file.name == "Paydirt_Slots/PaydirtSlots.exe" && (hash == launcherV0211PaydirtPanelSHA || hash == launcherV0221PaydirtPanelSHA || hash == launcherV0233PaydirtPanelSHA || hash == launcherV0234PaydirtPanelSHA || hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb")) ||
@@ -432,7 +569,8 @@ func managedFileMatches(file managedFile, hash string) bool {
 				hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||
 				hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
 				hash == quarryV025AudioConfigSHA || hash == previousGameRailwayAudioConfigSHA256 ||
-				hash == previous075RailwayAudioConfigSHA256 || hash == steam0149AudioConfigSHA256))
+				hash == previous075RailwayAudioConfigSHA256 || hash == steam0149AudioConfigSHA256 ||
+				hash == launcherV0277RailwayAudioConfigSHA))
 }
 
 func changeBlob(stage string, index int, before bool) string {
@@ -460,6 +598,12 @@ func (install installation) put(stage string, index int, change fileChange, roll
 		expected, desired = desired, expected
 	}
 	path := install.destination(change.Name)
+	if change.Name == "game.exe" && rollback {
+		superseded, err := install.recoverExecutableSwap(stage, index, change)
+		if err != nil || superseded {
+			return err
+		}
+	}
 	active, err := currentHash(path)
 	if err != nil {
 		return err
@@ -468,7 +612,7 @@ func (install installation) put(stage string, index int, change fileChange, roll
 		return nil
 	}
 	// Steam may restore verified stock while a launcher transaction is pending.
-	if rollback && change.Name == "game.exe" && active == stockHash && expected != stockHash {
+	if rollback && change.Name == "game.exe" && active == stockHash {
 		return nil
 	}
 	if active != expected {
@@ -483,6 +627,9 @@ func (install installation) put(stage string, index int, change fileChange, roll
 	blob := changeBlob(stage, index, rollback)
 	if err := verifyFile(blob, desired); err != nil {
 		return err
+	}
+	if change.Name == "game.exe" {
+		return install.commitExecutable(stage, index, blob, expected, desired, rollback, replaceExecutableRetaining)
 	}
 	// A rollback of a retired map restores the exact earlier file, which may
 	// have been generated by a launcher with a different set of map revisions.

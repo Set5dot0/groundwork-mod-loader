@@ -114,13 +114,14 @@ type managedFile struct {
 }
 
 type modCatalog struct {
-	patches       map[string]binaryPatch
-	profiles      map[profile]string
-	files         []managedFile
-	olderRailway  []string
-	olderTanker   map[string]string
-	railMapHelper []byte
-	railMapDeltas map[string][]byte
+	patches               map[string]binaryPatch
+	profiles              map[profile]string
+	files                 []managedFile
+	olderRailway          []string
+	olderTanker           map[string]string
+	railMapHelper         []byte
+	railMapDeltas         map[string][]byte
+	railwayAudioWorkerErr error
 }
 
 type profile struct {
@@ -138,8 +139,12 @@ func fileDigest(path string) (string, error) {
 		return "", err
 	}
 	defer file.Close()
+	return readerDigest(file)
+}
+
+func readerDigest(source io.Reader) (string, error) {
 	hash := sha256.New()
-	if _, err := io.Copy(hash, file); err != nil {
+	if _, err := io.Copy(hash, source); err != nil {
 		return "", err
 	}
 	return hex.EncodeToString(hash.Sum(nil)), nil
@@ -395,11 +400,11 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "9516bced3b025a18885e834f54538389b4b3b7be02c00aecfe640496de3e5124"
-	const railChecksum = "05624b22d5e092a08bfe6905342330795bdf835c938f79d08d757e618a64f2f7"
-	const railManifestChecksum = "8cea821cf0f0f6234d79076e5e09b450d73c5aaf5d14b02645d9e33e714b0869"
-	const slotsChecksum = "09c67a9dc3f9aeb13ad42ad11a58ae5cd98cce8e8084dc4ed30698a782c7f577"
-	const coupeChecksum = "523206d8e2b8de79a6e9044058f05322f4ad69ab232c4106b0e2c3f76904f38d"
-	const tankerChecksum = "d1d246aac245e8844ea5117b21b68eeffc1b88d4284a60268f389021b4e10b8b"
+	const railChecksum = "7de9cacf4207cfa4e6f6f5bb4942123023259c7ed3987f45e446261b749c9ed7"
+	const railManifestChecksum = "e33c0e158772c263008f5f5425553b2a42f57ed0a0c8b5a29dde7b0dcdcf55b3"
+	const slotsChecksum = "3cdda76f3d961515fba05ee3cad7afc1783ce60a10038421bd88289ad9d41e98"
+	const coupeChecksum = "dc72399319953d464b2810a566ada8045c68e57e99f798d0eaa8aaa99f199300"
+	const tankerChecksum = "5e24379751e636e6b81a57ad36ad185b86c107521ae28bf324a273d2f4632ccb"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err
@@ -516,6 +521,9 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.openRailwayAudio(dir, rail, quarry, railParents); err != nil {
 		return modCatalog{}, err
 	}
+	if err := catalog.registerPreviousLauncher(); err != nil {
+		return modCatalog{}, err
+	}
 	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const titanMapHash = "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"
 	titanMap, err := os.ReadFile(filepath.Join(dir, titanMapName))
@@ -524,6 +532,9 @@ func openCatalog(dir string) (modCatalog, error) {
 	}
 	catalog.files = append(catalog.files, managedFile{titanID, "assets/maps/" + titanMapName, titanMapHash, titanMap})
 	for _, entry := range catalog.files {
+		if entry.name == railwayAudioWorkerPath && catalog.railwayAudioWorkerErr != nil {
+			continue
+		}
 		if digest(entry.data) != entry.hash {
 			return modCatalog{}, fmt.Errorf("%s failed the integrity check", entry.name)
 		}
@@ -720,6 +731,9 @@ func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 		tanker:  slices.Contains(selected, tankerID),
 		dump:    slices.Contains(selected, dumpID),
 		hopper:  slices.Contains(selected, hopperID),
+	}
+	if key.railway && catalog.railwayAudioWorkerErr != nil {
+		return profile{}, fmt.Errorf("Railway Shuttle needs a valid RailwaySound.exe. Extract the full launcher ZIP again: %w", catalog.railwayAudioWorkerErr)
 	}
 	key.menu = key.menu || key.railway
 	if _, exists := catalog.profiles[key]; !exists && key.slots && key.coupe {
