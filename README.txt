@@ -115,28 +115,6 @@ Quarry Hopper holds 42 m³ and has a sliding bottom gate. Use Trailer
 loading toggle to open or close it. With the parking brake released, you
 can keep driving during gate travel.
 
-MATERIAL FACTORY
-
-Select any combination of the included mods. Both trailers keep Material
-Factory support and cargo textures alongside the other vehicles and
-Railway Shuttle. Titan Canyon and Railway Shuttle enable the map selector.
-
-Close the hopper gate or lower the side-dump tub and park its open bin
-under the loading chute. Press G (Y on controller) at the buy prompt,
-choose a material and amount, and select Purchase & load. The trailers
-show distinct textures for dirt, gravel, rocks, and coarse rocks.
-
-To sell, park with the hopper bottom gate or the Side Dump's left hatch
-over the separate unloading grate. Set the parking brake and use Trailer
-loading toggle. The market pays when material reaches the grate.
-
-The tanker and side dump check for contact along the player's movement path.
-The side dump leaves the fifth-wheel approach clear for vehicle collision checks.
-
-In a sharp turn the hitch spreads large heading corrections across several
-physics steps. Both trailers deploy their landing feet to wheel level when parked.
-The feet retract when hitched.
-
 See README.md for buying prices, save compatibility, and source builds.
 https://github.com/Set5dot0/groundwork-mod-loader
 
