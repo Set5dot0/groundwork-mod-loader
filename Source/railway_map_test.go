@@ -32,7 +32,7 @@ func testMapFixtures(t *testing.T) (modCatalog, [2]string, [2]string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := verifyRailwayMainMapRevision(bytes.NewReader(data), int64(len(data)), &railwayMapRevisions[i]); err != nil {
+		if err := railwayMapByName(railwayMainMapName).verify(bytes.NewReader(data), int64(len(data)), &railwayMapRevisions[i]); err != nil {
 			t.Fatalf("output fixture %d: %v", i, err)
 		}
 	}
@@ -70,14 +70,14 @@ func TestExactStockRevisionBuilds(t *testing.T) {
 	for i, source := range sources {
 		t.Run(railwayMapRevisions[i].stockHash[:12], func(t *testing.T) {
 			root, stock := fixtureRoot(t, source)
-			file, err := catalog.railwayMainMap(root)
+			file, err := railwayMapByName(railwayMainMapName).prepare(catalog, root)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if file.name != railwayMainMapName || file.modID != railID || file.hash != digest(file.data) {
 				t.Fatal("incorrect managed map result")
 			}
-			if err := verifyRailwayMainMapRevision(bytes.NewReader(file.data), int64(len(file.data)), &railwayMapRevisions[i]); err != nil {
+			if err := railwayMapByName(railwayMainMapName).verify(bytes.NewReader(file.data), int64(len(file.data)), &railwayMapRevisions[i]); err != nil {
 				t.Fatal(err)
 			}
 			if hash, err := fileDigest(stock); err != nil || hash != railwayMapRevisions[i].stockHash {
@@ -101,7 +101,7 @@ func TestExistingMapSurvivesStockUpgrade(t *testing.T) {
 		before, _ := os.ReadFile(destination)
 		// Reusing an installed recognized map must not require or invoke a
 		// builder or delta, and must preserve its exact bytes and identity.
-		file, err := (modCatalog{}).railwayMainMap(root)
+		file, err := railwayMapByName(railwayMainMapName).prepare(modCatalog{}, root)
 		if err != nil || file.name != railwayMainMapName || !bytes.Equal(file.data, before) {
 			t.Fatalf("existing map was not retained: %v", err)
 		}
@@ -120,12 +120,12 @@ func TestUnknownAndTamperedMaps(t *testing.T) {
 	root, stock := fixtureRoot(t, sources[1])
 	broken := catalog
 	broken.railMapHelper = []byte("tampered helper")
-	if _, err := broken.railwayMainMap(root); err == nil {
+	if _, err := railwayMapByName(railwayMainMapName).prepare(broken, root); err == nil {
 		t.Fatal("tampered builder was accepted")
 	}
 	broken = catalog
-	broken.railMapDeltas = map[string][]byte{railwayMapRevisions[1].stockHash: []byte("tampered delta")}
-	if _, err := broken.railwayMainMap(root); err == nil {
+	broken.railMapDeltas = map[string][]byte{railwayMapRevisions[1].deltaName: []byte("tampered delta")}
+	if _, err := railwayMapByName(railwayMainMapName).prepare(broken, root); err == nil {
 		t.Fatal("tampered delta was accepted")
 	}
 	if err := os.Chmod(stock, 0644); err != nil {
@@ -134,7 +134,7 @@ func TestUnknownAndTamperedMaps(t *testing.T) {
 	if err := os.WriteFile(stock, []byte("unknown stock revision"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if file, err := (modCatalog{}).railwayMainMap(root); err != nil || file.name != "" {
+	if file, err := railwayMapByName(railwayMainMapName).prepare(modCatalog{}, root); err != nil || file.name != "" {
 		t.Fatalf("unknown stock did not preserve quarry-map fallback: %v", err)
 	}
 	destination := filepath.Join(root, filepath.FromSlash(railwayMainMapName))
@@ -144,11 +144,42 @@ func TestUnknownAndTamperedMaps(t *testing.T) {
 	if err := os.WriteFile(destination, []byte("different same-name map"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := catalog.railwayMainMap(root); err == nil {
+	if _, err := railwayMapByName(railwayMainMapName).prepare(catalog, root); err == nil {
 		t.Fatal("different existing map was accepted")
 	}
 	data, _ := os.ReadFile(destination)
 	if string(data) != "different same-name map" {
 		t.Fatal("different existing map was overwritten")
+	}
+}
+
+func TestLowTrackMapPaths(t *testing.T) {
+	stock := os.Getenv("RAILWAY_LOW_STOCK")
+	if stock == "" {
+		t.Skip("set exact stock fixture for the Low Track map")
+	}
+	legacy, low := railwayMapByName(railwayMainMapName), railwayMapByName(railwayLowMapName)
+	root, original := fixtureRoot(t, stock)
+	if err := os.Chmod(original, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(original, []byte("unsupported stock survey"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if output, err := low.prepare(modCatalog{}, root); err != nil || output.name != "" {
+		t.Fatalf("unsupported survey should skip Low Track: %v", err)
+	}
+	current := os.Getenv("RAILWAY_LEGACY_OUTPUT")
+	if err := copyFile(current, filepath.Join(root, legacy.name)); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFile(current, filepath.Join(root, low.name)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := low.prepare(modCatalog{}, root); err == nil {
+		t.Fatal("the legacy map must not validate as the Low Track map")
+	}
+	if _, err := legacy.prepare(modCatalog{}, root); err != nil {
+		t.Fatalf("legacy Loading Stops must remain usable: %v", err)
 	}
 }

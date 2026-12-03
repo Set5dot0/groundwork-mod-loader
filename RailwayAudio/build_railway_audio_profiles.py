@@ -26,6 +26,8 @@ BASE_PROFILES = ("rail-only", "rail-slots", "rail-coupe", "rail-slots-coupe")
 TANKER_PROFILES = ("rail-tanker", "rail-slots-tanker", "rail-coupe-tanker", "rail-slots-coupe-tanker")
 
 IAT = {
+    "railway_audio_iat_create_mutex": (0x1497F9878, b"CreateMutexA"),
+    "railway_audio_iat_last_error": (0x1497F9BD8, b"GetLastError"),
     "railway_audio_iat_module_name": (0x1497F9BA8, b"GetModuleFileNameW"),
     "railway_audio_iat_current_pid": (0x1497F9A08, b"GetCurrentProcessId"),
     "railway_audio_iat_create_process": (0x1497F98B0, b"CreateProcessW"),
@@ -246,7 +248,45 @@ def assert_image_sections_adjacent(pe):
     assert pe.table + pe.n_sections * 40 <= pe.header_size
 
 
-def verify(parent, delta, expected, telemetry):
+def publisher_branches(parent, native):
+    """Identify the publisher branches by decoding instructions in each linked caller."""
+    pe = PE(parent.header)
+    camera = native["train_sound_camera"]
+    hits = []
+    with TemporaryDirectory(prefix="railway-audio-callers-") as directory:
+        for caller, count in (("train_camera_finish", 2), ("train_contact_end", 1)):
+            start = native[caller]
+            section_size, rva, raw_size, raw = next(values for values in pe.sections.values()
+                if pe.base + values[1] <= start < pe.base + values[1] + values[0])
+            va = pe.base + rva
+            end = min([va + min(section_size, raw_size)] +
+                      [value for value in native.values() if isinstance(value, int) and start < value < va + section_size])
+            offset = raw + start - va - parent.insert
+            limit = offset + end - start
+            assert 0 <= offset < limit <= parent.parts[0]["offsetInPayload"], caller
+            path = Path(directory) / (caller + ".bin")
+            path.write_bytes(parent.tail[offset:limit])
+            listing = subprocess.check_output(["objdump", "-D", "-w", "-b", "binary", "-m", "i386:x86-64",
+                                               f"--adjust-vma={start}", str(path)], text=True)
+            found = []
+            for line in listing.splitlines():
+                parts = line.strip().split("\t")
+                if len(parts) != 3 or not parts[0].endswith(":"):
+                    continue
+                address = int(parts[0][:-1], 16)
+                instruction = bytes.fromhex(parts[1])
+                if instruction[:-4] not in (b"\xe8", b"\xe9", b"\x67\xe8", b"\x67\xe9"):
+                    continue
+                target = address + len(instruction) + int.from_bytes(instruction[-4:], "little", signed=True)
+                if target == camera:
+                    assert any(op in parts[2] for op in ("call", "jmp"))
+                    found.append((parent.insert + offset + address - start, address, instruction))
+            assert len(found) == count, (caller, count, found)
+            hits.extend(found)
+    return hits
+
+
+def verify(parent, delta, expected, telemetry, native=None):
     assert delta["inputSha256"] == expected and delta["soundRVA"] == telemetry
     header = bytearray(parent.header)
     for change in delta["changes"]:
@@ -256,6 +296,19 @@ def verify(parent, delta, expected, telemetry):
             assert header[pos:pos + len(before)] == before
             header[pos:pos + len(after)] = after
     assert_image_sections_adjacent(PE(header))
+    if native is not None:
+        changes = {c["offset"]: c for c in delta["changes"]}
+        pe_base = PE(header).base
+        section_size, rva, _, _ = PE(header).sections[".rasa"]
+        entries = set()
+        for offset, address, instruction in publisher_branches(parent, native):
+            c = changes[offset]
+            after = bytes.fromhex(c["after"])
+            assert bytes.fromhex(c["before"]) == instruction and after[:-4] == instruction[:-4]
+            target = address + len(instruction) + int.from_bytes(after[-4:], "little", signed=True)
+            assert pe_base + rva <= target < pe_base + rva + section_size
+            entries.add(target)
+        assert len(entries) == 1, "walking and both render branches must reach the same startup bridge"
     replay = content_hash(patched_chunks(parent.chunks(), delta))
     assert replay == (delta["outputSha256"], delta["outputSize"])
     checksum_offset = PE(header).optional + 64
@@ -266,7 +319,10 @@ def verify(parent, delta, expected, telemetry):
     print(f'{delta["kind"]}: exact forward and reverse SHA-256 verified', flush=True)
 
 
-def extend(name, parent, expected, camera, telemetry, clock):
+def extend(name, parent, expected, native):
+    camera = native["train_sound_camera"]
+    telemetry = native["train_sound_telemetry"] - 0x140000000
+    clock = native["train_clock"]
     original_hash, original_size = content_hash(parent.chunks())
     assert original_hash == expected == parent.variant["outputSha256"], name
     assert original_size == parent.variant["outputSize"], name
@@ -327,25 +383,12 @@ def extend(name, parent, expected, camera, telemetry, clock):
     edit_header(pe.optional + 56, struct.pack("<I", align(code_va + len(code) - pe.base, pe.section_align)))
     edit_header(old_auth, struct.pack("<I", insertion + len(padded_code)))
 
-    # Find both direct calls to the camera publisher within its code section.
-    _, rva, size, raw = next(
-        values for values in pe.sections.values()
-        if pe.base + values[1] <= camera < pe.base + values[1] + values[0]
-    )
-    start = raw - parent.insert
-    end = min(start + size, parent.parts[0]["offsetInPayload"])
-    assert 0 <= start < end
-    index = tail.find(b"\x67\xe8", start, end)
-    while index >= 0:
-        relative, = struct.unpack_from("<i", tail, index + 2)
-        call = pe.base + rva + index - start
-        if call + 6 + relative == camera:
-            before = bytes(tail[index:index+6])
-            after = b"\x67\xe8" + struct.pack("<i", target - (call + 6))
-            tail[index:index + 6] = after
-            changes.append((parent.insert + index, before, after))
-        index = tail.find(b"\x67\xe8", index + 2, end)
-    assert len(changes) == 2, (name, changes)
+    for offset, address, before in publisher_branches(parent, native):
+        index = offset - parent.insert
+        after = before[:-4] + struct.pack("<i", target - address - len(before))
+        assert tail[index:index + len(before)] == before
+        tail[index:index + len(before)] = after
+        changes.append((offset, before, after))
 
     # The preserved Authenticode record moves with the certificate directory.
     checksum = pe.optional + 64
@@ -384,13 +427,30 @@ def main():
     parser.add_argument("--tanker", type=Path, help="Include this verified Ready-Set-Gas archive.")
     quarry = parser.add_mutually_exclusive_group()
     quarry.add_argument("--side-dump", type=Path, help="Include the original Quarry Side Dump archive.")
-    quarry.add_argument("--quarry-trailers", type=Path, help="Build the updated hopper and side dump combinations using hopper.zip.")
+    quarry.add_argument("--quarry-trailers", type=Path, help="Build the updated Hopper and Side Dump combinations using hopper.zip.")
     parser.add_argument("--profile", action="append", help="Process only this profile. May be repeated.")
-    parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each Railway profile, including rail-only.json.")
+    parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each selected profile.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Build the audio transitions.")
     action.add_argument("--verify", type=Path, help="Verify forward and reverse patch replay.")
     args = parser.parse_args()
+    profiles = BASE_PROFILES
+    if args.tanker:
+        profiles += TANKER_PROFILES
+    if args.side_dump:
+        profiles += tuple("rail-dump" if name == "rail-only" else name + "-dump" for name in profiles)
+    if args.quarry_trailers:
+        profiles = tuple(
+            ("rail" if name == "rail-only" else name) + "-" + trailer
+            for name in profiles
+            for trailer in ("hopper", "dump", "hopper-dump")
+        )
+    if args.profile:
+        selected = set(args.profile)
+        unknown = selected - set(profiles)
+        if unknown:
+            parser.error("unknown profiles for this selection: " + ", ".join(sorted(unknown)))
+        profiles = tuple(name for name in profiles if name in selected)
     assert sys.byteorder == "little"
     with ExitStack() as stack:
         stock = stack.enter_context(args.original.open("rb"))
@@ -403,30 +463,18 @@ def main():
         railway, paydirt, coupe = (
             stack.enter_context(ZipFile(path)) for path in (args.railway, args.paydirt, args.coupe)
         )
-        profiles = BASE_PROFILES
         archives = [railway, paydirt, coupe]
         if args.tanker:
             archives.append(stack.enter_context(ZipFile(args.tanker)))
-            profiles += TANKER_PROFILES
         if args.side_dump:
             archives.append(stack.enter_context(ZipFile(args.side_dump)))
-            profiles += tuple(
-                "rail-dump" if name == "rail-only" else name + "-dump"
-                for name in profiles
-            )
         if args.quarry_trailers:
-            archives.append(stack.enter_context(ZipFile(args.quarry_trailers)))
-            profiles = tuple(
-                ("rail" if name == "rail-only" else name) + "-" + trailer
-                for name in profiles
-                for trailer in ("hopper", "dump", "hopper-dump")
-            )
-        if args.profile:
-            unknown = set(args.profile) - set(profiles)
-            if unknown:
-                parser.error("unknown profiles for this selection: " + ", ".join(sorted(unknown)))
-            profiles = tuple(name for name in profiles if name in args.profile)
-        bundles = {name: archive for archive in archives for name in archive.namelist()}
+            archives.insert(0, stack.enter_context(ZipFile(args.quarry_trailers)))
+        # The launcher uses the first archive containing each asset.
+        bundles = {}
+        for archive in archives:
+            for member in archive.namelist():
+                bundles.setdefault(member, archive)
         existing = {}
         if args.verify:
             document = json.loads(args.verify.read_bytes())
@@ -441,13 +489,12 @@ def main():
             variant, = (item for item in package["variants"] if item["inputSha256"] == SELECTOR)
             native = json.loads((args.symbols / f"{name}.json").read_bytes())
             expected = variant["outputSha256"]
-            camera = native["train_sound_camera"]
             telemetry = native["train_sound_telemetry"] - 0x140000000
             parent = PublishedImage(selector, package, variant, bundles)
             if args.verify:
-                verify(parent, existing[name], expected, telemetry)
+                verify(parent, existing[name], expected, telemetry, native)
             else:
-                result.append(extend(name, parent, expected, camera, telemetry, native["train_clock"]))
+                result.append(extend(name, parent, expected, native))
     if args.output:
         args.output.write_text(json.dumps({"gameVersion": "0.1.4.8", "variants": result}, indent=2) + "\n")
 

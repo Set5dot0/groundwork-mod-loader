@@ -395,7 +395,7 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "5a4e72c72620a257d1a6e5905aa158bef5f96b5a9118d8f029807aa9e8dec9a2"
-	const railChecksum = "6a56a93e7ac718dc9d756af8349de81a3d675b71c521caa4e98e7af410640f63"
+	const railChecksum = "594bf16a882208327b7891472305a4c623263c8432f94d1fb41c09f8edfb5b5e"
 	const slotsChecksum = "708746271d7af389b22cdee08e97de1749c881146a1b7debf70857944d72d05b"
 	const coupeChecksum = "354a41357bc96d8965aa1dabca36fe522df1a19f4e88850803769ad7db4b734c"
 	const tankerChecksum = "f9b65955316dbb87cfd24db7b8c6c84c4d459ea5a5c0dfda0f240eafe4c1015b"
@@ -541,17 +541,6 @@ func openCatalog(dir string) (modCatalog, error) {
 		return modCatalog{}, err
 	}
 	catalog.files = append(catalog.files, managedFile{titanID, "assets/maps/" + titanMapName, titanMapHash, titanMap})
-	railMaps := []struct{ name, hash string }{
-		{"Flat_Railway_No_17_Freight.groundwork-simulator-map", "9978c1cce529f2ea735de74e255706dd542987495e7adb68753d1439b97ee827"},
-		{"Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map", "ccaa5fd888afb4354a50456a99ed64133a26506bd63eee894e3db8ff019777d6"},
-	}
-	for _, item := range railMaps {
-		data, err := rail.read(item.name)
-		if err != nil {
-			return modCatalog{}, err
-		}
-		catalog.files = append(catalog.files, managedFile{railID, "assets/maps/" + item.name, item.hash, data})
-	}
 	for _, entry := range catalog.files {
 		if digest(entry.data) != entry.hash {
 			return modCatalog{}, fmt.Errorf("%s failed the integrity check", entry.name)
@@ -562,15 +551,20 @@ func openCatalog(dir string) (modCatalog, error) {
 		return modCatalog{}, err
 	}
 	catalog.railMapDeltas = make(map[string][]byte)
-	for _, revision := range railwayMapRevisions {
-		data, err := rail.read(revision.deltaName)
-		if err != nil {
-			return modCatalog{}, err
+	for _, spec := range railwayMaps {
+		for _, revision := range spec.revisions {
+			if revision.deltaName == "" {
+				continue
+			}
+			data, err := rail.read(revision.deltaName)
+			if err != nil {
+				return modCatalog{}, err
+			}
+			if digest(data) != revision.deltaHash {
+				return modCatalog{}, fmt.Errorf("the Railway Shuttle map delta failed verification: %s", revision.deltaName)
+			}
+			catalog.railMapDeltas[revision.deltaName] = data
 		}
-		if digest(data) != revision.deltaHash {
-			return modCatalog{}, fmt.Errorf("the Railway Shuttle map delta failed verification: %s", revision.deltaName)
-		}
-		catalog.railMapDeltas[revision.stockHash] = data
 	}
 	return catalog, nil
 }

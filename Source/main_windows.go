@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"unicode/utf16"
@@ -593,13 +594,21 @@ func (window *launcherWindow) runAction(action int, path string, selected []stri
 	if err := window.launcher.Apply(selected); err != nil {
 		return launcherResult{"Could not apply the mod selection.", err}
 	}
+	soundErr := window.launcher.startRailwaySoundWatcher()
+	status := "Mod selection applied."
+	if slices.Contains(selected, railID) {
+		status = "Earthwork terrain v" + launcherVersion + " applied."
+	}
 	if action == idPlay {
 		if err := window.launcher.Play(); err != nil {
 			return launcherResult{"Mods applied. The game could not be launched.", err}
 		}
-		return launcherResult{message: "Mods applied. Groundwork launch requested."}
+		status = "Mods applied. Groundwork launch requested."
 	}
-	return launcherResult{message: "Mod selection applied."}
+	if soundErr != nil {
+		return launcherResult{message: status, err: fmt.Errorf("Railway Sound could not start: %w", soundErr)}
+	}
+	return launcherResult{message: status}
 }
 
 func (window *launcherWindow) finishAction(result launcherResult) {

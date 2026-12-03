@@ -84,25 +84,55 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 		}
 		delete(ownership.Owned, silverpineMapName)
 	}
+	retired, err := install.retireRailwayMaps(ownership.Owned)
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, retired...)
 	standalone := map[string]standaloneCompanions{
 		coupeID: install.standaloneCompanions(coupeID, "Orange_Road_Coupe/", "SetAName.OrangeRoadCoupe.Campaign"),
 		slotsID: install.standaloneCompanions(slotsID, "Paydirt_Slots/", "SetAName.PaydirtSlots"),
 	}
+	files := install.catalog.files
+	earthwork := railwayMapByName(railwayEarthworkMapName)
 	if key.railway {
-		generated, err := install.catalog.railwayMainMap(install.root)
+		generated, err := earthwork.prepare(install.catalog, install.root)
 		if err != nil {
-			return nil, fmt.Errorf("prepare the Railway Loading Stops map: %w", err)
+			return nil, fmt.Errorf("prepare Earthwork: %w", err)
 		}
-		if generated.name != "" {
-			install.catalog.files = append(slices.Clone(install.catalog.files), generated)
+		if generated.name == "" {
+			return nil, errors.New("Railway Shuttle needs a supported MAIN MAP v2 map to build Earthwork")
 		}
-	} else if owned := ownership.Owned[railwayMainMapName]; owned != "" {
-		if existing, err := railwayMapHash(install.destination(railwayMainMapName)); err == nil && existing == owned {
-			changes = append(changes, fileChange{Name: railwayMainMapName, Before: existing})
+		refined, err := refineEarthwork(generated)
+		if err != nil {
+			return nil, fmt.Errorf("update Earthwork: %w", err)
 		}
-		delete(ownership.Owned, railwayMainMapName)
+		if refined.hash != generated.hash {
+			existing, err := currentHash(install.destination(earthwork.name))
+			if err != nil {
+				return nil, err
+			}
+			if existing == generated.hash {
+				backup, err := install.retainPreviousEarthwork(generated)
+				if err != nil {
+					return nil, err
+				}
+				if backup.Name != "" {
+					changes = append(changes, backup)
+				}
+				// Accept an exact previous release even when it was originally
+				// copied into the game without a launcher ownership record.
+				ownership.Owned[earthwork.name] = existing
+			}
+		}
+		files = append(slices.Clone(files), refined)
+	} else if owned := ownership.Owned[earthwork.name]; owned != "" {
+		if existing, err := earthwork.fileHash(install.destination(earthwork.name)); err == nil && existing == owned {
+			changes = append(changes, fileChange{Name: earthwork.name, Before: existing})
+		}
+		delete(ownership.Owned, earthwork.name)
 	}
-	for _, file := range install.catalog.files {
+	for _, file := range files {
 		want := slices.Contains(selected, file.modID)
 		mapFile := managedMapPath(file.name)
 		owned := ownership.Owned[file.name]
@@ -145,7 +175,7 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 			after = file.hash
 		}
 		if before != after {
-			changes = append(changes, fileChange{Name: file.name, Before: before, After: after})
+			changes = append(changes, fileChange{Name: file.name, Before: before, After: after, data: file.data})
 			if mapFile {
 				if want {
 					ownership.Owned[file.name] = after
@@ -183,6 +213,10 @@ func (install installation) recover() error {
 	}
 	for index, change := range changes {
 		// Version 0.1.0 stored these map names without a directory.
+		if name := "assets/maps/" + change.Name; slices.Contains(retiredRailwayMapNames[:], name) {
+			change.Name = name
+			changes[index] = change
+		}
 		for _, file := range install.catalog.files {
 			if file.name == "assets/maps/"+change.Name {
 				change.Name = file.name
@@ -209,8 +243,11 @@ func (install installation) validChange(change fileChange) bool {
 	if change.Name == "game.exe" {
 		return install.catalog.knows(change.Before) && install.catalog.knows(change.After)
 	}
-	if change.Name == railwayMainMapName || change.Name == silverpineMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
+	if railwayMapByName(change.Name) != nil || slices.Contains(retiredRailwayMapNames[:], change.Name) || change.Name == silverpineMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
+	}
+	if validRetiredRailwayBackup(change) {
+		return true
 	}
 	// Older launchers could include this map in an interrupted transaction.
 	if change.Name == legacySilverpineMapName {
@@ -353,6 +390,11 @@ func managedFileMatches(file managedFile, hash string) bool {
 	if file.modID == coupeID && slices.Contains(earlierCoupeAudioFiles[file.name], hash) {
 		return true
 	}
+	if file.modID == railID && hash != "" &&
+		(earlierRailwayWAVFiles[file.name] == hash ||
+			(file.name == railwayAudioDir+"RailwaySounds/steam_idle.wav" && hash == launcherV0265RailwaySteamIdleSHA)) {
+		return true
+	}
 	if file.name == railwayAudioDir+"RailwaySound.json" &&
 		(earlierTankerRailwayConfigs[hash] || hash == launcherV0210RailwayAudioConfigSHA ||
 			hash == launcherV0211RailwayAudioConfigSHA || hash == launcherV0212RailwayAudioConfigSHA ||
@@ -364,6 +406,9 @@ func managedFileMatches(file managedFile, hash string) bool {
 		return true
 	}
 	return hash == file.hash ||
+		(file.name == railwayAudioDir+"RailwaySound.exe" && (hash == launcherV0256RailwayAudioWorkerSHA ||
+			hash == launcherV0258RailwayAudioWorkerSHA || hash == launcherV0259RailwayAudioWorkerSHA ||
+			hash == launcherV0260RailwayAudioWorkerSHA || hash == launcherV0268RailwayAudioWorkerSHA)) ||
 		(file.name == "Paydirt_Slots/PaydirtSlots.exe" && (hash == launcherV0211PaydirtPanelSHA || hash == launcherV0221PaydirtPanelSHA || hash == launcherV0233PaydirtPanelSHA || hash == launcherV0234PaydirtPanelSHA || hash == "bdc8e5fd41f4f1ab74e1a65b3dd168ca401c4ae38cc09f2a90beeb39195d84fb")) ||
 		(file.name == railwayAudioDir+"RailwaySound.json" &&
 			(hash == "cd02b6420a13d26f0cab3842665de3f4e79e186fd4f3df0c1cfe8ea9758b2c18" ||
@@ -422,8 +467,11 @@ func (install installation) put(stage string, index int, change fileChange, roll
 	if err := verifyFile(blob, desired); err != nil {
 		return err
 	}
-	if change.Name == railwayMainMapName {
-		if hash, err := railwayMapHash(blob); err != nil || hash != desired {
+	// A rollback of a retired map restores the exact earlier file, which may
+	// have been generated by a launcher with a different set of map revisions.
+	restoringRetiredMap := rollback && change.After == "" && slices.Contains(retiredRailwayMapNames[:], change.Name)
+	if spec := railwayMapByName(change.Name); spec != nil && !restoringRetiredMap {
+		if hash, err := spec.fileHash(blob); err != nil || hash != desired {
 			return fmt.Errorf("verify the staged railway map: %v", err)
 		}
 	}

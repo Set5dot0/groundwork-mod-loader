@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <uchar.h>
+#include <string.h>
 #include "railway_sound_start.c"
 
 volatile uint32_t railway_audio_telemetry_flags;
@@ -15,6 +16,7 @@ static unsigned supplied_flags;
 static bool fail_spawn;
 static bool fail_path;
 static bool alive;
+static bool watcher_playing;
 static uint64_t now = 100000000;
 
 uint64_t train_clock(void) { return now; }
@@ -45,6 +47,15 @@ static uint32_t WIN fake_module(void *module, uint16_t *path, uint32_t capacity)
     return length - 1;
 }
 
+static void *WIN fake_mutex(void *security, int owner, const char *name)
+{
+    assert(!security && !owner && !strcmp(name, "Local\\QuarryNo17RailwaySound-4294967295"));
+    return (void *)(uintptr_t)0x9999;
+}
+static uint32_t WIN fake_last_error(void) { return watcher_playing ? 183 : 0; }
+CreateNamedMutex railway_audio_iat_create_mutex = fake_mutex;
+CurrentPID railway_audio_iat_last_error = fake_last_error;
+
 static uint32_t WIN fake_pid(void) { return UINT32_MAX; }
 
 static int WIN fake_spawn(const uint16_t *file, uint16_t *args, void *security,
@@ -65,6 +76,7 @@ static int WIN fake_spawn(const uint16_t *file, uint16_t *args, void *security,
 
 static int WIN fake_close(void *handle)
 {
+    if (handle == (void *)(uintptr_t)0x9999) return 1;
     if ((uintptr_t)handle == 0x5678) {
         ++closed_threads;
     } else {
@@ -91,6 +103,7 @@ int main(int argc, char **argv)
 {
     assert(argc == 2);
     int scenario = atoi(argv[1]);
+    watcher_playing = scenario == 3;
     fail_spawn = scenario == 1;
     fail_path = scenario == 2;
     float camera[16] = {[12] = 8};
@@ -101,6 +114,14 @@ int main(int argc, char **argv)
     supplied_flags = TRAIN_SOUND_ACTIVE;
     for (int i = 0; i < 50; ++i) railway_sound_camera_auto(camera, 5, 1);
     assert(publications == 100);
+    if (watcher_playing) {
+        assert(!attempted_spawns);
+        watcher_playing = false;
+        now += CHECK_INTERVAL;
+        railway_sound_camera_auto(camera, 5, 1);
+        assert(attempted_spawns == 1);
+        return 0;
+    }
     assert(attempted_spawns == (fail_path ? 0 : 1));
     assert(closed_threads == (fail_path || fail_spawn ? 0 : 1) && closed_processes == 0);
 

@@ -1,6 +1,6 @@
 # Combined profile source
 
-Groundwork Mod Launcher builds native profiles for Groundwork Simulator 0.1.4.8 on Windows x64. Each profile includes the selected models, dealer rows, Machine Transport previews and native behavior. Quarry Hopper and Quarry Side Dump can run alongside Railway Shuttle v0.2.11, Paydirt Slots v0.1.17, Orange Lambo v0.1.27 and Ready-Set-Gas Semi v0.3.19. Titan Canyon uses the Menu Map Selector executable.
+Groundwork Mod Launcher builds native profiles for Groundwork Simulator 0.1.4.8 on Windows x64. Each profile includes the selected models, dealer rows, Machine Transport previews and native behavior. Quarry Hopper and Quarry Side Dump can run alongside Railway Shuttle v0.2.23, Paydirt Slots v0.1.17, Orange Lambo v0.1.27 and Ready-Set-Gas Semi v0.3.19. Titan Canyon uses the Menu Map Selector executable.
 
 ## Build the 45 mixed Quarry profiles
 

@@ -1,4 +1,4 @@
-GROUNDWORK MOD LAUNCHER v0.2.62
+GROUNDWORK MOD LAUNCHER v0.2.74
 
 SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
 
@@ -31,7 +31,7 @@ Dealer listings. The normal resale rate applies to the mod's dealer price.
 
 INCLUDED MODS
 
-Menu Map Selector v0.3.4, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.11,
+Menu Map Selector v0.3.4, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.23,
 Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
 Ready-Set-Gas Semi v0.3.19, Quarry Side Dump v0.1.23, and Quarry Hopper v0.1.5.
 
@@ -39,9 +39,21 @@ Silverpine Reach is temporarily unavailable in the launcher. The launcher remove
 v2.6 copies installed by the launcher and preserves
 saved games and manually installed maps.
 
-Find the maps under New Game. The Loading Stops railway route works with
-both supported MAIN MAP v2 revisions. No. 17's sound starts when the
-train loads. Press top-row 0 in the cab to sound the whistle.
+Find Earthwork under New Game. It works with both supported MAIN MAP v2
+revisions. No. 17's sound starts when the train loads. Press top-row 0 in
+the cab to sound the whistle.
+
+Earthwork uses native light soil on eligible dry shoulders around the route,
+blends turf beyond the ballast, and smooths steep dry outer banks. Start a
+fresh slot because v0.2.74 changes the authored terrain. To load an older
+Earthwork slot, close the game and restore its map from
+.groundwork-mod-launcher/previous-earthwork to assets/maps, then launch
+through Steam. Apply installs the revised map again.
+
+On Apply, the launcher moves its old Loading Stops, Low Track, Flat
+Railway Freight and Quarry Track maps out of the New Game list. To play
+an older save, copy its original map back to assets/maps from the
+.groundwork-mod-launcher/retired-railway-maps folder in the game directory.
 
 Find the five purchasable mods at the Machine Dealer. Each has its own
 name, dealer thumbnail and Machine Transport placement model.
@@ -58,10 +70,13 @@ Rear preload targets about 20 mm more ride height at rest. Front and rear spring
 Exhaust smoke starts at the tailpipes. The lights line up with the lamp housings. The car has tinted
 glass, lower seats, firmer suspension, V10 audio, and a 120 km/h speed limit.
 
-Railway Shuttle keeps the driver seated through render gaps. Rails,
-bridge decks, and supports have collision, with more road clearance at
-West Road, South Meadows, West Highline, and West Slope.
-Speed changes ramp smoothly. Exit on the deck at bridge crossings.
+Railway Shuttle uses E to board or exit No. 17. Use W and S to drive,
+B for the parking brake, and 0 for the whistle. Board at either rear
+corner of the stopped caboose and walk through the door. For the native
+dirt banks and graded pickup crossings, start a new save on MAIN MAP v2 -
+Perimeter Railway (Earthwork). Outdoors, steady hiss and coasting air fade
+between 4 and 14 metres from the locomotive. Save after moving the train
+to record its location for the next load.
 
 Launcher updates keep Railway Sound volume, whistle key, and custom
 audio directory. Disabling a mod keeps pre-existing maps and support

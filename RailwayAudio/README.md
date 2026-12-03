@@ -1,6 +1,8 @@
 # Automatic Railway Sound
 
-The railway profiles call the audio bridge from the existing native train telemetry publisher. The bridge starts the windowless sound player when No. 17 is active. While the train is active, it checks the player every two seconds and retries after a failed launch or an unexpected exit. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
+Outdoors, steady steam and coasting air use a separate 4–14 m fade from the chimney. The cab retains its local steam mix.
+
+The railway profiles call the audio bridge from the walking telemetry path and both camera paths. The bridge starts the windowless sound player when No. 17 is active. While the train is active, it checks the player every two seconds and retries after a failed launch or an unexpected exit. The player attaches to that process, validates the executable and reads the train's movement and camera data. It mutes stale or inactive telemetry and exits when the game closes.
 
 ## Build the patch profiles
 
@@ -17,8 +19,9 @@ python3 RailwayAudio/build_railway_audio_profiles.py \
 ```
 
 Pass `--verify Mods/RailwayAudio/profiles.json` in place of `--output` to
-reconstruct all 16 executable hashes and verify that the patches reverse.
-Verification also checks the PE checksum and requires adjacent image sections.
+reconstruct all 16 patched executables and verify that the patches reverse.
+Verification checks that all three telemetry calls reach the same audio bridge,
+checks the PE checksum and requires adjacent image sections.
 The preceding writable section includes the sound player's reserved state up to
 the first byte of the added audio code section.
 
@@ -34,6 +37,8 @@ python3 RailwayAudio/build_railway_audio_profiles.py \
 ```
 
 Run the command again with `--verify railway-audio.json` to check all 24 outputs and restore their original hashes. The verified manifest belongs at the root of `Mods/quarry-combinations.zip`.
+
+Use `--side-dump` for the original Side Dump profiles or `--quarry-trailers` for the updated trailer profiles. Include `--tanker` to build the corresponding combinations with Ready-Set-Gas. Repeat `--profile NAME` to build a subset, for example `--profile rail-hopper --profile rail-hopper-dump`. Pass the same profile options when verifying a subset manifest.
 
 The sound player uses the existing Railway WAVs. Build it with a .NET Framework C# compiler using the two C# files in this folder.
 

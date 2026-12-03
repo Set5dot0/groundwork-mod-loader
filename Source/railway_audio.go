@@ -116,7 +116,8 @@ func (catalog *modCatalog) openRailwayAudio(modsDir string, railway, quarry modA
 		managedFile{railID, railwayAudioDir + "RailwaySound.json", digest(data), data},
 	)
 	for _, sound := range []string{
-		"brake.wav", "exhaust_chuff.wav", "rail_clack.wav", "rolling_loop.wav", "steam_idle.wav", "whistle.wav",
+		"brake.wav", "exhaust_chuff.wav", "exhaust_chuff_2.wav", "exhaust_chuff_3.wav", "exhaust_chuff_4.wav",
+		"exhaust_drift.wav", "rail_clack.wav", "rolling_loop.wav", "steam_idle.wav", "whistle.wav",
 	} {
 		path := "RailwaySounds/" + sound
 		data, err := railway.read(path)

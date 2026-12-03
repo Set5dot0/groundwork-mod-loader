@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -22,15 +23,22 @@ import (
 var railwayMapCommandForBuild func(context.Context, string, string, string) *exec.Cmd = railwayMapCommand
 
 const (
-	railwayMainMapName   = "assets/maps/main-map-perimeter-railway-loading-stops.groundwork-simulator-map"
-	railwayStockMapName  = "main-map.groundwork-simulator-map"
-	railwayMapHelperName = "Main_Railway_Map.exe"
-	railwayMapHelperHash = "008eb349414d82fd33630f19aa777dd9ef0529b8588e9af8979cb0a99d70b867"
+	railwayMainMapName      = "assets/maps/main-map-perimeter-railway-loading-stops.groundwork-simulator-map"
+	railwayLowMapName       = "assets/maps/main-map-perimeter-railway-loading-stops-low-track.groundwork-simulator-map"
+	railwayEarthworkMapName = "assets/maps/main-map-perimeter-railway-loading-stops-earthwork.groundwork-simulator-map"
+	railwayStockMapName     = "main-map.groundwork-simulator-map"
+	railwayMapHelperName    = "Main_Railway_Map.exe"
+	railwayMapHelperHash    = "a84c492729f7bd58374bb37ec5eff605b5537f08397ffb7a84bd3d9ae35b5170"
 )
 
 type railwayMapRevision struct {
 	stockHash, deltaName, deltaHash, archiveHash, contentHash, metaHash string
 	manifestSize, projectSize                                           uint64
+}
+
+type railwayMapSpec struct {
+	name      string
+	revisions []railwayMapRevision
 }
 
 // Exact known surveys share their map identity. Existing recognized output is
@@ -58,17 +66,126 @@ var railwayMapRevisions = [...]railwayMapRevision{
 	},
 }
 
-func railwayRevisionForStock(hash string) *railwayMapRevision {
-	for i := range railwayMapRevisions {
-		if railwayMapRevisions[i].stockHash == hash {
-			return &railwayMapRevisions[i]
+var railwayLowMapRevisions = [...]railwayMapRevision{
+	{
+		stockHash:    "3e19701655bd26f81b9f7c8634b12ba7d71ca3de34fc8f107189cb5f4c7fad42",
+		deltaName:    "Main_Perimeter_Loading_Stops_Low_Track_Map_Delta.json",
+		deltaHash:    "37e1997e49845a9c419d7270ca9c01b71d8f53bdb123013c206901ee34d1a974",
+		archiveHash:  "91ff98f66db1e7f3e28be8496852c015d96add106d3f324663f45403dbe779c9",
+		contentHash:  "88a7f415b1b8ee40190c98daeec15f797512c24d645bf4cbf867e47b6a5da60b",
+		metaHash:     "ad2178261779bda5be68edd595f21e21f76e206c4a97b9f96ee8808601998d72",
+		manifestSize: 1578,
+		projectSize:  16691211,
+	},
+}
+
+var railwayEarthworkRevisions = [...]railwayMapRevision{
+	{
+		stockHash:    "3e19701655bd26f81b9f7c8634b12ba7d71ca3de34fc8f107189cb5f4c7fad42",
+		deltaName:    "Main_Perimeter_Loading_Stops_Earthwork_Map_Delta.json",
+		deltaHash:    "22078577e98260b4f4a47a3952208f8cebed3ca08b241aeb11ad023f6b21e2a4",
+		archiveHash:  "5910f17b699a26969a8586bc43de7db4fba00160fca075fe34fde297dd82e357",
+		contentHash:  "2ed2b18474c92d4a36891d39897158f08155cad55902cf9cf508348a34c42f64",
+		metaHash:     "7bd7a87f1fb357cbd8618656294a5ae632331e5277ab8f545c8a79510ad85058",
+		manifestSize: 1590,
+		projectSize:  16691223,
+	},
+	{
+		stockHash:    "7b6952967f08c51c56c0557e05d6a7e257ba46c9bb01a7f9f6953dc638660b1d",
+		deltaName:    "Map_Deltas/7b6952967f08/Main_Perimeter_Loading_Stops_Earthwork_Map_Delta.json",
+		deltaHash:    "2903ee1652a2cfcb33406d9c38a2336b0dd48d58fa042477e532ed197c88b447",
+		archiveHash:  "06855bc05b480d80f82cf7e6023e7e9359ee12c4b907d606a4a7037556809460",
+		contentHash:  "574e3de7c253071ba873a1004a1a9954e05f9e5657375b0f5d90f2f9b4d23152",
+		metaHash:     "ea1767ee750cd0e2174b7cefaf4357c4a7d486c7e00c751f9b9ec119d23bfbb7",
+		manifestSize: 1618,
+		projectSize:  16691547,
+	},
+}
+
+var railwayMaps = [...]railwayMapSpec{
+	{name: railwayMainMapName, revisions: railwayMapRevisions[:]},
+	{name: railwayLowMapName, revisions: railwayLowMapRevisions[:]},
+	{name: railwayEarthworkMapName, revisions: slices.Concat(railwayEarthworkRevisions[:], earthworkV071Revisions[:], earthworkV072Revisions[:], earthworkV073Revisions[:], refinedEarthworkRevisions[:])},
+}
+
+const retiredRailwayMapDir = installDirName + "/retired-railway-maps/"
+
+var retiredRailwayMapNames = [...]string{
+	railwayMainMapName,
+	railwayLowMapName,
+	"assets/maps/Flat_Railway_No_17_Freight.groundwork-simulator-map",
+	"assets/maps/Flat_Railway_No_17_Freight_Quarry_Track.groundwork-simulator-map",
+}
+
+// Keep the original bytes outside the game's map directory so existing saves
+// can use the map again if the player restores it.
+func (install installation) retireRailwayMaps(owned map[string]string) ([]fileChange, error) {
+	var changes []fileChange
+	for _, name := range retiredRailwayMapNames {
+		hash := owned[name]
+		if hash == "" {
+			continue
+		}
+		original := install.destination(name)
+		current, err := currentHash(original)
+		if err != nil {
+			return nil, err
+		}
+		delete(owned, name)
+		if current != hash {
+			continue
+		}
+		backup := retiredRailwayMapDir + hash + "/" + filepath.Base(name)
+		saved, err := currentHash(install.destination(backup))
+		if err != nil {
+			return nil, err
+		}
+		if saved == "" {
+			data, err := os.ReadFile(original)
+			if err != nil {
+				return nil, err
+			}
+			changes = append(changes, fileChange{Name: backup, After: hash, data: data})
+		} else if saved != hash {
+			return nil, fmt.Errorf("the retired railway map backup for %s has changed", filepath.Base(name))
+		}
+		changes = append(changes, fileChange{Name: name, Before: hash})
+	}
+	return changes, nil
+}
+
+func validRetiredRailwayBackup(change fileChange) bool {
+	if change.Before != "" || change.After == "" || !validDigestOrEmpty(change.After) {
+		return false
+	}
+	if change.Name == previousEarthworkBackup(change.After) {
+		return true
+	}
+	prefix := retiredRailwayMapDir + change.After + "/"
+	name, ok := strings.CutPrefix(change.Name, prefix)
+	return ok && slices.Contains(retiredRailwayMapNames[:], "assets/maps/"+name)
+}
+
+func railwayMapByName(name string) *railwayMapSpec {
+	for i := range railwayMaps {
+		if railwayMaps[i].name == name {
+			return &railwayMaps[i]
 		}
 	}
 	return nil
 }
 
-func knownRailwayArchive(hash string) bool {
-	for _, revision := range railwayMapRevisions {
+func (spec railwayMapSpec) revisionForStock(hash string) *railwayMapRevision {
+	for i := range spec.revisions {
+		if spec.revisions[i].deltaName != "" && spec.revisions[i].stockHash == hash {
+			return &spec.revisions[i]
+		}
+	}
+	return nil
+}
+
+func (spec railwayMapSpec) knownArchive(hash string) bool {
+	for _, revision := range spec.revisions {
 		if revision.archiveHash == hash {
 			return true
 		}
@@ -78,26 +195,26 @@ func knownRailwayArchive(hash string) bool {
 
 // Railway Main Map generation uses a temporary copy of the local stock map.
 // The caller commits only the verified output with the other managed files.
-func (catalog modCatalog) railwayMainMap(root string) (managedFile, error) {
-	destination := filepath.Join(root, filepath.FromSlash(railwayMainMapName))
-	active, err := railwayMapHash(destination)
+func (spec railwayMapSpec) prepare(catalog modCatalog, root string) (managedFile, error) {
+	destination := filepath.Join(root, filepath.FromSlash(spec.name))
+	active, err := spec.fileHash(destination)
 	if err != nil {
 		return managedFile{}, err
 	}
 	if active != "" {
-		return loadRailwayMainMap(destination)
+		return spec.load(destination, nil)
 	}
 	source := filepath.Join(filepath.Dir(destination), railwayStockMapName)
 	sourceHash, err := currentHash(source)
 	if err != nil {
 		return managedFile{}, err
 	}
-	revision := railwayRevisionForStock(sourceHash)
+	revision := spec.revisionForStock(sourceHash)
 	if revision == nil {
-		// The two bundled quarry maps are available independently of this overlay.
+		// An existing valid map can still load when the stock revision differs.
 		return managedFile{}, nil
 	}
-	mapDelta := catalog.railMapDeltas[sourceHash]
+	mapDelta := catalog.railMapDeltas[revision.deltaName]
 	if digest(catalog.railMapHelper) != railwayMapHelperHash || digest(mapDelta) != revision.deltaHash {
 		return managedFile{}, errors.New("the Railway Shuttle map builder or delta failed verification")
 	}
@@ -132,32 +249,28 @@ func (catalog modCatalog) railwayMainMap(root string) (managedFile, error) {
 		}
 		return managedFile{}, fmt.Errorf("building the railway map failed: %w (%s)", err, strings.TrimSpace(string(text)))
 	}
-	return loadRailwayMainMapForRevision(filepath.Join(maps, filepath.Base(destination)), revision)
+	return spec.load(filepath.Join(maps, filepath.Base(destination)), revision)
 }
 
-func loadRailwayMainMap(path string) (managedFile, error) {
-	return loadRailwayMainMapForRevision(path, nil)
-}
-
-func loadRailwayMainMapForRevision(path string, revision *railwayMapRevision) (managedFile, error) {
+func (spec railwayMapSpec) load(path string, revision *railwayMapRevision) (managedFile, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return managedFile{}, err
 	}
 	hash := digest(data)
-	if (revision != nil && hash != revision.archiveHash) || (revision == nil && !knownRailwayArchive(hash)) {
-		if err := verifyRailwayMainMapRevision(bytes.NewReader(data), int64(len(data)), revision); err != nil {
-			return managedFile{}, fmt.Errorf("railway loading stops map failed verification: %w", err)
+	if (revision != nil && hash != revision.archiveHash) || (revision == nil && !spec.knownArchive(hash)) {
+		if err := spec.verify(bytes.NewReader(data), int64(len(data)), revision); err != nil {
+			return managedFile{}, fmt.Errorf("railway map failed verification: %w", err)
 		}
 	}
-	return managedFile{modID: railID, name: railwayMainMapName, hash: hash, data: data}, nil
+	return managedFile{modID: railID, name: spec.name, hash: hash, data: data}, nil
 }
 
-// railwayMapHash recognizes a previously generated map without requiring the
+// fileHash recognizes a previously generated map without requiring the
 // stock map to still exist. It preserves same-name maps with different content.
-func railwayMapHash(path string) (string, error) {
+func (spec railwayMapSpec) fileHash(path string) (string, error) {
 	hash, err := currentHash(path)
-	if err != nil || hash == "" || knownRailwayArchive(hash) {
+	if err != nil || hash == "" || spec.knownArchive(hash) {
 		return hash, err
 	}
 	file, err := os.Open(path)
@@ -169,17 +282,13 @@ func railwayMapHash(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := verifyRailwayMainMap(file, info.Size()); err != nil {
+	if err := spec.verify(file, info.Size(), nil); err != nil {
 		return "", fmt.Errorf("a different file already occupies %s: %w", path, err)
 	}
 	return hash, nil
 }
 
-func verifyRailwayMainMap(reader io.ReaderAt, size int64) error {
-	return verifyRailwayMainMapRevision(reader, size, nil)
-}
-
-func verifyRailwayMainMapRevision(reader io.ReaderAt, size int64, revision *railwayMapRevision) error {
+func (spec railwayMapSpec) verify(reader io.ReaderAt, size int64, revision *railwayMapRevision) error {
 	archive, err := zip.NewReader(reader, size)
 	if err != nil {
 		return err
@@ -229,9 +338,9 @@ func verifyRailwayMainMapRevision(reader io.ReaderAt, size int64, revision *rail
 	}
 	metaHash := digest(metaData)
 	if revision == nil {
-		for i := range railwayMapRevisions {
-			if railwayMapRevisions[i].metaHash == metaHash {
-				revision = &railwayMapRevisions[i]
+		for i := range spec.revisions {
+			if spec.revisions[i].metaHash == metaHash {
+				revision = &spec.revisions[i]
 				break
 			}
 		}

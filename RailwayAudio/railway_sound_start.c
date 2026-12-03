@@ -27,12 +27,15 @@ _Static_assert(sizeof(ProcessInfo) == 24, "Win64 PROCESS_INFORMATION");
 typedef uint32_t (WIN *ModuleName)(void *, uint16_t *, uint32_t);
 typedef uint32_t (WIN *CurrentPID)(void);
 typedef int (WIN *Close)(void *);
+typedef void *(WIN *CreateNamedMutex)(void *, int, const char *);
 typedef uint32_t (WIN *Wait)(void *, uint32_t);
 typedef int (WIN *Spawn)(const uint16_t *, uint16_t *, void *, void *, int, uint32_t,
                          void *, const uint16_t *, const StartupInfo *, ProcessInfo *);
 
 extern ModuleName railway_audio_iat_module_name HIDDEN;
 extern CurrentPID railway_audio_iat_current_pid HIDDEN;
+extern CreateNamedMutex railway_audio_iat_create_mutex HIDDEN;
+extern CurrentPID railway_audio_iat_last_error HIDDEN;
 extern Spawn railway_audio_iat_create_process HIDDEN;
 extern Close railway_audio_iat_close_handle HIDDEN;
 extern Wait railway_audio_iat_wait_for_process HIDDEN;
@@ -89,6 +92,10 @@ void HIDDEN railway_sound_camera_auto(const float camera[16], float height, int 
     uint16_t arguments[sizeof(program) / sizeof(program[0]) + 10];
     for (size_t i = 0; i < prefix; ++i)
         arguments[i] = program[i];
+    static const char owner_prefix[] = "Local\\QuarryNo17RailwaySound-";
+    char owner[sizeof(owner_prefix) + 10];
+    size_t owner_end = sizeof(owner_prefix) - 1;
+    for (size_t i = 0; i < owner_end; ++i) owner[i] = owner_prefix[i];
     uint16_t reverse[10];
     size_t digits = 0;
     do {
@@ -96,8 +103,18 @@ void HIDDEN railway_sound_camera_auto(const float camera[16], float height, int 
         pid /= 10;
     } while (pid);
     size_t end = prefix;
-    while (digits)
-        arguments[end++] = reverse[--digits];
+    while (digits) {
+        uint16_t digit = reverse[--digits];
+        arguments[end++] = digit;
+        owner[owner_end++] = (char)digit;
+    }
+    owner[owner_end] = 0;
+    void *marker = railway_audio_iat_create_mutex(NULL, 0, owner);
+    if (marker) {
+        int already_playing = railway_audio_iat_last_error() == 183; /* ERROR_ALREADY_EXISTS */
+        railway_audio_iat_close_handle(marker);
+        if (already_playing) goto done;
+    }
     arguments[end] = 0;
 
     StartupInfo start = { .size = sizeof(StartupInfo) };

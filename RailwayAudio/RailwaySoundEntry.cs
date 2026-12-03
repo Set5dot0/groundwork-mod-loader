@@ -5,6 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
 
 namespace QuarryRailway
 {
@@ -68,24 +71,115 @@ namespace QuarryRailway
 
     internal static class RailwaySoundEntry
     {
-        public static int Main(string[] args)
+        static int FindGame(string expectedPath)
         {
-            int processId;
-            if (!Environment.Is64BitProcess || args.Length != 1 ||
-                !Int32.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out processId) || processId <= 0)
-                return 1;
+            Process[] candidates = Process.GetProcessesByName("game");
             try
             {
+                foreach (Process candidate in candidates)
+                {
+                    try
+                    {
+                        ProcessModule module = candidate.MainModule;
+                        if (module != null && String.Equals(Path.GetFullPath(module.FileName), expectedPath,
+                                                            StringComparison.OrdinalIgnoreCase))
+                            return candidate.Id;
+                    }
+                    catch (System.ComponentModel.Win32Exception) { }
+                    catch (InvalidOperationException) { }
+                }
+            }
+            finally { foreach (Process candidate in candidates) candidate.Dispose(); }
+            return 0;
+        }
+
+        static int Play(int pid, string game, string directory)
+        {
+            CompanionSettings settings = CompanionSettings.Load(Path.Combine(directory, "RailwaySound.json"));
+            string assets = Path.GetFullPath(Path.Combine(directory, settings.AssetsDirectory));
+            return RailwaySound.Run(pid, game, settings.Profiles, assets, settings.Volume.Value,
+                                    settings.WhistleKey[0]) ? 0 : 1;
+        }
+
+        static string Hash(Stream data)
+        {
+            using (SHA256 sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", String.Empty);
+        }
+
+        static int WaitForGame(string game, string directory, TimeSpan timeout)
+        {
+            string config = Path.Combine(directory, "RailwaySound.json");
+            string installed = Path.Combine(directory, "RailwaySound.exe");
+            string key;
+            using (MemoryStream path = new MemoryStream(Encoding.UTF8.GetBytes(game.ToUpperInvariant())))
+                key = Hash(path);
+            using (SessionLock watcher = SessionLock.TryEnter(@"Local\QuarryNo17RailwayWatch-" + key))
+            {
+                if (watcher == null) return 0;
+                SoundLog.Write("Watching the selected game installation for Railway Sound.");
+                Stopwatch timer = Stopwatch.StartNew();
+                DateTime gameStamp = DateTime.MinValue, configStamp = DateTime.MinValue;
+                while (timer.Elapsed < timeout)
+                {
+                    if (!File.Exists(installed) || !File.Exists(config) || !File.Exists(game))
+                    {
+                        SoundLog.Write("Railway Sound is no longer installed in the selected game directory.");
+                        return 0;
+                    }
+                    DateTime gameNow = File.GetLastWriteTimeUtc(game), configNow = File.GetLastWriteTimeUtc(config);
+                    if (gameNow != gameStamp || configNow != configStamp)
+                    {
+                        string digest;
+                        using (FileStream file = File.Open(game, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                            digest = Hash(file);
+                        CompanionSettings settings = CompanionSettings.Load(config);
+                        if (!settings.Profiles.ContainsKey(digest))
+                        {
+                            SoundLog.Write("The selected game no longer has an installed railway sound profile. SHA-256 " + digest + ".");
+                            return 0;
+                        }
+                        gameStamp = gameNow;
+                        configStamp = configNow;
+                    }
+                    int pid = FindGame(game);
+                    if (pid != 0 && Play(pid, game, directory) == 0) return 0;
+                    Thread.Sleep(750);
+                }
+                SoundLog.Write("No matching game was running during the wait. Direct Steam starts still use the in-game audio bridge.");
+                return 0;
+            }
+        }
+
+        public static int Main(string[] args)
+        {
+            try
+            {
+                if (!Environment.Is64BitProcess) throw new InvalidOperationException("Railway Sound requires 64-bit Windows.");
                 string directory = AppDomain.CurrentDomain.BaseDirectory;
-                CompanionSettings settings = CompanionSettings.Load(Path.Combine(directory, "RailwaySound.json"));
                 string game = Path.GetFullPath(Path.Combine(directory, "..", "game.exe"));
-                string assets = Path.GetFullPath(Path.Combine(directory, settings.AssetsDirectory));
-                return RailwaySound.Run(processId, game, settings.Profiles, assets,
-                                         settings.Volume.Value, settings.WhistleKey[0]) ? 0 : 1;
+                if (args.Length == 2 && args[0] == "--wait")
+                {
+                    game = Path.GetFullPath(args[1]);
+                    return WaitForGame(game, Path.Combine(Path.GetDirectoryName(game), "Railway_Sound"), TimeSpan.FromMinutes(10));
+                }
+                int pid;
+                if (args.Length == 0)
+                {
+                    pid = FindGame(game);
+                    if (pid == 0)
+                    {
+                        SoundLog.Write("Manual start: open Groundwork first, then run RailwaySound.exe to retry audio.");
+                        return 0;
+                    }
+                }
+                else if (args.Length != 1 || !Int32.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out pid) || pid <= 0)
+                    throw new ArgumentException("Expected a game PID or --wait and the absolute game.exe path.");
+                return Play(pid, game, directory);
             }
             catch (Exception error)
             {
-                Trace.WriteLine("Railway Sound could not start: " + error.Message);
+                SoundLog.Write("Railway Sound stopped: " + error.GetType().Name + ": " + error.Message);
                 return 1;
             }
         }
