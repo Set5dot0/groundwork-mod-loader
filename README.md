@@ -32,12 +32,6 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. This bun
 
 Select any combination of the included mods. Quarry Hopper and Quarry Side Dump keep their Material Factory and cargo texture features when combined with other vehicles or Railway Shuttle. Titan Canyon and Railway Shuttle enable Menu Map Selector automatically.
 
-## Material Factory
-
-1. Hitch the trailer with **G**. Close the hopper’s bottom gate or lower the Side Dump’s tub, then park the trailer bin under the loading chute.
-2. Press **G** (**Y** on controller) at **Buy material at the silo**. Choose the material and amount, then select **Purchase & load**. Empty trailers take 42 m³ (Hopper) or 50 m³ (Side Dump).
-3. To sell, put the hopper’s bottom gate or the Side Dump’s left hatch over the separate unloading grate. Set the parking brake and use **Trailer loading toggle**. The factory pays as material enters the grate.
-
 ## Included changes
 
 The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
@@ -56,8 +50,6 @@ The playable packages include asset terms for SetAName’s original work. The Re
 Launcher updates keep your Railway Sound volume, whistle key, and custom audio directory. Disabling a mod keeps pre-existing maps and support files used by the standalone Orange Lambo and Paydirt installers.
 
 The tanker and side dump check the player’s path against their body hitboxes while walking and sprinting. The side dump leaves the fifth-wheel approach clear for vehicle collision checks.
-
-When towing either trailer through a sharp turn, the hitch now spreads large heading corrections across several physics steps. The landing feet on both semi-trailers extend to wheel level when parked and retract when hitched.
 
 
 ## Existing saves
