@@ -395,10 +395,10 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 
 func openCatalog(dir string) (modCatalog, error) {
 	const menuChecksum = "ff9a503913de8f042287a26bb93fc95b674067b7f1b67b70de987d31f04171c8"
-	const railChecksum = "7b4b13bada65febdcc5a86916dcf037cc2b17a32dbd6f8681e4d73800bf85876"
+	const railChecksum = "76f3f863fb8e2d81bc496e7e46b84b3c9af1444103cf67cd79465a59e38f01e9"
 	const railManifestChecksum = "d425f19e346d92c5eeaff0f110794a860eb63dd82e09e09af4f20c95e97665ec"
 	const slotsChecksum = "999af2fd72099396a41559457e9d090b1d54aa46c4e9b2ca77db363ebcfe349e"
-	const coupeChecksum = "ba2983fc14aa00946095b576c33be0d64986169ab47e8132881552e520101fcd"
+	const coupeChecksum = "2e62bf2fb12a3afa305f8d60ee34ebab0653f9a2562caffa20a5368376793c80"
 	const tankerChecksum = "8549217f017e15704b59a2505bba04f1ed5b60cfe5a45acbb5c1cb0dcefd9357"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
@@ -514,6 +514,9 @@ func openCatalog(dir string) (modCatalog, error) {
 		return modCatalog{}, err
 	}
 	if err := catalog.openRailwayAudio(dir, rail, quarry, railParents); err != nil {
+		return modCatalog{}, err
+	}
+	if err := catalog.registerPrevious075(); err != nil {
 		return modCatalog{}, err
 	}
 	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"

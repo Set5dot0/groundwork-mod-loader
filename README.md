@@ -1,7 +1,10 @@
-# Groundwork Mod Launcher v0.2.75
+# Groundwork Mod Launcher v0.2.76
+
 A portable launcher for **Groundwork Simulator 0.1.4.9 on Windows x64**. Use it to install and combine mods for single-player saves.
 
 For Groundwork Simulator 0.1.4.8, use the [v0.2.74 launcher release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74).
+
+Groundwork 0.1.4.9 reordered the wheel-center slots. The Orange Lambo now steers at the front axle and keeps the rear wheels centered. Offline steering checks and launcher upgrade tests passed. Windows gameplay verification is pending.
 
 Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material Factory. Both show different cargo textures for dirt, gravel, rocks, and coarse rocks. With the tractor’s parking brake released, you can tow it while the bottom gate moves.
 
@@ -64,4 +67,4 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the v0.2.75 test ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the v0.2.76 release ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).

@@ -1,6 +1,11 @@
-GROUNDWORK MOD LAUNCHER v0.2.75 TEST BUILD
+GROUNDWORK MOD LAUNCHER v0.2.76
 
 SetAName | Groundwork Simulator 0.1.4.9 | Windows x64 | Single-player
+
+Groundwork 0.1.4.9 reordered the wheel-center slots. The Orange Lambo
+now steers at the front axle and keeps the rear wheels centered. Offline
+steering checks and launcher upgrade tests passed. Windows gameplay
+verification is pending.
 
 With Ready-Set-Gas Semi enabled, drive a diesel machine beside either
 side of the tanker and press A at the refuel prompt while seated.

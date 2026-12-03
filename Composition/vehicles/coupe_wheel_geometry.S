@@ -28,8 +28,11 @@ fixed steering_base, movss, xmm9, wheel_stock_base, .Lbase
 # centred on the tire tread, which is 8.5 mm inboard of each front pivot.
 fixed steering_in, movss, xmm1, wheel_stock_negative_track, .Lsteer_left
 fixed steering_out, addss, xmm8, wheel_stock_positive_track, .Lsteer_right
-fixed front_centres, movups, xmm1, wheel_stock_front, .Lfront, xmmword
-fixed rear_centres, movups, xmm1, wheel_stock_rear, .Lrear, xmmword
+# In 0.1.4.9 the native front wheels are read from [rsp + 0x140].
+# The two legacy hook names follow the 0.1.4.8 load order. Keep their
+# stock operands and place the Coupe centres in the native axle slots.
+fixed front_centres, movups, xmm1, wheel_stock_front, .Lrear, xmmword
+fixed rear_centres, movups, xmm1, wheel_stock_rear, .Lfront, xmmword
 
 # Model coordinates measured from the ground datum. The native chassis uses a
 # datum 0.72 m above it. The rotated offset and the scalar offset must agree.
