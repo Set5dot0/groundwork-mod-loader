@@ -1,5 +1,4 @@
-# Groundwork Mod Launcher v0.2.75 test build
-
+# Groundwork Mod Launcher v0.2.75
 A portable launcher for **Groundwork Simulator 0.1.4.9 on Windows x64**. Use it to install and combine mods for single-player saves.
 
 For Groundwork Simulator 0.1.4.8, use the [v0.2.74 launcher release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74).
