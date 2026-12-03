@@ -34,7 +34,7 @@ Select any combination of the included mods. Quarry Hopper and Quarry Side Dump 
 
 ## Included changes
 
-The playable packages include asset terms for SetAName’s original work. The Ready-Set-Gas tanker uses the bundled game-ready model. [Asset license](ASSET_LICENSE.txt)
+The playable packages include asset terms for SetAName’s original work. [Asset license](ASSET_LICENSE.txt)
 
 - **Menu Map Selector.** The standalone installer can restore from the launcher’s verified stock backup. Existing saves use the map’s installed filename.
 - **Silverpine Reach.** The map is temporarily unavailable in the launcher.
@@ -44,27 +44,17 @@ The playable packages include asset terms for SetAName’s original work. The Re
 - **Railway Shuttle.** Press **E** to board or exit No. 17. Use **W** and **S** to drive, **B** for the parking brake, and **0** for the whistle. Board the stopped caboose at either rear corner and walk through the door. Earthwork blends exposed shoulders into the map's native golden soil and fills dry bridge approaches beneath the sleepers. Outdoors, steady steam hiss and coasting air fade between 4 and 14 metres from the locomotive. Save after moving the train to record its position for the next load.
 - **Ready-Set-Gas Semi.** The 45-foot tanker holds 25,000 L of diesel. The three middle rear markers keep marker brightness when braking. A frame crossbar supports them, and the ladder posts mount to the frame, tank, and catwalk. Collision follows the tanker body, including the shell, frame, and service hardware. The front air and electrical sockets are mounted to the frame. Park by a fuel yard pump and use its normal refuel prompt to fill the tanker. To fuel nearby equipment on foot, stand at the rearward valve position on either side. The landing gear sits 0.80 m farther back for tractor clearance. Back a TT-64, TT-44C, or TT-66 to the kingpin and press **G** to hitch. To refuel from the cab, drive a diesel machine beside either side of the tanker and press **A** at the refuel prompt.
 - **Quarry Side Dump.** Rectangular rear lamps fit the working tail, brake, turn, and reverse lights. The hydraulic cylinders follow the tub through its 70° tip range with clearance under the floor. Frame collisions follow the chassis. The 50 m³ bed rests on the chassis and tips independently up to 70°. A hatch halfway along the left wall slides forward as the tub tips, and material falls through the opening. The visible load recedes as the bed empties and clears at zero load. The cargo and its material type survive saving and reloading. The tires are 1.02 m in diameter. The rear collision follows the Quarry body for players and machinery. The invisible rear ramp is removed. Back a compatible semi tractor under the kingpin and press **G** to hitch. Stop, engage the parking brake, and use **Trailer loading toggle** to tip to the left.
-
 - **Quarry Hopper.** The 42 m³ bed funnels material through a flat sliding gate underneath. Use **Trailer loading toggle** to open or close the gate. With the parking brake released, the tractor can tow the hopper during the entire gate movement. Mixed loads show the texture of the largest material group.
 
 Launcher updates keep your Railway Sound volume, whistle key, and custom audio directory. Disabling a mod keeps pre-existing maps and support files used by the standalone Orange Lambo and Paydirt installers.
 
-The tanker and side dump check the player’s path against their body hitboxes while walking and sprinting. The side dump leaves the fifth-wheel approach clear for vehicle collision checks.
-
 
 ## Existing saves
 
-Silverpine Reach saves still need the map they were created with. The launcher removes v2.6 copies installed by the launcher and preserves saved games and manually installed maps.
 
 Start a new save on **MAIN MAP v2 - Perimeter Railway (Earthwork)**. The launcher builds Earthwork for either verified stock map revision. On Apply, it moves launcher-installed Loading Stops, Low Track, Flat Railway Freight and Quarry Track maps to `.groundwork-mod-launcher/retired-railway-maps` inside the game folder. Each older save needs its original map. To play it, copy its archived map file back to `assets/maps`.
 
-The v0.2.71 bridge fill changes the authored terrain used by the game's save compatibility check. Start a fresh Earthwork slot when upgrading from a build before the bridge fill. To reopen an older slot, close the game, restore its original map from `.groundwork-mod-launcher/previous-earthwork` to `assets/maps`, and launch the game through Steam. Clicking Apply reinstalls the current Earthwork map.
-
 The v0.2.74 update uses native light soil on eligible dry shoulders around the perimeter railway, blends turf beyond the ballast, and smooths steep dry outer banks. It changes the authored terrain baseline, so start a fresh Earthwork slot. The launcher backs up the exact previous Earthwork map under `.groundwork-mod-launcher/previous-earthwork` for older slots.
-
-Previously purchased Ready-Set-Gas Semi, Quarry Side Dump, and Quarry Hopper trailers keep their saved identities. If a previously purchased tanker disappeared, try a save copy that still contains the trailer.
-
-Fuel Trailers bought in the earlier Ready-Set-Gas replacement build load as stock Fuel Trailers and can lose fuel above 4,000 L. Quarry trailers bought through the v0.2.5 Platform Trailer listing keep that identity. If upgrading directly from that build, unload those trailers in v0.2.5 to recover their stored material.
 
 ## Build from source
 
