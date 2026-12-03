@@ -1,6 +1,6 @@
-GROUNDWORK MOD LAUNCHER v0.2.74
+GROUNDWORK MOD LAUNCHER v0.2.75 TEST BUILD
 
-SetAName | Groundwork Simulator 0.1.4.8 | Windows x64 | Single-player
+SetAName | Groundwork Simulator 0.1.4.9 | Windows x64 | Single-player
 
 With Ready-Set-Gas Semi enabled, drive a diesel machine beside either
 side of the tanker and press A at the refuel prompt while seated.
@@ -25,13 +25,16 @@ mod files, and starts the game.
 Open Save Editor launches the bundled Groundwork Save Editor v0.1.0.
 Clear earlier --map or --no-menu launch options in Steam before playing.
 Later game executables need matching patches.
+If Steam updated the game while mods were installed, point this launcher
+at the updated installation and click Apply again. For Groundwork 0.1.4.8,
+use the v0.2.74 launcher release.
 
 Sell owned Paydirt Slot Machines or Orange Lambos from their Machine
 Dealer listings. The normal resale rate applies to the mod's dealer price.
 
 INCLUDED MODS
 
-Menu Map Selector v0.3.4, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.23,
+Menu Map Selector v0.3.5, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.23,
 Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
 Ready-Set-Gas Semi v0.3.19, Quarry Side Dump v0.1.23, and Quarry Hopper v0.1.5.
 

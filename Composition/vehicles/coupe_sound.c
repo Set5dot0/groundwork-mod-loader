@@ -18,9 +18,9 @@ extern Clock coupe_iat_qpc PRIVATE;
 
 enum {
     ON_FOOT = 0x100c,
-    VEHICLES = 0x2e48,
-    VEHICLE_COUNT = 0x2e50,
-    SIMULATION_TICK = 0x3160,
+    VEHICLES = 0x2e50,
+    VEHICLE_COUNT = 0x2e58,
+    SIMULATION_TICK = 0x3168,
     VEHICLE_LENGTH = 0x620,
     VEHICLE_KIND = 0x616,
     PICKUP_KIND = 0x0b,

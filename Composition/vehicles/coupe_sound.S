@@ -45,6 +45,6 @@ coupe_sound_tick:
     pop rcx
     pop rax
     popfq
-    mov rdx, qword ptr [r8 + 0x2e48]
+    mov rdx, qword ptr [r8 + 0x2e50]
     jmp coupe_sound_continue
 .section .note.GNU-stack,"",@progbits

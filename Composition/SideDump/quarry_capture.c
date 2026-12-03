@@ -95,12 +95,12 @@ WIN HIDDEN void quarry_capture_candidate(unsigned char *target, NativeBedIterato
         return;
 
     const unsigned char *world = iterator->fleet - 0xd30;
-    const size_t machine_count = load_word(world + 0x2e50);
+    const size_t machine_count = load_word(world + 0x2e58);
     if (iterator->index < machine_count)
         return;
 
-    const unsigned char *trailers = (const unsigned char *) load_word(world + 0x29f0);
-    const size_t trailer_count = load_word(world + 0x29f8);
+    const unsigned char *trailers = (const unsigned char *) load_word(world + 0x29f8);
+    const size_t trailer_count = load_word(world + 0x2a00);
     size_t trailer_index = iterator->index - machine_count;
     while (trailer_index < trailer_count) {
         const unsigned char *trailer = trailers + trailer_index*trailer_stride;

@@ -19,7 +19,7 @@ paydirt_economy_hook:
     movaps [rsp + 0xa0], xmm4
     movaps [rsp + 0xb0], xmm5
 
-    mov rcx, [rsp + 0x108]
+    mov rcx, [rsp + 0x100]
     mov rdx, rdi
     mov r8, [rsp + 0x118]
     mov r9d, ebp
@@ -41,7 +41,7 @@ paydirt_economy_hook:
     add rsp, 0xc8
     popfq
 
-    movzx eax, BYTE PTR [rsi + 0x20fa]
+    movzx eax, BYTE PTR [rsi + 0x2172]
     jmp stock_economy_resume
 .size paydirt_economy_hook, .-paydirt_economy_hook
 .section .note.GNU-stack,"",@progbits

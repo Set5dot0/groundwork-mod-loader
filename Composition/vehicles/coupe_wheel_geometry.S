@@ -4,7 +4,7 @@
 # The suspension module classifies the machine once at substep entry and writes
 # the boolean to an unused Win64 incoming home slot. Keep flags, including the
 # condition across the front/rear table loads, and every unrelated register.
-.set mode_after_pushfq, 0xcc8
+.set mode_after_pushfq, 0xce8
 # Use the macros below directly: local labels use the expansion index.
 .macro fixed name, op, reg, stock, chosen, size=dword
 .global wheel_\name
@@ -23,11 +23,11 @@ wheel_\name:
 
 fixed slope_distance, movss, xmm3, wheel_stock_halfbase, .Lhalfbase
 fixed slope_grade, divss, xmm7, wheel_stock_base, .Lbase
-fixed steering_base, movss, xmm8, wheel_stock_base, .Lbase
+fixed steering_base, movss, xmm9, wheel_stock_base, .Lbase
 # Ackermann geometry uses the front steering pivots. The ground footprint is
 # centred on the tire tread, which is 8.5 mm inboard of each front pivot.
 fixed steering_in, movss, xmm1, wheel_stock_negative_track, .Lsteer_left
-fixed steering_out, addss, xmm14, wheel_stock_positive_track, .Lsteer_right
+fixed steering_out, addss, xmm8, wheel_stock_positive_track, .Lsteer_right
 fixed front_centres, movups, xmm1, wheel_stock_front, .Lfront, xmmword
 fixed rear_centres, movups, xmm1, wheel_stock_rear, .Lrear, xmmword
 
@@ -41,13 +41,13 @@ wheel_rotated_height:
     popfq
     push rax
     lea rax, [rip + .Loffset_pairs]
-    movq xmm9, qword ptr [rax + r14 * 8]
-    mulps xmm9, xmm6
+    movq xmm7, qword ptr [rax + rdi * 8]
+    mulps xmm7, xmm6
     pop rax
     jmp wheel_end_rotated_height
 .Lrot_stock:
     popfq
-    movaps xmm9, xmmword ptr [rsp + 0x520]
+    movaps xmm7, xmmword ptr [rsp + 0x550]
     jmp wheel_end_rotated_height
 
 .global wheel_scalar_height
@@ -58,7 +58,7 @@ wheel_scalar_height:
     popfq
     push rax
     lea rax, [rip + .Loffset_pairs]
-    movss xmm2, dword ptr [rax + r14 * 8]
+    movss xmm2, dword ptr [rax + rdi * 8]
     pop rax
     jmp wheel_end_scalar_height
 .Lscalar_stock:
@@ -66,16 +66,21 @@ wheel_scalar_height:
     movss xmm2, dword ptr [rip + wheel_stock_height]
     jmp wheel_end_scalar_height
 
-# During contact sampling, [rsp+0x480] holds the one-based wheel number.
+# During contact sampling, [rsp+0x4c0] holds the one-based wheel number.
 # During force application RDI holds the zero-based wheel number. The final
 # contact pass stores the validated index in RCX (0..3).
 .macro axle_compare which
 .ifc \which,probe
-    cmp qword ptr [rsp + 0x488], 2
+    cmp qword ptr [rsp + 0x4c8], 2
     ja 1f
+.else
+.ifc \which,force
+    cmp r12, 0x68  # two 0x34-byte wheel records
+    jae 1f
 .else
     cmp \which, 2
     jae 1f
+.endif
 .endif
 .endm
 .macro axle name, op, reg, stock, front, rear, which
@@ -98,14 +103,14 @@ wheel_\name:
 .endm
 
 axle contact_depth_a, movss, xmm0, wheel_stock_radius, .Lrf, .Lrr, probe
-axle contact_depth_b, movss, xmm9, wheel_stock_radius, .Lrf, .Lrr, probe
+axle contact_depth_b, movss, xmm1, wheel_stock_radius, .Lrf, .Lrr, probe
 axle terrain_lead, movss, xmm2, wheel_stock_lead, .Llead_f, .Llead_r, probe
-axle angular_speed, divss, xmm1, wheel_stock_radius, .Lrf, .Lrr, rdi
-axle tread_speed, mulss, xmm9, wheel_stock_radius, .Lrf, .Lrr, rdi
-axle load_torque, mulss, xmm0, wheel_stock_radius, .Lrf, .Lrr, rdi
-axle drive_torque, mulss, xmm2, wheel_stock_radius, .Lrf, .Lrr, rdi
-axle rolling_limit, movss, xmm4, wheel_stock_radius, .Lrf, .Lrr, rdi
-axle slip_torque, mulss, xmm2, wheel_stock_neg_radius, .Lnrf, .Lnrr, rdi
+axle angular_speed, divss, xmm1, wheel_stock_radius, .Lrf, .Lrr, force
+axle tread_speed, mulss, xmm9, wheel_stock_radius, .Lrf, .Lrr, force
+axle load_torque, mulss, xmm0, wheel_stock_radius, .Lrf, .Lrr, force
+axle drive_torque, mulss, xmm2, wheel_stock_radius, .Lrf, .Lrr, force
+axle rolling_limit, movss, xmm2, wheel_stock_radius, .Lrf, .Lrr, force
+axle slip_torque, mulss, xmm2, wheel_stock_neg_radius, .Lnrf, .Lnrr, force
 axle contact_speed, mulss, xmm4, wheel_stock_radius, .Lrf, .Lrr, rcx
 
 # The solver accepts one radius for its shared linked-wheel operation and its
@@ -161,7 +166,7 @@ wheel_\name:
     pushfq
     cmp byte ptr [rsp + mode_after_pushfq], 1
     jne .Lob_stock\@
-    cmp qword ptr [rsp + 0x488], 2
+    cmp qword ptr [rsp + 0x4c8], 2
     ja .Lob_rear\@
     popfq
     mov dword ptr [rsp + 0x20], 0x3df0a3d7 # 0.1175f
@@ -201,10 +206,10 @@ wheel_sampler_entry:
     lea rax, [rip + wheel_probe_last_return]
     cmp qword ptr [rsp + 0x1a8], rax
     ja .Lsampler_done
-    cmp byte ptr [rsp + 0x1b0 + 0xcc0], 1
+    cmp byte ptr [rsp + 0x1b0 + 0xce0], 1
     jne .Lsampler_done
     mov eax, 1
-    cmp qword ptr [rsp + 0x1b0 + 0x480], 2
+    cmp qword ptr [rsp + 0x1b0 + 0x4c0], 2
     jbe .Lsampler_save
     mov eax, 2
 .Lsampler_save:

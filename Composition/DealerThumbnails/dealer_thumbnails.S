@@ -81,13 +81,13 @@ dealer_thumbnail_detail_hook:
 dealer_thumbnail_card_image_hook:
     pushfq
     SAVE_VOLATILE
-    mov rax, [rbp + 0x390]
+    mov rax, [rbp + 0x380]
     movzx edx, word ptr [rax + 0x34]
     lea rcx, [r13 + 0xf0]
     call dealer_thumbnail_bind
     RESTORE_VOLATILE
     popfq
-    mov dword ptr [rbp + 0x604], 2
+    mov dword ptr [rbp + 0x5f4], 2
     jmp dealer_thumbnail_card_image_continue
 
 # Both native image queries reach here with the selected ImageNode in RDX.

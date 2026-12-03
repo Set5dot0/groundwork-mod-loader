@@ -22,13 +22,13 @@ static size_t word(const Byte *record,size_t offset) {
 
 NATIVE const Byte *hopper_silo_trailer(const Byte *world,size_t slot) {
     if (!world) return NULL;
-    size_t machines=word(world,0x2e50);
-    const Byte *fleet=(const Byte *)word(world,0x2e48);
-    if (!fleet || machines>word(world,0x2e40) || machines>SIZE_MAX/0x620 ||
+    size_t machines=word(world,0x2e58);
+    const Byte *fleet=(const Byte *)word(world,0x2e50);
+    if (!fleet || machines>word(world,0x2e48) || machines>SIZE_MAX/0x620 ||
         slot>=machines || fleet[slot*0x620+0x604]!=0) return NULL;
-    const Byte *trailer=(const Byte *)word(world,0x29f0);
-    size_t count=word(world,0x29f8);
-    if (!trailer || count>word(world,0x29e8) || count>SIZE_MAX/0x238) return NULL;
+    const Byte *trailer=(const Byte *)word(world,0x29f8);
+    size_t count=word(world,0x2a00);
+    if (!trailer || count>word(world,0x29f0) || count>SIZE_MAX/0x238) return NULL;
     for (size_t i=0;i<count;++i,trailer+=0x238) {
         if (word(trailer,0)==1 && word(trailer,8)==slot && quarry_trailer_kind(trailer))
             return trailer;

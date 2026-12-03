@@ -20,14 +20,14 @@ coupe_suspension_substep:
     jmp suspension_native_substep
 
 # The machine is classified once for this solver invocation. Its original
-# stack home is at RSP+0xcc0 after the native pushes and local allocation.
+# stack home is at RSP+0xce0 after the native pushes and local allocation.
 # The native load instructions do not change flags; some continuations use
 # the carry/zero/parity state from their preceding floating point comparisons.
 .macro select_constant name, instruction, reg, size, road, stock
 .global coupe_suspension_\name
 coupe_suspension_\name:
     pushfq
-    cmp byte ptr [rsp+0xcc8], 1
+    cmp byte ptr [rsp+0xce8], 1
     jne .Lstock\@
     \instruction \reg, \size ptr [rip+.L\road]
     popfq
@@ -38,29 +38,32 @@ coupe_suspension_\name:
     jmp suspension_after_\name
 .endm
 
-select_constant lower_probe, movss, xmm9, dword, extension, extension
-select_constant upper_probe, movss, xmm10, dword, compression, compression
-select_constant midpoint, movss, xmm7, dword, midpoint, midpoint
-select_constant lower_bracket, movss, xmm10, dword, extension, extension
+select_constant lower_probe, movss, xmm15, dword, extension, extension
+select_constant upper_probe, movss, xmm15, dword, compression, compression
+select_constant upper_probe_search, movss, xmm9, dword, compression, compression
+select_constant upper_probe_miss, movss, xmm15, dword, compression, compression
+select_constant upper_probe_ray, movss, xmm15, dword, compression, compression
+select_constant midpoint, movss, xmm12, dword, midpoint, midpoint
+select_constant lower_bracket, movss, xmm15, dword, extension, extension
 select_constant quarters, lea, rcx, byte, quarters, quarters
-select_constant lower_contact, movss, xmm9, dword, extension, extension
-select_constant upper_contact, movss, xmm10, dword, compression, compression
+select_constant lower_contact, movss, xmm15, dword, extension, extension
+select_constant upper_contact, movss, xmm3, dword, compression, compression
 select_constant lower_sweep, movss, xmm1, dword, extension, extension
 select_constant upper_sweep, movss, xmm0, dword, compression, compression
-select_constant full_extension, movss, xmm13, dword, extension, extension
+select_constant full_extension, movss, xmm14, dword, extension, extension
 select_constant lower_pair, movsd, xmm4, qword, lower_pair, lower_pair
 select_constant upper_pair, movsd, xmm2, qword, upper_pair, upper_pair
 
-# Native code has combined gravitational preload and spring force in XMM14.
-# Add rear preload here so the native damping mass and wheel travel stay intact.
+# The support-force term is in XMM9 at this site. Add the rear preload
+# before native damping and support-force clamping.
 .global coupe_suspension_speed_damping
 coupe_suspension_speed_damping:
     pushfq
-    cmp byte ptr [rsp+0xcc8], 1
+    cmp byte ptr [rsp+0xce8], 1
     jne .Lstock_damping
-    cmp r12, 2
+    cmp rdi, 2
     jb .Lcoupe_damping
-    addss xmm14, dword ptr [rip+.Lrear_ride_height_preload]
+    addss xmm9, dword ptr [rip+.Lrear_ride_height_preload]
 .Lcoupe_damping:
     lea rax, [rip+.Lhigh_damping]
     popfq
@@ -75,27 +78,30 @@ coupe_suspension_speed_damping:
 # mass. The front and rear use separately tuned rates throughout the stroke.
 .global coupe_suspension_axle
 coupe_suspension_axle:
-    cmp byte ptr [rsp+0xcc0], 1
+    cmp byte ptr [rsp+0xce0], 1
     jne .Lstock_axle
-    cmp r12, 2
+    # Preserve the stock intermediate vectors loaded before the axle branch.
+    movaps xmm2, xmmword ptr [rsp + 0x350]
+    movaps xmm1, xmmword ptr [rsp + 0x80]
+    cmp rdi, 2
     jae .Lrear_axle
-    movss xmm0, dword ptr [rip+.Lfront_bump_start]
-    movss xmm1, dword ptr [rip+.Lfront_damping]
-    movss xmm2, dword ptr [rip+.Lfront_fast_rate]
-    movss xmm3, dword ptr [rip+.Lfront_spring]
-    movss xmm14, dword ptr [rip+suspension_stock_front_share]
-    movss xmm15, dword ptr [rip+.Lfront_progression]
+    movss xmm5, dword ptr [rip+.Lfront_bump_start]
+    movss xmm3, dword ptr [rip+.Lfront_damping]
+    movss xmm4, dword ptr [rip+.Lfront_fast_rate]
+    movss xmm0, dword ptr [rip+.Lfront_spring]
+    movss xmm9, dword ptr [rip+suspension_stock_front_share]
+    movss xmm13, dword ptr [rip+.Lfront_progression]
     jmp suspension_apply_axle
 .Lrear_axle:
-    movss xmm0, dword ptr [rip+.Lrear_bump_start]
-    movss xmm1, dword ptr [rip+.Lrear_damping]
-    movss xmm2, dword ptr [rip+.Lrear_fast_rate]
-    movss xmm3, dword ptr [rip+.Lrear_spring]
-    movss xmm14, dword ptr [rip+suspension_stock_rear_share]
-    movss xmm15, dword ptr [rip+.Lrear_progression]
+    movss xmm5, dword ptr [rip+.Lrear_bump_start]
+    movss xmm3, dword ptr [rip+.Lrear_damping]
+    movss xmm4, dword ptr [rip+.Lrear_fast_rate]
+    movss xmm0, dword ptr [rip+.Lrear_spring]
+    movss xmm9, dword ptr [rip+suspension_stock_rear_share]
+    movss xmm13, dword ptr [rip+.Lrear_progression]
     jmp suspension_apply_axle
 .Lstock_axle:
-    movss xmm2, dword ptr [rip+suspension_stock_front_fast_rate]
+    movss xmm4, dword ptr [rip+suspension_stock_front_fast_rate]
     jmp suspension_after_axle
 
 .section .rodata.coupe_suspension,"a",@progbits

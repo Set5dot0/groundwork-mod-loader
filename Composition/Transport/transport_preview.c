@@ -108,7 +108,7 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
         return NULL;
 #if TRANSPORT_COUPE || TRANSPORT_SLOTS
     if (subject == 0) {
-        const unsigned char *vehicle = record_at(world, 0x2e40, 0x620, index);
+        const unsigned char *vehicle = record_at(world, 0x2e48, 0x620, index);
         if (!vehicle || vehicle[0x616] != 11)
             return NULL;
 #if TRANSPORT_COUPE
@@ -123,7 +123,7 @@ NATIVE const TransportProduct *transport_product(const unsigned char *world,
 #endif
 #if TRANSPORT_TANKER || TRANSPORT_DUMP || TRANSPORT_HOPPER
     if (subject == 1) {
-        const unsigned char *trailer = record_at(world, 0x29e8, 0x238, index);
+        const unsigned char *trailer = record_at(world, 0x29f0, 0x238, index);
         if (!trailer)
             return NULL;
 #if TRANSPORT_TANKER

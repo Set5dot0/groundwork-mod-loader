@@ -1,0 +1,27 @@
+{
+  "sources": [
+    "paydirt_exit_service.S",
+    "paydirt_exit_position.c"
+  ],
+  "hooks": [
+    {
+      "symbol": "paydirt_exit_place",
+      "address": 5489859064,
+      "original": "e833c01a00",
+      "transfer": "call"
+    },
+    {
+      "symbol": "paydirt_exit_service",
+      "address": 5491895468,
+      "original": "0f28b5a0320000"
+    }
+  ],
+  "symbols": {
+    "paydirt_exit_native_position": 5491612208,
+    "paydirt_exit_sinf": 5524327344,
+    "paydirt_exit_cosf": 5524327386,
+    "paydirt_exit_service_resume": 5491895475,
+    "paydirt_native_dismount": 5489858112
+  },
+  "verifiedTarget": "0.1.4.9"
+}

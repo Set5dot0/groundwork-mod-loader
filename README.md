@@ -1,8 +1,8 @@
-# Groundwork Mod Launcher v0.2.74
+# Groundwork Mod Launcher v0.2.75 test build
 
-A portable launcher for **Groundwork Simulator 0.1.4.8 on Windows x64**. Use it to install and combine mods for single-player saves.
+A portable launcher for **Groundwork Simulator 0.1.4.9 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-[Download the full v0.2.74 ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/download/v0.2.74/Groundwork_Mod_Launcher_v0.2.74.zip) · [Release notes](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74)
+For Groundwork Simulator 0.1.4.8, use the [v0.2.74 launcher release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74).
 
 Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material Factory. Both show different cargo textures for dirt, gravel, rocks, and coarse rocks. With the tractor’s parking brake released, you can tow it while the bottom gate moves.
 
@@ -15,13 +15,13 @@ Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material F
 
 **Play Vanilla** restores the verified original `game.exe`, removes the managed mod files, and starts the game. **Open Save Editor** opens the bundled Groundwork Save Editor v0.1.0.
 
-Clear earlier `--map` or `--no-menu` options in Steam before launching. This bundle supports the verified Windows 0.1.4.8 game build. Later game executables need matching patches.
+Clear earlier `--map` or `--no-menu` options in Steam before launching. If Steam updated your installation to 0.1.4.9 while mods were installed, open this launcher and click **Apply** again.
 
 ## Included mods
 
 | Mod | Version | Where to find it |
 | --- | --- | --- |
-| Menu Map Selector | v0.3.4 | Custom maps in **New Game** |
+| Menu Map Selector | v0.3.5 | Custom maps in **New Game** |
 | Titan Canyon | v0.36 | **New Game**, Titan Canyon |
 | Railway Shuttle (WIP) | v0.2.23 | **New Game**, MAIN MAP v2 - Perimeter Railway (Earthwork) |
 | Paydirt Slots | v0.1.17 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
@@ -65,4 +65,4 @@ cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the full v0.2.74 release ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Copy `Mods` and `Tools` from the v0.2.75 test ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).

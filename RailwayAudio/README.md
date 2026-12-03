@@ -6,20 +6,22 @@ The railway profiles call the audio bridge from the walking telemetry path and b
 
 ## Build the patch profiles
 
-Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock 0.1.4.8 executable and a copy patched with Menu Map Selector v0.3.4. Generate the 15 Railway combinations first using `Composition/build_profile_deltas.py`, with `--symbols` set to the directory passed below. Save the selector-based Railway linker symbol report in that directory as `rail-only.json`.
+Use Python 3, GCC and GNU binutils on x86-64 Linux or WSL. From the repository root with the release's `Mods` folder in place, pass your own stock Windows 0.1.4.9 executable, a copy patched with the 0.1.4.9 Menu Map Selector and its `menu-patch-data.json`. Generate the eight Railway profiles without Quarry trailers first using `Composition/build_profile_deltas.py` and retain their linker symbol reports. Set `--rail-only-manifest` to the rebuilt `rail.json` and use the same filename for its symbol report.
 
 ```sh
 python3 RailwayAudio/build_railway_audio_profiles.py \
   --original /path/to/stock/game.exe \
   --selector /path/to/selector/game.exe \
+  --menu-manifest /path/to/selector/menu-patch-data.json \
   --railway Mods/railway.zip --paydirt Mods/paydirt.zip --coupe Mods/coupe.zip \
-  --tanker Mods/tanker.zip --side-dump Mods/sidedump.zip \
+  --tanker Mods/tanker.zip \
+  --rail-only-manifest /path/to/profiles/rail.json \
   --symbols /path/to/profile/symbols \
-  --compatibility Mods/Compatibility --output Mods/RailwayAudio/profiles.json
+  --compatibility /path/to/profiles --output Mods/RailwayAudio/profiles.json
 ```
 
 Pass `--verify Mods/RailwayAudio/profiles.json` in place of `--output` to
-reconstruct all 16 patched executables and verify that the patches reverse.
+reconstruct all eight patched executables and verify that the patches reverse.
 Verification checks that all three telemetry calls reach the same audio bridge,
 checks the PE checksum and requires adjacent image sections.
 The preceding writable section includes the sound player's reserved state up to
@@ -30,6 +32,7 @@ The updated Quarry trailers have 24 additional Railway profiles. Generate their 
 ```sh
 python3 RailwayAudio/build_railway_audio_profiles.py \
   --original /path/to/stock/game.exe --selector /path/to/selector/game.exe \
+  --menu-manifest /path/to/selector/menu-patch-data.json \
   --railway Mods/railway.zip --paydirt Mods/paydirt.zip --coupe Mods/coupe.zip \
   --tanker Mods/tanker.zip --quarry-trailers Mods/hopper.zip \
   --compatibility /path/to/profiles --symbols /path/to/symbols \
@@ -38,7 +41,7 @@ python3 RailwayAudio/build_railway_audio_profiles.py \
 
 Run the command again with `--verify railway-audio.json` to check all 24 outputs and restore their original hashes. The verified manifest belongs at the root of `Mods/quarry-combinations.zip`.
 
-Use `--side-dump` for the original Side Dump profiles or `--quarry-trailers` for the updated trailer profiles. Include `--tanker` to build the corresponding combinations with Ready-Set-Gas. Repeat `--profile NAME` to build a subset, for example `--profile rail-hopper --profile rail-hopper-dump`. Pass the same profile options when verifying a subset manifest.
+For the previous 0.1.4.8 build, omit `--menu-manifest` and use the matching 0.1.4.8 executable and selector. The original Side Dump profiles use `--side-dump`. The updated trailer profiles use `--quarry-trailers`. Include `--tanker` to build the corresponding combinations with Ready-Set-Gas. Repeat `--profile NAME` to build a subset, for example `--profile rail-hopper --profile rail-hopper-dump`. Pass the same profile options when verifying a subset manifest.
 
 The sound player uses the existing Railway WAVs. Build it with a .NET Framework C# compiler using the two C# files in this folder.
 

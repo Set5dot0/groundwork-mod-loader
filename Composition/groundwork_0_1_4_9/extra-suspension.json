@@ -1,0 +1,27 @@
+{
+  "hooks": [
+    {
+      "address": 5495694653,
+      "symbol": "coupe_suspension_upper_probe_search",
+      "original": "f3440f100dee7a5602"
+    },
+    {
+      "address": 5495695763,
+      "symbol": "coupe_suspension_upper_probe_miss",
+      "original": "f3440f103d98765602"
+    },
+    {
+      "address": 5495695824,
+      "symbol": "coupe_suspension_upper_probe_ray",
+      "original": "f3440f103d5b765602"
+    }
+  ],
+  "symbols": {
+    "suspension_after_lower_probe": 5495693099,
+    "suspension_after_upper_probe": 5495694569,
+    "suspension_after_lower_bracket": 5495693457,
+    "suspension_after_upper_probe_search": 5495694662,
+    "suspension_after_upper_probe_miss": 5495695772,
+    "suspension_after_upper_probe_ray": 5495695833
+  }
+}

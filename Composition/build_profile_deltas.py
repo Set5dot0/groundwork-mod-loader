@@ -13,7 +13,10 @@ from tempfile import TemporaryDirectory
 from build_combination import (
     IMAGE_BASE, SECTION_LAYOUT, amalgamate_modules, compile_payload,
 )
-from pe_tools import ORIGINAL_SHA256, PE, SELECTOR_SHA256, align, assert_no_relocations, sha256
+from pe_tools import PE, align, assert_no_relocations, sha256
+
+ORIGINAL_SHA256 = "fcfa2160087e56490b6d25553e582ececd445643162ff97a459db5e82e75d8de"
+SELECTOR_SHA256 = "14ce3d3c09f6dd950fc586790c458f5ad70b9878a96ef2e945d5d54ec5c75a9d"
 from rail.prepare_rail import prepare
 from tanker import prepare_tanker
 from share_trailers import compose_distinct_trailers
@@ -125,7 +128,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
     hooks, sources, symbols, assets = amalgamate_modules(module_paths)
     with base_path.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
         if sha256(mapped) != base_hash:
-            raise ValueError(f"Expected the exact Windows 0.1.4.8 {input_kind} executable.")
+            raise ValueError(f"Expected the exact Windows 0.1.4.9 {input_kind} executable.")
         base = memoryview(mapped)
         pe = PE(base)
         assert (pe.n_sections, pe.base, pe.section_align, pe.raw_align) == (base_sections, IMAGE_BASE, 4096, 512)
@@ -207,7 +210,7 @@ def build_delta(base_path, module_paths, staging, output, input_kind="menu-selec
         base.release()
 
     manifest = {
-        "gameVersion": "0.1.4.8",
+        "gameVersion": "0.1.4.9",
         "assets": [{key: asset[key] for key in ("assetFile", "assetPath", "assetSha256")} for asset in assets],
         "variants": [{
             "kind": input_kind, "inputSha256": base_hash, "inputSize": base_size,

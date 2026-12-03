@@ -77,19 +77,19 @@ quarry_reverse_lamp_state:
     jz .Lreverse_off
     mov rcx, QWORD PTR [rdx + 8]
     mov rdx, QWORD PTR [rbp + 0x300]
-    cmp rcx, QWORD PTR [rdx + 0x29f8]    # Native trailer vector length
+    cmp rcx, QWORD PTR [rdx + 0x2a00]    # Native trailer vector length
     jae .Lreverse_off
     imul rcx, rcx, 0x238
-    add rcx, QWORD PTR [rdx + 0x29f0]
+    add rcx, QWORD PTR [rdx + 0x29f8]
     cmp BYTE PTR [rcx + 0x230], 1
     jne .Lreverse_off
     test BYTE PTR [rcx], 1              # Native attached tractor option
     jz .Lreverse_off
     mov rcx, QWORD PTR [rcx + 8]
-    cmp rcx, QWORD PTR [rdx + 0x2e50]    # Native vehicle vector length
+    cmp rcx, QWORD PTR [rdx + 0x2e58]    # Native vehicle vector length
     jae .Lreverse_off
     imul rcx, rcx, 0x620
-    add rcx, QWORD PTR [rdx + 0x2e48]
+    add rcx, QWORD PTR [rdx + 0x2e50]
     movzx edx, BYTE PTR [rcx + 0x616]
     cmp edx, 30
     ja .Lreverse_off

@@ -23,7 +23,7 @@ quarry_capture_capacity:
 quarry_capture_axes:
     test rsi, rsi
     js .Ltrailer_axes
-    mov rdx, qword ptr [r12 + 0x2e50]
+    mov rdx, qword ptr [r12 + 0x2e58]
     jmp quarry_capture_stock_axes
 .Ltrailer_axes:
     mov eax, 9
@@ -33,7 +33,7 @@ quarry_capture_axes:
 quarry_capture_material:
     test r15, r15
     js .Ltrailer_material
-    mov rdx, qword ptr [r12 + 0x2e50]
+    mov rdx, qword ptr [r12 + 0x2e58]
     jmp quarry_capture_stock_material
 .Ltrailer_material:
     mov rdi, qword ptr [rax + rcx*8 + 0x70]
@@ -53,7 +53,7 @@ quarry_capture_report:
 quarry_capture_state:
     test r15, r15
     js quarry_capture_finish_state
-    mov rdx, qword ptr [r12 + 0x2e50]
+    mov rdx, qword ptr [r12 + 0x2e58]
     jmp quarry_capture_stock_state
 
 # The fleet remapper copies valid truck beds to their new machine indices.

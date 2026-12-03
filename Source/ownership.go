@@ -84,8 +84,10 @@ func (install installation) standaloneCompanions(modID, directory, product strin
 		return standaloneCompanions{}
 	}
 	unverified := standaloneCompanions{unverified: true}
+	currentBuild := (state.InputSHA256 == stockHash || state.InputSHA256 == menuHash) && install.catalog.knows(state.OutputSHA256)
+	previousBuild := (state.InputSHA256 == previousGameStockSHA256 || state.InputSHA256 == previousGameMenuSHA256) && previousGameHashes[state.OutputSHA256]
 	if err != nil || state.Product != product || state.Format != 1 ||
-		(state.InputSHA256 != stockHash && state.InputSHA256 != menuHash) || !install.catalog.knows(state.OutputSHA256) ||
+		(!currentBuild && !previousBuild) ||
 		len(state.SupportFiles) == 0 {
 		return unverified
 	}

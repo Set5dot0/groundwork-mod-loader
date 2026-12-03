@@ -139,10 +139,10 @@ NATIVE void quarry_capture_candidate(Byte *target, NativeBedIterator *iterator)
     quarry_capture_native_candidate(target,iterator);
     if (word(target+8)!=(UINT64_C(1)<<63)) return;
     const Byte *world=iterator->fleet-0xd30;
-    size_t machines=word(world+0x2e50);
+    size_t machines=word(world+0x2e58);
     if (iterator->index<machines) return;
-    const Byte *trailers=(const Byte *)word(world+0x29f0);
-    size_t count=word(world+0x29f8);
+    const Byte *trailers=(const Byte *)word(world+0x29f8);
+    size_t count=word(world+0x2a00);
     for (size_t i=iterator->index-machines; i<count; i++) {
         const Byte *trailer=trailers+i*0x238;
         iterator->index=machines+i+1;

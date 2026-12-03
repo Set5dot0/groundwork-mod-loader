@@ -109,11 +109,11 @@ hopper_gate_frame_step:
     # come directly from the hitch solver, before the native ramp sets RDI.
     mov rdi, qword ptr [rbp+0x6be0]
     check_moving sil, rdi, .Lstock_frame
-    step_gate rdi, "rbp+0x65d0"
-    mov r12, qword ptr [rbp+0x6c00]
-    mov rdx, qword ptr [rbp+0x6ae0]
-    mov dword ptr [rbp+0x68b0], 0
-    mov dword ptr [rbp+0x6898], 0
+    step_gate rdi, "rbp+0x6770"
+    mov r12, qword ptr [rbp+0x6bd0]
+    mov rdx, qword ptr [rbp+0x6ad0]
+    mov dword ptr [rbp+0x68d0], 0
+    mov dword ptr [rbp+0x68a0], 0
     jmp hopper_frame_tow
 .Lstock_frame:
     cmp sil, 3

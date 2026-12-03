@@ -80,7 +80,7 @@ static int is_occupied(const Fleet *fleet, size_t ordinal, NativeStr suffix)
 static void delivery_format(void *out, const void *format, const NativeFmtArgument *args,
                             const void *simulation, NativeStr suffix)
 {
-    const Fleet *fleet = (const void *)((const unsigned char *)simulation + 0x2e40);
+    const Fleet *fleet = (const void *)((const unsigned char *)simulation + 0x2e48);
     size_t ordinal = fleet->length;
     if (fleet->length > fleet->capacity || fleet->length > SIZE_MAX / sizeof(Vehicle) ||
         (fleet->length && !fleet->vehicles)) {

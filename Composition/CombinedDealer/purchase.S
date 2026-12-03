@@ -21,8 +21,8 @@ quarry_purchase_preview:
     cmp r8b,4
     jmp quarry_purchase_preview_resume
 .Lpreview_custom:
-    lea r8,[rdx+0x2878]
-    add rdx,0x29e8
+    lea r8,[rdx+0x2880]
+    add rdx,0x29f0
     jmp quarry_purchase_generate_id
 
 quarry_purchase_write_request:

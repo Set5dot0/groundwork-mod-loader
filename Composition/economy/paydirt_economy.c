@@ -3,9 +3,9 @@
 #include <stddef.h>
 
 enum {
-    SIMULATION_OVERRIDE = 0x31a9,
-    SESSION_STATE = 0x20fa,
-    SESSION_SEAT = 0x20fb,
+    SIMULATION_OVERRIDE = 0x31b1,
+    SESSION_STATE = 0x2172,
+    SESSION_SEAT = 0x2173,
     FUNDS_ELAPSED = 0x20,
     FUNDS_PROFILE = 0xc70,
     FUNDS_LEDGER = 0x1970,
@@ -36,7 +36,7 @@ typedef struct {
 } EconomyScope;
 
 _Static_assert(sizeof(LedgerPosting) == 32 && sizeof(GameVector) == 24,
-               "Groundwork 0.1.4.8 Windows x64 economy record size");
+               "Groundwork 0.1.4.9 Windows x64 economy record size");
 
 extern int64_t WIN stock_company_balance(const uint8_t *funds)
     __attribute__((visibility("hidden")));

@@ -224,6 +224,15 @@ func (install installation) recover() error {
 				break
 			}
 		}
+		if change.Name == "game.exe" && (previousGameHashes[change.Before] || previousGameHashes[change.After]) {
+			active, err := currentHash(install.destination(change.Name))
+			if err != nil {
+				return err
+			}
+			if active != stockHash {
+				return fmt.Errorf("the pending transaction belongs to the previous game build. Update Groundwork Simulator to %s or recover with the previous launcher", gameVersion)
+			}
+		}
 		if !install.validChange(change) {
 			return fmt.Errorf("invalid file in saved mod transaction")
 		}
@@ -241,7 +250,7 @@ func (install installation) validChange(change fileChange) bool {
 		return false
 	}
 	if change.Name == "game.exe" {
-		return install.catalog.knows(change.Before) && install.catalog.knows(change.After)
+		return install.knowsTransactionExecutable(change.Before) && install.knowsTransactionExecutable(change.After)
 	}
 	if railwayMapByName(change.Name) != nil || slices.Contains(retiredRailwayMapNames[:], change.Name) || change.Name == silverpineMapName || change.Name == ownershipName || change.Name == railwayAudioDir+"RailwaySound.json" {
 		return validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
@@ -264,6 +273,10 @@ func (install installation) validChange(change fileChange) bool {
 		}
 	}
 	return false
+}
+
+func (install installation) knowsTransactionExecutable(hash string) bool {
+	return install.catalog.knows(hash) || previousGameHashes[hash]
 }
 
 func validDigestOrEmpty(hash string) bool {
@@ -415,7 +428,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 				hash == "b35baa437c37e17bf93f62c9afe4843b052ac94736b594c905ee2bda57df149f" ||
 				hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||
 				hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
-				hash == quarryV025AudioConfigSHA))
+				hash == quarryV025AudioConfigSHA || hash == previousGameRailwayAudioConfigSHA256))
 }
 
 func changeBlob(stage string, index int, before bool) string {

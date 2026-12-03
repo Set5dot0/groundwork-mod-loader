@@ -43,14 +43,14 @@ quarry_store_append_hook:
     test dil, dil
     jne .Lappend_stock
     SAVE_VOLATILE
-    lea rcx, [rbp + 0x6a0]
+    lea rcx, [rbp + 0x690]
     call quarry_store_append
     mov rsi, rax
     RESTORE_VOLATILE
-    mov rax, [rbp + 0x6a0]
+    mov rax, [rbp + 0x690]
 .Lappend_stock:
     popfq
-    mov [rbp + 0x3c0], rax
+    mov [rbp + 0x3a8], rax
     jmp quarry_store_append_resume
 
 .global quarry_lookup_platform_descriptor

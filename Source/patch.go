@@ -15,9 +15,9 @@ import (
 )
 
 const (
-	gameVersion = "0.1.4.8"
-	stockHash   = "c16d7b048c2492c731de1aa2f9dfa5c05ec05dbfb58a4da1aab1987f1b050d7c"
-	menuHash    = "ed4c446a5f5f693cf8eee1de0b8922fa73d0b1a2a235ea565a9927bbffc7f9d7"
+	gameVersion = "0.1.4.9"
+	stockHash   = "fcfa2160087e56490b6d25553e582ececd445643162ff97a459db5e82e75d8de"
+	menuHash    = "14ce3d3c09f6dd950fc586790c458f5ad70b9878a96ef2e945d5d54ec5c75a9d"
 	menuID      = "menu-map-selector"
 	titanID     = "titan-canyon"
 	silverID    = "silverpine-reach"
@@ -394,11 +394,12 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 }
 
 func openCatalog(dir string) (modCatalog, error) {
-	const menuChecksum = "5a4e72c72620a257d1a6e5905aa158bef5f96b5a9118d8f029807aa9e8dec9a2"
-	const railChecksum = "594bf16a882208327b7891472305a4c623263c8432f94d1fb41c09f8edfb5b5e"
-	const slotsChecksum = "708746271d7af389b22cdee08e97de1749c881146a1b7debf70857944d72d05b"
-	const coupeChecksum = "354a41357bc96d8965aa1dabca36fe522df1a19f4e88850803769ad7db4b734c"
-	const tankerChecksum = "f9b65955316dbb87cfd24db7b8c6c84c4d459ea5a5c0dfda0f240eafe4c1015b"
+	const menuChecksum = "ff9a503913de8f042287a26bb93fc95b674067b7f1b67b70de987d31f04171c8"
+	const railChecksum = "7b4b13bada65febdcc5a86916dcf037cc2b17a32dbd6f8681e4d73800bf85876"
+	const railManifestChecksum = "d425f19e346d92c5eeaff0f110794a860eb63dd82e09e09af4f20c95e97665ec"
+	const slotsChecksum = "999af2fd72099396a41559457e9d090b1d54aa46c4e9b2ca77db363ebcfe349e"
+	const coupeChecksum = "ba2983fc14aa00946095b576c33be0d64986169ab47e8132881552e520101fcd"
+	const tankerChecksum = "8549217f017e15704b59a2505bba04f1ed5b60cfe5a45acbb5c1cb0dcefd9357"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err
@@ -419,11 +420,6 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err != nil {
 		return modCatalog{}, err
 	}
-	dump, err := openModArchive(dir, "sidedump.zip", sideDumpChecksum)
-	if err != nil {
-		return modCatalog{}, err
-	}
-
 	menu, err := openMenu(menuArchive)
 	if err != nil {
 		return modCatalog{}, err
@@ -432,11 +428,14 @@ func openCatalog(dir string) (modCatalog, error) {
 		patches:  map[string]binaryPatch{menuHash: menu},
 		profiles: map[profile]string{{}: stockHash, {menu: true}: menuHash},
 	}
-	railManifest, err := readNative(rail, "Rail_Patch_Data.json")
-	if err != nil {
+	railManifestPath := filepath.Join(dir, "RailwayPatch.json")
+	if err := verifyFile(railManifestPath, railManifestChecksum); err != nil {
 		return modCatalog{}, err
 	}
-	catalog.olderRailway = railManifest.PreviousRailwaySHA256
+	var railManifest nativeManifest
+	if err := readJSON(railManifestPath, &railManifest); err != nil {
+		return modCatalog{}, err
+	}
 	if err := catalog.addProfiles(railManifest, []modArchive{rail}, profile{railway: true}); err != nil {
 		return modCatalog{}, err
 	}
@@ -486,19 +485,10 @@ func openCatalog(dir string) (modCatalog, error) {
 		catalog.olderTanker[variant.OutputSHA256] = variant.InputSHA256
 	}
 
-	dumpManifest, err := readNative(dump, "Quarry_Side_Dump_Patch.json")
-	if err != nil {
-		return modCatalog{}, err
-	}
-	if err := catalog.addProfiles(dumpManifest, []modArchive{dump}, profile{dump: true}); err != nil {
-		return modCatalog{}, err
-	}
 	hopper, err := openModArchive(dir, "hopper.zip", hopperChecksum)
 	if err != nil {
 		return modCatalog{}, err
 	}
-	// Register the original Side Dump recipe before selecting the current
-	// trailer recipes so existing game files can be restored without a backup.
 	for _, item := range []compatibilityFile{
 		{"Quarry_Hopper_Patch.json", profile{hopper: true}},
 		{"Quarry_Side_Dump_Factory_Patch.json", profile{dump: true}},
@@ -512,7 +502,7 @@ func openCatalog(dir string) (modCatalog, error) {
 			return modCatalog{}, err
 		}
 	}
-	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker, dump}); err != nil {
+	if err := catalog.openCombinations(dir, []modArchive{rail, slots, coupe, tanker}); err != nil {
 		return modCatalog{}, err
 	}
 	railParents := catalog.railwayProfileKeys()
@@ -520,18 +510,10 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err != nil {
 		return modCatalog{}, err
 	}
-	// Updated Quarry models come from hopper.zip. The public sidedump.zip
-	// remains the model source for restoring earlier combinations.
 	if err := catalog.openQuarryCombinations(quarry, []modArchive{quarry, hopper, rail, slots, coupe, tanker}); err != nil {
 		return modCatalog{}, err
 	}
 	if err := catalog.openRailwayAudio(dir, rail, quarry, railParents); err != nil {
-		return modCatalog{}, err
-	}
-	if err := catalog.registerPreviousLauncher(); err != nil {
-		return modCatalog{}, err
-	}
-	if err := catalog.registerQuarryRecovery(); err != nil {
 		return modCatalog{}, err
 	}
 	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"
@@ -588,13 +570,9 @@ func (catalog modCatalog) openCombinations(dir string, archives []modArchive) er
 		{"slots-coupe-tanker.json", profile{slots: true, coupe: true, tanker: true}},
 		{"rail-slots-coupe-tanker.json", profile{railway: true, slots: true, coupe: true, tanker: true}},
 	}
-	combinations = append(combinations, combinationsForTrailer("dump", profile{dump: true})...)
 	for _, combo := range combinations {
 		path := filepath.Join(dir, "Compatibility", combo.file)
 		expected := combinationChecksums[combo.file]
-		if combo.key.dump {
-			expected = dumpCombinationChecksums[combo.file]
-		}
 		if err := verifyFile(path, expected); err != nil {
 			return fmt.Errorf("verify %s: %w", combo.file, err)
 		}

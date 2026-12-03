@@ -28,9 +28,9 @@ NATIVE const Byte *hopper_silo_order_tractor(const Byte *world, const Byte *orde
         !matches(destination.data, prefix, sizeof prefix-1)) return NULL;
     size_t count,capacity;
     const Byte *machines;
-    __builtin_memcpy(&capacity,world+0x2e40,sizeof capacity);
-    __builtin_memcpy(&machines,world+0x2e48,sizeof machines);
-    __builtin_memcpy(&count,world+0x2e50,sizeof count);
+    __builtin_memcpy(&capacity,world+0x2e48,sizeof capacity);
+    __builtin_memcpy(&machines,world+0x2e50,sizeof machines);
+    __builtin_memcpy(&count,world+0x2e58,sizeof count);
     if (!machines || count>capacity || count>SIZE_MAX/0x620) return NULL;
     for (size_t i=0; i<count; ++i) {
         if (machines[i*0x620+0x604]) continue;

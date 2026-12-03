@@ -19,56 +19,68 @@ for root in (HERE.parent / "Composition", HERE.parent / "launcher-v020" / "Compo
         break
 from pe_tools import PE, align, assert_no_relocations
 
-ORIGINAL = "c16d7b048c2492c731de1aa2f9dfa5c05ec05dbfb58a4da1aab1987f1b050d7c"
-SELECTOR = "ed4c446a5f5f693cf8eee1de0b8922fa73d0b1a2a235ea565a9927bbffc7f9d7"
+ORIGINAL_HASHES = {
+    "0.1.4.8": "c16d7b048c2492c731de1aa2f9dfa5c05ec05dbfb58a4da1aab1987f1b050d7c",
+    "0.1.4.9": "fcfa2160087e56490b6d25553e582ececd445643162ff97a459db5e82e75d8de",
+}
+LEGACY_SELECTOR = "ed4c446a5f5f693cf8eee1de0b8922fa73d0b1a2a235ea565a9927bbffc7f9d7"
 BASE_PROFILES = ("rail-only", "rail-slots", "rail-coupe", "rail-slots-coupe")
 
 TANKER_PROFILES = ("rail-tanker", "rail-slots-tanker", "rail-coupe-tanker", "rail-slots-coupe-tanker")
 
-IAT = {
-    "railway_audio_iat_create_mutex": (0x1497F9878, b"CreateMutexA"),
-    "railway_audio_iat_last_error": (0x1497F9BD8, b"GetLastError"),
-    "railway_audio_iat_module_name": (0x1497F9BA8, b"GetModuleFileNameW"),
-    "railway_audio_iat_current_pid": (0x1497F9A08, b"GetCurrentProcessId"),
-    "railway_audio_iat_create_process": (0x1497F98B0, b"CreateProcessW"),
-    "railway_audio_iat_close_handle": (0x1497F9BF0, b"CloseHandle"),
-    "railway_audio_iat_wait_for_process": (0x1497F9B38, b"WaitForSingleObject"),
+IAT_IMPORTS = {
+    b"CreateMutexA": "railway_audio_iat_create_mutex",
+    b"GetLastError": "railway_audio_iat_last_error",
+    b"GetModuleFileNameW": "railway_audio_iat_module_name",
+    b"GetCurrentProcessId": "railway_audio_iat_current_pid",
+    b"CreateProcessW": "railway_audio_iat_create_process",
+    b"CloseHandle": "railway_audio_iat_close_handle",
+    b"WaitForSingleObject": "railway_audio_iat_wait_for_process",
 }
 READ = 1 << 20
 
 
-def verify_imports(base):
-    """Verify the exact existing Win64 imports used by the extension."""
+def audio_imports(base):
+    """Resolve the extension's existing Win64 imports in the supplied executable."""
     pe = PE(base)
-    entries = dict(IAT.values())
-    import_rva = struct.unpack_from("<I", base, pe.optional + 112 + 8)[0]
+    imports = {}
+    import_rva, import_size = struct.unpack_from("<II", base, pe.optional + 112 + 8)
     descriptor = pe.offset(pe.base + import_rva)
-    while True:
-        original, _, _, _, first = struct.unpack_from("<IIIII", base, descriptor)
+    for offset in range(descriptor, descriptor + import_size - 19, 20):
+        original, _, _, library_rva, first = struct.unpack_from("<IIIII", base, offset)
         if not first:
             break
-        offset = pe.offset(pe.base + (original or first))
+        library = pe.offset(pe.base + library_rva)
+        if base[library:base.find(b"\0", library)].lower() != b"kernel32.dll":
+            continue
+        lookup = pe.offset(pe.base + (original or first))
         index = 0
         while True:
-            item = struct.unpack_from("<Q", base, offset + index * 8)[0]
+            item = struct.unpack_from("<Q", base, lookup + index * 8)[0]
             if not item:
                 break
             slot = pe.base + first + index * 8
-            if slot in entries:
-                assert not (item >> 63)
+            if not item >> 63:
                 name = pe.offset(pe.base + item) + 2
-                assert base[name:base.find(b"\0", name)] == entries.pop(slot)
+                symbol = IAT_IMPORTS.get(base[name:base.find(b"\0", name)])
+                if symbol is not None:
+                    if symbol in imports:
+                        raise ValueError(f"Ambiguous Railway audio import: {symbol}.")
+                    pe.offset(slot)
+                    imports[symbol] = slot
             index += 1
-        descriptor += 20
-    assert not entries, entries
+    missing = set(IAT_IMPORTS.values()) - imports.keys()
+    if missing:
+        raise ValueError("Missing Railway audio imports: " + ", ".join(sorted(missing)))
+    return imports
 
 
-def compile_hook(camera, flags, clock, code, bss, temp):
+def compile_hook(camera, flags, clock, code, bss, temp, imports):
     sources = temp / "railway_sound_start.o"
     script = temp / "railway_sound_start.ld"
     elf = temp / "railway_sound_start.elf"
     binary = temp / "railway_sound_start.bin"
-    symbols = {key: value for key, (value, _) in IAT.items()}
+    symbols = dict(imports)
     symbols.update(train_sound_camera=camera, railway_audio_telemetry_flags=flags, train_clock=clock)
     script.write_text("\n".join(f"{key} = {value:#x};" for key, value in symbols.items()) + f"""
 SECTIONS {{
@@ -319,7 +331,7 @@ def verify(parent, delta, expected, telemetry, native=None):
     print(f'{delta["kind"]}: exact forward and reverse SHA-256 verified', flush=True)
 
 
-def extend(name, parent, expected, native):
+def extend(name, parent, expected, native, imports):
     camera = native["train_sound_camera"]
     telemetry = native["train_sound_telemetry"] - 0x140000000
     clock = native["train_clock"]
@@ -343,7 +355,7 @@ def extend(name, parent, expected, native):
     # and verify the linked state fits, so the code address stays predictable.
     code_va = pe.base + align(bss_va - pe.base + 70000, pe.section_align)
     with TemporaryDirectory(prefix="railway-audio-native-") as work:
-        target, code, bss_size = compile_hook(camera, flags, clock, code_va, bss_va, Path(work))
+        target, code, bss_size = compile_hook(camera, flags, clock, code_va, bss_va, Path(work), imports)
     assert len(code) <= pe.section_align
     old_auth = pe.optional + 112 + 4 * 8
     insertion, certificate_size = struct.unpack_from("<II", parent.header, old_auth)
@@ -420,6 +432,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original", type=Path, required=True)
     parser.add_argument("--selector", type=Path, required=True)
+    parser.add_argument("--menu-manifest", type=Path, help="Verified selector build's menu-patch-data.json, required for 0.1.4.9.")
     parser.add_argument("--railway", type=Path, required=True)
     parser.add_argument("--paydirt", type=Path, required=True)
     parser.add_argument("--coupe", type=Path, required=True)
@@ -429,6 +442,7 @@ def main():
     quarry.add_argument("--side-dump", type=Path, help="Include the original Quarry Side Dump archive.")
     quarry.add_argument("--quarry-trailers", type=Path, help="Build the updated Hopper and Side Dump combinations using hopper.zip.")
     parser.add_argument("--profile", action="append", help="Process only this profile. May be repeated.")
+    parser.add_argument("--rail-only-manifest", type=Path, help="Use a freshly built rail.json in place of the archive's Rail_Patch_Data.json and read the matching symbol report.")
     parser.add_argument("--symbols", type=Path, required=True, help="Linked symbols for each selected profile.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--output", type=Path, help="Build the audio transitions.")
@@ -457,9 +471,23 @@ def main():
         menu = stack.enter_context(args.selector.open("rb"))
         original = stack.enter_context(mmap.mmap(stock.fileno(), 0, access=mmap.ACCESS_READ))
         selector = stack.enter_context(mmap.mmap(menu.fileno(), 0, access=mmap.ACCESS_READ))
-        assert hashlib.sha256(original).hexdigest() == ORIGINAL
-        assert hashlib.sha256(selector).hexdigest() == SELECTOR
-        verify_imports(original)
+        game_version = "0.1.4.8"
+        expected_selector = LEGACY_SELECTOR
+        if args.menu_manifest:
+            menu_data = json.loads(args.menu_manifest.read_bytes())
+            game_version = menu_data["game_build"]
+            if ORIGINAL_HASHES.get(game_version) != menu_data["original_sha256"]:
+                raise ValueError("The selector manifest does not target a supported stock build.")
+            if (len(original), len(selector)) != (menu_data["file_size"], menu_data["patched_file_size"]):
+                raise ValueError("The executable sizes do not match the selector manifest.")
+            expected_selector = menu_data["patched_sha256"]
+        if hashlib.sha256(original).hexdigest() != ORIGINAL_HASHES[game_version]:
+            raise ValueError(f"Expected the exact stock Windows executable for {game_version}.")
+        if hashlib.sha256(selector).hexdigest() != expected_selector:
+            raise ValueError(f"The selector executable does not match the {game_version} manifest.")
+        imports = audio_imports(original)
+        if audio_imports(selector) != imports:
+            raise ValueError("The selector changed the Railway audio imports.")
         railway, paydirt, coupe = (
             stack.enter_context(ZipFile(path)) for path in (args.railway, args.paydirt, args.coupe)
         )
@@ -478,25 +506,33 @@ def main():
         existing = {}
         if args.verify:
             document = json.loads(args.verify.read_bytes())
+            assert document["gameVersion"] == game_version
             existing = {item["kind"]: item for item in document["variants"]}
             assert len(existing) == len(document["variants"]) and set(existing) == set(profiles)
         result = []
         for name in profiles:
+            symbol_name = name
             if name == "rail-only":
-                package = json.loads(railway.read("Rail_Patch_Data.json"))
+                if args.rail_only_manifest:
+                    package = json.loads(args.rail_only_manifest.read_bytes())
+                    symbol_name = args.rail_only_manifest.stem
+                else:
+                    package = json.loads(railway.read("Rail_Patch_Data.json"))
             else:
                 package = json.loads((args.compatibility / (name + ".json")).read_bytes())
-            variant, = (item for item in package["variants"] if item["inputSha256"] == SELECTOR)
-            native = json.loads((args.symbols / f"{name}.json").read_bytes())
+            if package["gameVersion"] != game_version:
+                raise ValueError(f"The {name} profile does not target Groundwork Simulator {game_version}.")
+            variant, = (item for item in package["variants"] if item["inputSha256"] == expected_selector)
+            native = json.loads((args.symbols / f"{symbol_name}.json").read_bytes())
             expected = variant["outputSha256"]
             telemetry = native["train_sound_telemetry"] - 0x140000000
             parent = PublishedImage(selector, package, variant, bundles)
             if args.verify:
                 verify(parent, existing[name], expected, telemetry, native)
             else:
-                result.append(extend(name, parent, expected, native))
+                result.append(extend(name, parent, expected, native, imports))
     if args.output:
-        args.output.write_text(json.dumps({"gameVersion": "0.1.4.8", "variants": result}, indent=2) + "\n")
+        args.output.write_text(json.dumps({"gameVersion": game_version, "variants": result}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

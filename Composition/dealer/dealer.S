@@ -55,13 +55,13 @@ coupe_showroom_append_hook:
     test dil, dil
     jne .Lappend_done
     SAVE_VOLATILE
-    lea rcx, [rbp + 0x6a0]
+    lea rcx, [rbp + 0x690]
     call shared_showroom_append
     mov rsi, rax
     RESTORE_VOLATILE
 .Lappend_done:
     popfq
-    mov rax, qword ptr [rbp + 0x6a0]
+    mov rax, qword ptr [rbp + 0x690]
     jmp coupe_showroom_append_continue
 
 .macro DEALER_NAME entry, resume

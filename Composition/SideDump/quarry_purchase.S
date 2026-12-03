@@ -16,8 +16,8 @@ quarry_purchase_preview:
     jne .Lpreview_stock
     cmp r9b, QUARRY_MARKER
     jne .Lpreview_stock
-    lea r8, [rdx + 0x2878]
-    add rdx, 0x29e8
+    lea r8, [rdx + 0x2880]
+    add rdx, 0x29f0
     jmp quarry_purchase_generate_id
 .Lpreview_stock:
     sub rsp, 0x58

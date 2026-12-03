@@ -64,10 +64,10 @@ coupe_filter_positional_powertrain_event:
     push rcx
     mov rax, qword ptr [rbp+0x5f8]
     mov rcx, qword ptr [rbp+0x110]
-    cmp rcx, qword ptr [rax+0x2e50]
+    cmp rcx, qword ptr [rax+0x2e58]
     jae .Lkeep_checked_event
     imul rcx, rcx, 0x620
-    add rcx, qword ptr [rax+0x2e48]
+    add rcx, qword ptr [rax+0x2e50]
     cmp byte ptr [rcx+0x616], 11
     jne .Lkeep_checked_event
     call combined_pickup_variant

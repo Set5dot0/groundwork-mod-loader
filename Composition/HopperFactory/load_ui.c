@@ -13,7 +13,7 @@ extern NATIVE const Byte *hopper_silo_stock_find_factory(FactoryIterator *factor
 static const Byte *driven_trailer(const Byte *world)
 {
     size_t slot;
-    __builtin_memcpy(&slot, world + 0x3170, sizeof(slot));
+    __builtin_memcpy(&slot, world + 0x3178, sizeof(slot));
     return hopper_silo_trailer(world, slot);
 }
 
