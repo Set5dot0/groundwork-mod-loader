@@ -1,15 +1,15 @@
 package main
 
 var combinationChecksums = map[string]string{
-	"coupe-tanker.json":            "98f9fac8cf2e40713e66c54944cb4c19db8451646183e3e2036b739272215385",
-	"rail-coupe.json":              "6d20f9fc9855b08f3dce0418181ee94ccdc9a11cef9cdd995ef8a73091d3515e",
-	"rail-coupe-tanker.json":       "dce4fd15c994700e5286d9e180fcaea1cb4a540bf16284982047bfe271827d7a",
-	"rail-slots.json":              "7a73a00f69fb896758531216a53328b1e3e13eebe87afbdfca6f8febd6f57772",
-	"rail-slots-coupe.json":        "a55207cc5a3df284dccbcfdca12dbe770a1ff4acb450f3135ac003d6d04da8a5",
-	"rail-slots-coupe-tanker.json": "3222bf4a3812c425d95edcc372efac4e8d9d1b56407cbdfc6d77db78ea11a7fd",
-	"rail-slots-tanker.json":       "8c12841ddf6a08c6757c7054cfad77151831f0a7a3ad1e97b4e8e277ead5a06a",
-	"rail-tanker.json":             "fad8644648a004736f2dad7a8ac7fb684ff04b26c5546dbf424f4738fbcab78d",
-	"slots-coupe.json":             "4087817da679ffb8ef53be33315b04e211beed127731832eda4a0b6766943602",
-	"slots-coupe-tanker.json":      "e9691671dc8afbe95ca51a8cffbaef34a33cbc282744c98546a9a7bc6b6dc6e7",
-	"slots-tanker.json":            "8ce4cafe1934a245f8244e2b8e8edcf88a66d9626f8e91bc00bb69368698e465",
+	"coupe-tanker.json":            "21cbee3fb87ef656d44277969b13457ea7e5b9936d94c567ba7c1fa2c3d24e3c",
+	"rail-coupe.json":              "12b8d932eccc6299ff68fdb76b67400db0d70442cb9d95fb304581d7d545e00c",
+	"rail-coupe-tanker.json":       "74ccd6e0344165e6e254f7a47999c9985b10f8551e9059056263d77aaf633e32",
+	"rail-slots.json":              "566f05bf95953d15f13a3a4e0fd6f799836b2407150fec04e9ca39016293d037",
+	"rail-slots-coupe.json":        "2f99a8feb727e601551378908e4c596cb25bf1b238d60360cb28449e95be5f8e",
+	"rail-slots-coupe-tanker.json": "08dd09266fbd41dfeeb85b8502a25f41d1c331223fedaee4225bdbef6fcbb64d",
+	"rail-slots-tanker.json":       "55e335d25cb82d1d869b4652b59e2303f7d6ef1437cce2c1e8829751b1004921",
+	"rail-tanker.json":             "a3f331e3d620b2da4c8d991c0971cd15fb673db28142870af06090b17f8001e8",
+	"slots-coupe.json":             "d61412f102251fa9eed002a7e3ed2677c8649b8aa8c30ddedb0ae966f29fd94e",
+	"slots-coupe-tanker.json":      "f7de7a9fc6ff680a353e3596947b5273620c97147ab809c2cc069bb70f6c26a0",
+	"slots-tanker.json":            "6a8c249fc890aec40ba3c5bcb0b6c912cdde5a0eb24923cf47fc5577ee0328b0",
 }

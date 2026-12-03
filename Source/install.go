@@ -69,6 +69,9 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 	if err != nil {
 		return nil, err
 	}
+	if previousGameHashes[active] {
+		return nil, fmt.Errorf("Steam still has an earlier game.exe. Update Groundwork Simulator to %s and apply again", gameVersion)
+	}
 	if !install.catalog.knows(active) {
 		return nil, fmt.Errorf("the selected game.exe is unsupported. Apply mods to the original Groundwork Simulator %s executable or a recognized mod profile", gameVersion)
 	}
@@ -429,7 +432,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 				hash == "930749cda01dc09c700a05d270bc360dd0a91b9fd383f871468a9970a9ee8495" ||
 				hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
 				hash == quarryV025AudioConfigSHA || hash == previousGameRailwayAudioConfigSHA256 ||
-				hash == previous075RailwayAudioConfigSHA256))
+				hash == previous075RailwayAudioConfigSHA256 || hash == steam0149AudioConfigSHA256))
 }
 
 func changeBlob(stage string, index int, before bool) string {

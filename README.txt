@@ -1,11 +1,8 @@
-GROUNDWORK MOD LAUNCHER v0.2.76
+GROUNDWORK MOD LAUNCHER v0.2.77
 
-SetAName | Groundwork Simulator 0.1.4.9 | Windows x64 | Single-player
+SetAName | Groundwork Simulator 0.1.4.10 | Windows x64 | Single-player
 
-Groundwork 0.1.4.9 reordered the wheel-center slots. The Orange Lambo
-now steers at the front axle and keeps the rear wheels centered. Offline
-steering checks and launcher upgrade tests passed. Windows gameplay
-verification is pending.
+Updated for Groundwork 0.1.4.10. The Orange Lambo uses the correct front and rear tire radii for grip and braking, with front-wheel steering. Windows gameplay verification is pending.
 
 With Ready-Set-Gas Semi enabled, drive a diesel machine beside either
 side of the tanker and press A at the refuel prompt while seated.
@@ -17,11 +14,11 @@ The dealer refresh preserves mod titles and keeps text textures active.
 
 INSTALL AND PLAY
 
-1. Close the game and extract the entire ZIP. Keep Mods and Tools beside
+1. Close the game and extract the entire ZIP into a new folder. Keep Mods and Tools beside
    Groundwork Mod Launcher.exe.
 2. Open the launcher. Click Detect Steam or browse to the game's game.exe.
 3. Choose your mods and click Play Groundwork. Use Apply to install the
-   selected mods for the next Steam launch.
+   selected mods for the next Steam launch. The launcher copies the files.
 4. Start a new single-player slot for a custom map. Enable the matching
    map and mods before opening an existing modded save.
 
@@ -31,15 +28,17 @@ Open Save Editor launches the bundled Groundwork Save Editor v0.1.0.
 Clear earlier --map or --no-menu launch options in Steam before playing.
 Later game executables need matching patches.
 If Steam updated the game while mods were installed, point this launcher
-at the updated installation and click Apply again. For Groundwork 0.1.4.8,
-use the v0.2.74 launcher release.
+at the updated installation and click Apply again. Use launcher v0.2.76
+for Groundwork 0.1.4.9 and v0.2.74 for Groundwork 0.1.4.8.
+Allow about 3 GB free on the game drive while applying large Railway
+combinations.
 
 Sell owned Paydirt Slot Machines or Orange Lambos from their Machine
 Dealer listings. The normal resale rate applies to the mod's dealer price.
 
 INCLUDED MODS
 
-Menu Map Selector v0.3.5, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.23,
+Menu Map Selector v0.3.6, Titan Canyon v0.36, Railway Shuttle (WIP) v0.2.23,
 Paydirt Slots v0.1.17, Orange Lambo v0.1.27,
 Ready-Set-Gas Semi v0.3.19, Quarry Side Dump v0.1.23, and Quarry Hopper v0.1.5.
 

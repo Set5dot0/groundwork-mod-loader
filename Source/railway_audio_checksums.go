@@ -7,7 +7,7 @@ const (
 	launcherV0259RailwayAudioWorkerSHA = "7382b1667af7f0db9d9850a59d96bfe910bef06144a3821cd2158794c980aee7"
 	launcherV0260RailwayAudioWorkerSHA = "b0268d6fd113a8ddcb49f0c85711638584ce0474078b8c8c0a989d76506a9843"
 	railwayAudioWorkerSHA256           = "d7f4fb66aacb5ed4f4fc141c53928e26d814f25469b48f74c832ab9578a7be44"
-	railwayAudioManifestSHA256         = "417ea5342c9643fd29f8310fe2eddd63e2e734db734da599ee3e36152901d275"
+	railwayAudioManifestSHA256         = "758537290132ac4e77e1ce71d43c1b7b8c3c711be1d543c531ed3ec04cd7a48d"
 	launcherV0256RailwayAudioWorkerSHA = "7df7007e1eb0b2bec72742a9b5595b1b51eed51fd58bf3362af7a66fed0c6fff"
 )
 

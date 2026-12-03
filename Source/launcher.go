@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.76"
+const launcherVersion = "0.2.77"
 
 type Mod struct {
 	ID          string
@@ -57,7 +57,7 @@ func OpenLauncher() (*Launcher, error) {
 		bundleDir:    bundleDir,
 		settingsPath: filepath.Join(settingsDir, "SetAName", "GroundworkModLauncher", "settings.json"),
 		Mods: []Mod{
-			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.5", Description: "Choose custom maps from the New Game menu.", Available: true},
+			{ID: menuID, Name: "Menu Map Selector", Version: "0.3.6", Description: "Choose custom maps from the New Game menu.", Available: true},
 			{ID: titanID, Name: "Titan Canyon", Version: "0.36", Description: "Prospect a canyon with crater ponds and muddy roads.", Requires: []string{menuID}, Available: true},
 			{ID: railID, Name: "Railway Shuttle (WIP)", Version: "0.2.23", Description: "Board No. 17 with E on the Earthwork perimeter railway.", Requires: []string{menuID}, Available: true},
 			{ID: slotsID, Name: "Paydirt Slots", Version: "0.1.17", Description: "Buy a playable slot cabinet at the machine dealer.", Available: true},

@@ -15,9 +15,9 @@ import (
 )
 
 const (
-	gameVersion = "0.1.4.9"
-	stockHash   = "fcfa2160087e56490b6d25553e582ececd445643162ff97a459db5e82e75d8de"
-	menuHash    = "14ce3d3c09f6dd950fc586790c458f5ad70b9878a96ef2e945d5d54ec5c75a9d"
+	gameVersion = "0.1.4.10"
+	stockHash   = "42902de1416fbb225e088c0eee89552fab25c6661b263afd94cbc5ceaf68ed7f"
+	menuHash    = "f8a4304f320fe41baec4a34a9191bda26ef5385d684f987c4fad60dfa07621c8"
 	menuID      = "menu-map-selector"
 	titanID     = "titan-canyon"
 	silverID    = "silverpine-reach"
@@ -394,12 +394,12 @@ func (catalog modCatalog) addProfiles(manifest nativeManifest, archives []modArc
 }
 
 func openCatalog(dir string) (modCatalog, error) {
-	const menuChecksum = "ff9a503913de8f042287a26bb93fc95b674067b7f1b67b70de987d31f04171c8"
-	const railChecksum = "76f3f863fb8e2d81bc496e7e46b84b3c9af1444103cf67cd79465a59e38f01e9"
-	const railManifestChecksum = "d425f19e346d92c5eeaff0f110794a860eb63dd82e09e09af4f20c95e97665ec"
-	const slotsChecksum = "999af2fd72099396a41559457e9d090b1d54aa46c4e9b2ca77db363ebcfe349e"
-	const coupeChecksum = "2e62bf2fb12a3afa305f8d60ee34ebab0653f9a2562caffa20a5368376793c80"
-	const tankerChecksum = "8549217f017e15704b59a2505bba04f1ed5b60cfe5a45acbb5c1cb0dcefd9357"
+	const menuChecksum = "9516bced3b025a18885e834f54538389b4b3b7be02c00aecfe640496de3e5124"
+	const railChecksum = "05624b22d5e092a08bfe6905342330795bdf835c938f79d08d757e618a64f2f7"
+	const railManifestChecksum = "8cea821cf0f0f6234d79076e5e09b450d73c5aaf5d14b02645d9e33e714b0869"
+	const slotsChecksum = "09c67a9dc3f9aeb13ad42ad11a58ae5cd98cce8e8084dc4ed30698a782c7f577"
+	const coupeChecksum = "523206d8e2b8de79a6e9044058f05322f4ad69ab232c4106b0e2c3f76904f38d"
+	const tankerChecksum = "d1d246aac245e8844ea5117b21b68eeffc1b88d4284a60268f389021b4e10b8b"
 	menuArchive, err := openModArchive(dir, "menu.zip", menuChecksum)
 	if err != nil {
 		return modCatalog{}, err
@@ -514,9 +514,6 @@ func openCatalog(dir string) (modCatalog, error) {
 		return modCatalog{}, err
 	}
 	if err := catalog.openRailwayAudio(dir, rail, quarry, railParents); err != nil {
-		return modCatalog{}, err
-	}
-	if err := catalog.registerPrevious075(); err != nil {
 		return modCatalog{}, err
 	}
 	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"

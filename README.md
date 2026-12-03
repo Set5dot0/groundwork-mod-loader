@@ -1,29 +1,31 @@
-# Groundwork Mod Launcher v0.2.76
+# Groundwork Mod Launcher v0.2.77
 
-A portable launcher for **Groundwork Simulator 0.1.4.9 on Windows x64**. Use it to install and combine mods for single-player saves.
+A portable launcher for **Groundwork Simulator 0.1.4.10 on Windows x64**. Use it to install and combine mods for single-player saves.
 
-For Groundwork Simulator 0.1.4.8, use the [v0.2.74 launcher release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74).
+Use launcher v0.2.76 with Groundwork Simulator 0.1.4.9. For Groundwork Simulator 0.1.4.8, use the [v0.2.74 launcher release](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.74).
 
-Groundwork 0.1.4.9 reordered the wheel-center slots. The Orange Lambo now steers at the front axle and keeps the rear wheels centered. Offline steering checks and launcher upgrade tests passed. Windows gameplay verification is pending.
+Updated for Groundwork 0.1.4.10. The Orange Lambo uses the correct front and rear tire radii for grip and braking, with front-wheel steering. Windows gameplay verification is pending.
 
 Quarry Hopper and Quarry Side Dump can both buy and sell loads at the Material Factory. Both show different cargo textures for dirt, gravel, rocks, and coarse rocks. With the tractor’s parking brake released, you can tow it while the bottom gate moves.
 
 ## Install and play
 
-1. Close Groundwork Simulator. Extract the entire ZIP to a folder and keep `Mods` and `Tools` beside `Groundwork Mod Launcher.exe`.
+1. Close Groundwork Simulator. Extract the entire ZIP into a new folder and keep `Mods` and `Tools` beside `Groundwork Mod Launcher.exe`.
 2. Open the launcher. Click **Detect Steam** or browse to `game.exe` in the game’s Steam installation.
-3. Choose the mods you want and click **Play Groundwork**. To launch from Steam, click **Apply** first.
+3. Choose the mods you want and click **Play Groundwork**. To launch from Steam, click **Apply** first. The launcher installs the selected files automatically.
 4. Start a new single-player slot for a custom map. Enable the matching map and mods before reopening a modded save.
 
 **Play Vanilla** restores the verified original `game.exe`, removes the managed mod files, and starts the game. **Open Save Editor** opens the bundled Groundwork Save Editor v0.1.0.
 
-Clear earlier `--map` or `--no-menu` options in Steam before launching. If Steam updated your installation to 0.1.4.9 while mods were installed, open this launcher and click **Apply** again.
+Clear earlier `--map` or `--no-menu` options in Steam before launching. If Steam updated your installation to 0.1.4.10 while mods were installed, open this launcher and click **Apply** again.
+
+Allow about 3 GB of free space on the game drive while applying large Railway combinations. The launcher stages the patched executable and keeps a copy of the stock executable for restoration.
 
 ## Included mods
 
 | Mod | Version | Where to find it |
 | --- | --- | --- |
-| Menu Map Selector | v0.3.5 | Custom maps in **New Game** |
+| Menu Map Selector | v0.3.6 | Custom maps in **New Game** |
 | Titan Canyon | v0.36 | **New Game**, Titan Canyon |
 | Railway Shuttle (WIP) | v0.2.23 | **New Game**, MAIN MAP v2 - Perimeter Railway (Earthwork) |
 | Paydirt Slots | v0.1.17 | **Machine Dealer**, Paydirt Slot Machine, €1,000 |
@@ -60,11 +62,11 @@ The v0.2.74 update uses native light soil on eligible dry shoulders around the p
 
 ## Build from source
 
-With Go 1.24 or newer on Windows x64, run the following from the repository root.
+With Go 1.24 or newer on Windows x64, run the following from the matching launcher source revision in the [GitHub repository](https://github.com/Set5dot0/groundwork-mod-loader).
 
 ```powershell
 cd Source
 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "../Groundwork Mod Launcher.exe" .
 ```
 
-Copy `Mods` and `Tools` from the v0.2.76 release ZIP beside the executable. See the [launcher source](Source/), [combined patch build guide](Composition/README.md), and [railway audio source](RailwayAudio/).
+Keep the `Mods` and `Tools` folders from the matching release beside the executable you build.

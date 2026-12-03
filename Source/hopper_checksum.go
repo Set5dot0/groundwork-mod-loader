@@ -1,3 +1,3 @@
 package main
 
-const hopperChecksum = "b65c2703aeffc2f55d8c6f0e3454b75d689b9b469fd7e17059752d6ee9177f7f"
+const hopperChecksum = "d9d09a82c4003772ec4974c7a410cd0d449e7003d690f1994c2df181e18f2f17"
