@@ -1,3 +1,3 @@
 package main
 
-const quarryCombinationsChecksum = "d92bc8038fd09b08478acefa0be345a0050008f05a2d9c7ba7fe83a09c4e8f9f"
+const quarryCombinationsChecksum = "2cfcb44af3e0a49fc3685c28a2c60946701e32bdfb6484a8f68c5a3e4e99e2f1"

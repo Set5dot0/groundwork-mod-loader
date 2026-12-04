@@ -1,6 +1,6 @@
-# Groundwork Mod Launcher v0.2.79
+# Groundwork Mod Launcher v0.2.80
 
-Download the complete [v0.2.79 release ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.79).
+Download the complete [v0.2.80 release ZIP](https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.80).
 
 A portable launcher for **Groundwork Simulator 0.1.4.10 on Windows x64**. Use it to install and combine mods for single-player saves.
 
@@ -81,3 +81,7 @@ Improved recovery after Steam Verify, interrupted changes, and a damaged game ba
 ## Changes in v0.2.79
 
 Fixed a timing issue that could overwrite a Steam replacement of game.exe during Apply. The launcher checks the executable again when starting Groundwork. The standalone installers clear stale launcher ownership after Steam Verify. The Save Editor can recover a verified earlier save point when recent world data is damaged. Use the current Ready-Set-Gas Remove command when switching between standalone and launcher installs.
+
+## Changes in v0.2.80
+
+Fixed a crash when the Quarry Hopper or Quarry Side Dump starts unloading material in Groundwork Simulator 0.1.4.10. Existing trailers can be used in their current saves.

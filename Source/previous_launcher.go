@@ -11,6 +11,9 @@ import (
 //go:embed recovery/previous-077.json.gz
 var previousLauncherData []byte
 
+//go:embed recovery/previous-079.json.gz
+var previousQuarryDischargeData []byte
+
 const (
 	launcherV0210RailwayAudioConfigSHA      = "fadb9efa2768b1693f2dc653047baa291ef131c7fa8aa66d4a9a50061581aaa3"
 	launcherV0211RailwayAudioConfigSHA      = "f8c16fb125de7a6ddd8796015de36df508965bc3e86cf4c52873533672270f82"
@@ -88,7 +91,14 @@ var earlierCoupeAudioFiles = map[string][]string{
 // registerPreviousLauncher lets an exact superseded executable reverse to
 // stock using its byte ranges, without its old GLB or companion files.
 func (catalog modCatalog) registerPreviousLauncher() error {
-	stream, err := gzip.NewReader(bytes.NewReader(previousLauncherData))
+	if err := catalog.registerPreviousProfiles(previousLauncherData); err != nil {
+		return err
+	}
+	return catalog.registerPreviousProfiles(previousQuarryDischargeData)
+}
+
+func (catalog modCatalog) registerPreviousProfiles(data []byte) error {
+	stream, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
 		return fmt.Errorf("read previous launcher profiles: %w", err)
 	}

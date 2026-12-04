@@ -147,6 +147,41 @@ func TestReleaseAllSelections(t *testing.T) {
 	}
 }
 
+func TestReleaseQuarryHopperHotfixUpgrade(t *testing.T) {
+	previous := os.Getenv("HOPPER_TEST_PRE_HOTFIX")
+	if previous == "" {
+		t.Skip("requires the v0.2.79 Quarry Hopper game executable")
+	}
+	const previousHopperHash = "d48bbfc6700bc194fa79bf88cc80fba687b8fa6826d008f97c33412225d2952a"
+	if err := verifyFile(previous, previousHopperHash); err != nil {
+		t.Fatal(err)
+	}
+	catalog, game, launcher := releaseInstallFixture(t)
+	active := filepath.Join(game, "game.exe")
+	if err := os.Remove(active); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyFile(previous, active); err != nil {
+		t.Fatal(err)
+	}
+	fixed := catalog.profiles[profile{hopper: true}]
+	if fixed == "" || fixed == previousHopperHash {
+		t.Fatal("expected a replacement profile for Quarry Hopper")
+	}
+	if err := launcher.Apply([]string{hopperID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyFile(active, fixed); err != nil {
+		t.Fatal(err)
+	}
+	if err := launcher.Apply(nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyFile(active, stockHash); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestReleaseRailwayExecutableRoundTrip(t *testing.T) {
 	catalog, game, _ := releaseInstallFixture(t)
 	stock := filepath.Join(game, "game.exe")
