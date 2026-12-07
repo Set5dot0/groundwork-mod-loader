@@ -12,12 +12,13 @@ import (
 const ownershipName = installDirName + "/ownership.json"
 
 type installOwnership struct {
-	Version     int               `json:"version"`
-	GameSHA256  string            `json:"gameSha256"`
-	Owned       map[string]string `json:"owned"`
-	UsesCoupe   bool              `json:"usesCoupe"`
-	UsesPaydirt bool              `json:"usesPaydirt"`
-	UsesTanker  bool              `json:"usesTanker"`
+	Version       int               `json:"version"`
+	GameSHA256    string            `json:"gameSha256"`
+	Owned         map[string]string `json:"owned"`
+	CommunityMaps map[string]string `json:"communityMaps,omitempty"`
+	UsesCoupe     bool              `json:"usesCoupe"`
+	UsesPaydirt   bool              `json:"usesPaydirt"`
+	UsesTanker    bool              `json:"usesTanker"`
 }
 
 func managedMapPath(name string) bool {
@@ -32,7 +33,7 @@ func (install installation) loadOwnership() (installOwnership, string, error) {
 		return installOwnership{}, "", fmt.Errorf("check launcher file ownership: %w", err)
 	}
 	if before == "" {
-		return installOwnership{Version: 1, Owned: make(map[string]string)}, "", nil
+		return installOwnership{Version: 1, Owned: make(map[string]string), CommunityMaps: make(map[string]string)}, "", nil
 	}
 	var state installOwnership
 	if err := readJSON(path, &state); err != nil {
@@ -44,6 +45,14 @@ func (install installation) loadOwnership() (installOwnership, string, error) {
 	for name, hash := range state.Owned {
 		if !managedMapPath(name) || hash == "" || !validDigestOrEmpty(hash) {
 			return installOwnership{}, "", fmt.Errorf("invalid launcher map ownership for %s", name)
+		}
+	}
+	if state.CommunityMaps == nil {
+		state.CommunityMaps = make(map[string]string)
+	}
+	for name, hash := range state.CommunityMaps {
+		if !communityMapPath(name) || hash == "" || !validDigestOrEmpty(hash) {
+			return installOwnership{}, "", fmt.Errorf("invalid community map ownership for %s", name)
 		}
 	}
 	return state, before, nil

@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const launcherVersion = "0.2.80"
+const launcherVersion = "0.2.81-preview"
 
 type Mod struct {
 	ID          string
@@ -31,6 +31,8 @@ type Launcher struct {
 	catalog      modCatalog
 	bundleDir    string
 	settingsPath string
+	community    []communityMod
+	communityErr error
 }
 
 type launcherSettings struct {
@@ -94,6 +96,7 @@ func OpenLauncher() (*Launcher, error) {
 	if launcher.GameDir == "" {
 		launcher.GameDir = launcher.DetectGameDir()
 	}
+	launcher.community, launcher.communityErr = readCommunityLibrary(launcher.communityDirectory())
 	return launcher, nil
 }
 

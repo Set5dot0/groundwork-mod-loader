@@ -58,6 +58,8 @@ type nativeManifest struct {
 	}
 }
 
+const bundledTitanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"
+
 type nativeAsset struct {
 	AssetFile   string
 	AssetSHA256 string
@@ -524,13 +526,12 @@ func openCatalog(dir string) (modCatalog, error) {
 	if err := catalog.registerPreviousLauncher(); err != nil {
 		return modCatalog{}, err
 	}
-	const titanMapName = "Titan_Canyon_v0.36.groundwork-simulator-map"
 	const titanMapHash = "ced290746976b1aab6e77ba6029340a7438fa64a34779a8350685368c41d0bed"
-	titanMap, err := os.ReadFile(filepath.Join(dir, titanMapName))
+	titanMap, err := os.ReadFile(filepath.Join(dir, bundledTitanMapName))
 	if err != nil {
 		return modCatalog{}, err
 	}
-	catalog.files = append(catalog.files, managedFile{titanID, "assets/maps/" + titanMapName, titanMapHash, titanMap})
+	catalog.files = append(catalog.files, managedFile{titanID, "assets/maps/" + bundledTitanMapName, titanMapHash, titanMap})
 	for _, entry := range catalog.files {
 		if entry.name == railwayAudioWorkerPath && catalog.railwayAudioWorkerErr != nil {
 			continue
@@ -724,7 +725,7 @@ func (patch binaryPatch) transform(source, destination string, reverse bool) err
 
 func (catalog modCatalog) profileFor(selected []string) (profile, error) {
 	key := profile{
-		menu:    slices.Contains(selected, menuID) || slices.Contains(selected, titanID),
+		menu:    slices.Contains(selected, menuID) || slices.Contains(selected, titanID) || slices.ContainsFunc(selected, isCommunityModID),
 		railway: slices.Contains(selected, railID),
 		slots:   slices.Contains(selected, slotsID),
 		coupe:   slices.Contains(selected, coupeID),

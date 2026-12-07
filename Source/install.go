@@ -21,16 +21,20 @@ const (
 )
 
 type fileChange struct {
-	Name   string `json:"name"`
-	Before string `json:"before"`
-	After  string `json:"after"`
-	data   []byte
+	Name         string `json:"name"`
+	Before       string `json:"before"`
+	After        string `json:"after"`
+	CommunityMap bool   `json:"communityMap,omitempty"`
+	data         []byte
+	source       string
 }
 
 type installation struct {
-	root    string
-	dataDir string
-	catalog modCatalog
+	root           string
+	dataDir        string
+	catalog        modCatalog
+	community      []communityMod
+	communityStage string
 }
 
 func (launcher *Launcher) apply(selected []string) error {
@@ -45,7 +49,9 @@ func (launcher *Launcher) withInstallation(action func(*installation) error) err
 	if err != nil {
 		return err
 	}
-	install := installation{root: root, dataDir: filepath.Join(root, installDirName), catalog: launcher.catalog}
+	install := installation{
+		root: root, dataDir: filepath.Join(root, installDirName), catalog: launcher.catalog, community: launcher.community,
+	}
 	if err := os.MkdirAll(install.dataDir, 0700); err != nil {
 		return fmt.Errorf("write access is needed in the game folder: %w", err)
 	}
@@ -68,6 +74,13 @@ func (install *installation) applySelection(selected []string) (string, error) {
 	key, err := install.catalog.profileFor(selected)
 	if err != nil {
 		return "", err
+	}
+	if slices.ContainsFunc(selected, func(id string) bool { return strings.HasPrefix(id, communityPackIDPrefix) }) {
+		install.communityStage, err = os.MkdirTemp(install.dataDir, "stage-")
+		if err != nil {
+			return "", fmt.Errorf("prepare community worksites: %w", err)
+		}
+		defer os.RemoveAll(install.communityStage)
 	}
 	changes, err := install.plan(key, selected)
 	if err != nil {
@@ -205,6 +218,11 @@ func (install *installation) plan(key profile, selected []string) ([]fileChange,
 			}
 		}
 	}
+	communityChanges, err := install.planCommunityFiles(selected, files, ownership.CommunityMaps)
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, communityChanges...)
 	receipt, err := install.protectTankerStandaloneReceipt(desired)
 	if err != nil {
 		return nil, err
@@ -340,6 +358,10 @@ func (install installation) validChange(change fileChange) bool {
 	if !isSafeManagedPath(change.Name) {
 		return false
 	}
+	if change.CommunityMap {
+		return communityMapPath(change.Name) && change.Before != change.After &&
+			validDigestOrEmpty(change.Before) && validDigestOrEmpty(change.After)
+	}
 	if change.Name == "game.exe" {
 		return install.knowsTransactionExecutable(change.Before) && install.knowsTransactionExecutable(change.After)
 	}
@@ -470,6 +492,9 @@ func (install installation) prepare(staged string, index int, change fileChange)
 	after := changeBlob(staged, index, false)
 	if change.Name == "game.exe" {
 		return install.buildExecutable(change, changeBlob(staged, index, true), after)
+	}
+	if change.source != "" {
+		return copyFile(change.source, after)
 	}
 	if change.data != nil {
 		return placeFile(after, func(output *os.File) error {

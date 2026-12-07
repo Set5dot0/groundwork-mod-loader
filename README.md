@@ -23,6 +23,38 @@ Clear earlier `--map` or `--no-menu` options in Steam before launching. If Steam
 
 Allow about 3 GB of free space on the game drive while applying large Railway combinations. The launcher stages the patched executable and keeps a copy of the stock executable for restoration.
 
+## Community mods preview
+
+Build the preview launcher from this branch and keep the v0.2.80 `Mods` and `Tools` folders beside it. Use **Community Mods → Import mod…** to import a native `.groundwork-simulator-map` file or a `.gwsmod` placement pack. Select the community and bundled mods you want, then click **Apply** and start Groundwork from Steam.
+
+The launcher enables Menu Map Selector automatically. Imported maps appear under **New Game**. When you enable placement packs, choose the map named **(Community Mods)** in **New Game**. Start a fresh save for that worksite. The launcher builds a separate map file for each set of placements and keeps the original map and save files. Re-enable the same map and package versions to resume a save made on a community worksite.
+
+Use **Disable** or **Remove…**, then **Apply**, to remove the launcher-installed copy from the game. **Play Vanilla** also removes launcher-owned community maps. Your imported files stay in the launcher library until you remove them. The launcher preserves independently installed copies when their filenames conflict.
+
+### Author a placement pack
+
+Put a `manifest.json` at the root of a ZIP and give the ZIP the `.gwsmod` extension. Use a permanent `mod_id`, the native map manifest's `slug` as `target_map`, and coordinates in game units as `[X, Y, Z]`. MAIN MAP v2 uses the slug `main-map-v2`. Supported categories are `Items`, `Production Facilities`, and `Prefabs`, using prototypes and prefabs from Groundwork. A pack can place existing objects, while custom vehicles, scripts, and executable patches require their own game integration.
+
+```json
+{
+  "format": "groundwork-mod",
+  "version": 1,
+  "mod_id": "main-map-workshop",
+  "name": "Main Map Workshop",
+  "category": "Production Facilities",
+  "target_map": "main-map-v2",
+  "placements": [
+    {
+      "asset_id": "mobile-trommel",
+      "position": [-208, 0, 54],
+      "label": "Workshop Trommel"
+    }
+  ]
+}
+```
+
+The placement schema is compatible with the published Starter Wash Table, Starter Trommel, and Starter Site Cabin examples. [Placement format and examples](https://github.com/DA-AshleyJ/groundwork-mod-launcher/blob/launcher-preview-9/MOD-AUTHORING.md#items-production-facilities-and-prefabs)
+
 ## Included mods
 
 | Mod | Version | Where to find it |

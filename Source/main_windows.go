@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 	"syscall"
-	"unicode/utf16"
 	"unsafe"
 )
 
@@ -151,15 +150,20 @@ type launcherWindow struct {
 	bodyFont, titleFont, semibold uintptr
 	actionControls                []uintptr
 	modControls                   []uintptr
+	communityList                 uintptr
+	communityToggle               uintptr
+	communityRemove               uintptr
+	communitySelected             map[string]bool
 	dpi                           int
 	busy, failed                  bool
 	results                       chan launcherResult
 }
 
 type launcherResult struct {
-	message string
-	err     error
-	warning error
+	message     string
+	err         error
+	warning     error
+	communityID string
 }
 
 func main() {
@@ -225,7 +229,7 @@ func (window *launcherWindow) open() error {
 
 	const style = wsCaption | wsSystemMenu | wsMinimizeBox | wsClipChildren
 	const clientWidth = 708
-	clientHeight := 276 + modRowHeight*len(window.launcher.Mods)
+	clientHeight := 276 + modRowHeight*len(window.launcher.Mods) + communityPanelHeight
 	var work winRect
 	workFound, _, _ := procWorkArea.Call(0x0030, 0, uintptr(unsafe.Pointer(&work)), 0)
 	if workFound != 0 {
@@ -366,7 +370,9 @@ func (window *launcherWindow) layout() {
 		window.label(mod.Description, 52, y+24, 626, 30, window.bodyFont)
 	}
 
-	footer := 197 + modRowHeight*len(window.launcher.Mods)
+	communityTop := 197 + modRowHeight*len(window.launcher.Mods)
+	window.layoutCommunity(communityTop)
+	footer := communityTop + communityPanelHeight
 	window.status = window.label("", 31, footer, 647, 22, window.bodyFont)
 	window.button("Open Save Editor", idSaveEditor, 30, footer+32, 148, 33)
 	window.button("Apply", idApply, 336, footer+32, 62, 33)
@@ -375,14 +381,22 @@ func (window *launcherWindow) layout() {
 	if gameDir == "" {
 		window.showStatus("Browse for game.exe or detect the Steam installation.", false)
 	}
+	if window.launcher.communityErr != nil {
+		window.showStatus("Could not read the Community Mods library.", true)
+	}
 }
 
 func windowProc(handle, message, wParam, lParam uintptr) uintptr {
 	if ui != nil {
 		switch message {
 		case wmCommand:
-			if wParam>>16&0xffff == 0 {
-				ui.command(int(wParam & 0xffff))
+			id, notification := int(wParam&0xffff), wParam>>16&0xffff
+			if notification == 0 {
+				ui.command(id)
+				return 0
+			}
+			if id == idCommunityList && notification == lbnSelectionChange {
+				ui.communitySelectionChanged()
 				return 0
 			}
 		case wmActionComplete:
@@ -424,6 +438,12 @@ func (window *launcherWindow) command(id int) {
 	switch id {
 	case idBrowse:
 		window.browse()
+	case idCommunityImport:
+		window.importCommunity()
+	case idCommunityToggle:
+		window.toggleCommunity()
+	case idCommunityRemove:
+		window.removeCommunity()
 	case idDetect:
 		path := window.launcher.DetectGameDir()
 		if path == "" {
@@ -443,25 +463,10 @@ func (window *launcherWindow) command(id int) {
 }
 
 func (window *launcherWindow) browse() {
-	filter := utf16.Encode([]rune("Groundwork Simulator (game.exe)\x00game.exe\x00\x00"))
-	file := make([]uint16, 32768)
-	dialog := openFileName{
-		owner: window.window, filter: &filter[0], filterIndex: 1, file: &file[0],
-		maxFile: uint32(len(file)), title: utf16Pointer("Choose Groundwork Simulator's game.exe"),
-		initialDirectory: utf16Pointer(gameDirectory(controlText(window.path))),
-		flags:            0x00080000 | 0x00001000 | 0x00000800 | 0x00000008 | 0x00000004 | 0x02000000,
-	}
-	dialog.size = uint32(unsafe.Sizeof(dialog))
-	chosen, _, _ := procGetOpenFileName.Call(uintptr(unsafe.Pointer(&dialog)))
-	runtime.KeepAlive(dialog)
-	if chosen == 0 {
-		code, _, _ := procFileDialogError.Call()
-		if code != 0 {
-			window.showStatus("Could not open the file picker. Enter the game folder manually.", true)
-		}
+	path, ok := window.pickFile("Choose Groundwork Simulator's game.exe", "Groundwork Simulator (game.exe)\x00game.exe\x00\x00", gameDirectory(controlText(window.path)))
+	if !ok {
 		return
 	}
-	path := syscall.UTF16ToString(file)
 	if !strings.EqualFold(filepath.Base(path), "game.exe") {
 		window.showStatus("Choose the game's file named game.exe.", true)
 		return
@@ -559,6 +564,7 @@ func (window *launcherWindow) startAction(action int) {
 				selected = append(selected, mod.ID)
 			}
 		}
+		selected = window.collectCommunitySelection(selected)
 	}
 	window.setBusy(true)
 	switch action {
@@ -627,6 +633,10 @@ func (window *launcherWindow) runAction(action int, path string, selected []stri
 
 func (window *launcherWindow) finishAction(result launcherResult) {
 	window.setBusy(false)
+	if result.communityID != "" {
+		window.communitySelected[result.communityID] = true
+		window.refreshCommunity(result.communityID)
+	}
 	window.showStatus(result.message, result.err != nil)
 	if result.err != nil {
 		showLauncherError(window.window, result.err)
@@ -650,6 +660,7 @@ func (window *launcherWindow) setBusy(busy bool) {
 			procEnableWindow.Call(control, buttonState)
 		}
 	}
+	window.updateCommunityButtons()
 }
 
 func (window *launcherWindow) showStatus(message string, failed bool) {
