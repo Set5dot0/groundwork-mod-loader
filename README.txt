@@ -1,7 +1,7 @@
-GROUNDWORK MOD LAUNCHER v0.2.79
+GROUNDWORK MOD LAUNCHER v0.2.80
 
-Download the complete v0.2.79 release ZIP at
-https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.79
+Download the complete v0.2.80 release ZIP at
+https://github.com/Set5dot0/groundwork-mod-loader/releases/tag/v0.2.80
 
 SetAName | Groundwork Simulator 0.1.4.10 | Windows x64 | Single-player
 

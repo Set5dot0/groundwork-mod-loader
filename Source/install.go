@@ -570,7 +570,7 @@ func managedFileMatches(file managedFile, hash string) bool {
 				hash == "b6b1a3fbfb7c7d667e04a8382af9ac8f832935f8c35b7d4817748e812d4c1639" ||
 				hash == quarryV025AudioConfigSHA || hash == previousGameRailwayAudioConfigSHA256 ||
 				hash == previous075RailwayAudioConfigSHA256 || hash == steam0149AudioConfigSHA256 ||
-				hash == launcherV0277RailwayAudioConfigSHA))
+				hash == launcherV0279RailwayAudioConfigSHA || hash == launcherV0277RailwayAudioConfigSHA))
 }
 
 func changeBlob(stage string, index int, before bool) string {
