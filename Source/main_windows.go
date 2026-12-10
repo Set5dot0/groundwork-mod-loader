@@ -3,22 +3,25 @@ package main
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 	"unicode/utf16"
 	"unsafe"
 )
 
 const (
-	wmDestroy        = 0x0002
-	wmClose          = 0x0010
-	wmCommand        = 0x0111
-	wmSetFont        = 0x0030
-	wmStaticColor    = 0x0138
-	wmActionComplete = 0x8001
+	wmDestroy             = 0x0002
+	wmClose               = 0x0010
+	wmCommand             = 0x0111
+	wmSetFont             = 0x0030
+	wmStaticColor         = 0x0138
+	wmActionComplete      = 0x8001
+	wmUpdateCheckComplete = 0x8002
 
 	wsChild        = 0x40000000
 	wsVisible      = 0x10000000
@@ -33,6 +36,7 @@ const (
 	bstChecked    = 1
 	bsAutoCheck   = 3
 	esAutoHScroll = 0x0080
+	ssRight       = 0x0002
 	ssNoPrefix    = 0x0080
 )
 
@@ -43,6 +47,7 @@ const (
 	idPlay
 	idVanilla
 	idSaveEditor
+	idLauncherUpdate
 	idFirstMod
 )
 
@@ -61,6 +66,7 @@ var (
 	guiKernel32 = syscall.NewLazyDLL("kernel32.dll")
 	guiGDI32    = syscall.NewLazyDLL("gdi32.dll")
 	guiComdlg32 = syscall.NewLazyDLL("comdlg32.dll")
+	guiShell32  = syscall.NewLazyDLL("shell32.dll")
 
 	procModuleHandle        = guiKernel32.NewProc("GetModuleHandleW")
 	procCreateLauncherMutex = guiKernel32.NewProc("CreateMutexW")
@@ -97,6 +103,7 @@ var (
 	procSetTextColor        = guiGDI32.NewProc("SetTextColor")
 	procGetOpenFileName     = guiComdlg32.NewProc("GetOpenFileNameW")
 	procFileDialogError     = guiComdlg32.NewProc("CommDlgExtendedError")
+	procShellExecute        = guiShell32.NewProc("ShellExecuteW")
 
 	ui *launcherWindow
 )
@@ -148,18 +155,28 @@ type launcherWindow struct {
 	launcher                      *Launcher
 	instance, window, background  uintptr
 	path, status, heading         uintptr
+	updateButton, updateStatus    uintptr
 	bodyFont, titleFont, semibold uintptr
 	actionControls                []uintptr
 	modControls                   []uintptr
 	dpi                           int
 	busy, failed                  bool
 	results                       chan launcherResult
+	checkingForUpdate             bool
+	updateTag                     string
+	updateResults                 chan launcherUpdateResult
 }
 
 type launcherResult struct {
 	message string
 	err     error
 	warning error
+}
+
+type launcherUpdateResult struct {
+	tag    string
+	err    error
+	manual bool
 }
 
 func main() {
@@ -189,7 +206,12 @@ func main() {
 		return
 	}
 
-	window := &launcherWindow{launcher: launcher, dpi: 96, results: make(chan launcherResult, 1)}
+	window := &launcherWindow{
+		launcher:      launcher,
+		dpi:           96,
+		results:       make(chan launcherResult, 1),
+		updateResults: make(chan launcherUpdateResult, 1),
+	}
 	ui = window
 	if err := window.open(); err != nil {
 		showLauncherError(window.window, err)
@@ -266,6 +288,7 @@ func (window *launcherWindow) open() error {
 	procShowWindow.Call(window.window, 5)
 	procUpdateWindow.Call(window.window)
 	procSetFocus.Call(window.path)
+	window.startUpdateCheck(false)
 
 	var message winMessage
 	for {
@@ -325,7 +348,9 @@ func (window *launcherWindow) button(text string, id, x, y, w, h int) uintptr {
 }
 
 func (window *launcherWindow) layout() {
-	window.heading = window.label("Groundwork Mod Launcher", 30, 24, 648, 40, window.titleFont)
+	window.heading = window.label("Groundwork Mod Launcher", 30, 24, 420, 40, window.titleFont)
+	window.updateButton = window.control("BUTTON", "Check for Updates", wsTabStop, 0, idLauncherUpdate, 518, 26, 160, 29, window.bodyFont)
+	window.updateStatus = window.control("STATIC", "", ssNoPrefix|ssRight, 0, 0, 450, 58, 228, 20, window.semibold)
 	window.label("Groundwork Simulator installation", 31, 79, 647, 24, window.semibold)
 
 	gameDir := window.launcher.GameDir
@@ -392,6 +417,13 @@ func windowProc(handle, message, wParam, lParam uintptr) uintptr {
 			default:
 			}
 			return 0
+		case wmUpdateCheckComplete:
+			select {
+			case result := <-ui.updateResults:
+				ui.finishUpdateCheck(result)
+			default:
+			}
+			return 0
 		case wmStaticColor:
 			color := uintptr(colorBody)
 			switch {
@@ -418,6 +450,14 @@ func windowProc(handle, message, wParam, lParam uintptr) uintptr {
 }
 
 func (window *launcherWindow) command(id int) {
+	if id == idLauncherUpdate {
+		if window.updateTag == "" {
+			window.startUpdateCheck(true)
+		} else {
+			window.openUpdateRelease()
+		}
+		return
+	}
 	if window.busy {
 		return
 	}
@@ -439,6 +479,53 @@ func (window *launcherWindow) command(id int) {
 		if index >= 0 && index < len(window.modControls) {
 			window.toggleMod(index)
 		}
+	}
+}
+
+func (window *launcherWindow) startUpdateCheck(manual bool) {
+	if window.checkingForUpdate {
+		return
+	}
+	window.checkingForUpdate = true
+	procEnableWindow.Call(window.updateButton, 0)
+	setControlText(window.updateButton, "Checking…")
+	setControlText(window.updateStatus, "")
+	go func() {
+		client := &http.Client{Timeout: 6 * time.Second}
+		tag, err := checkLauncherUpdate(client, launcherReleaseEndpoint, launcherVersion)
+		window.updateResults <- launcherUpdateResult{tag: tag, err: err, manual: manual}
+		procPostMessage.Call(window.window, wmUpdateCheckComplete, 0, 0)
+	}()
+}
+
+func (window *launcherWindow) finishUpdateCheck(result launcherUpdateResult) {
+	window.checkingForUpdate = false
+	window.updateTag = result.tag
+	button := "Check for Updates"
+	status := ""
+	switch {
+	case result.tag != "":
+		button = "View Release"
+		status = "Launcher v" + strings.TrimPrefix(result.tag, "v") + " available"
+	case result.manual && result.err != nil:
+		status = "Couldn’t check for updates."
+	case result.manual:
+		status = "Your launcher is up to date."
+	}
+	setControlText(window.updateButton, button)
+	setControlText(window.updateStatus, status)
+	procEnableWindow.Call(window.updateButton, 1)
+}
+
+func (window *launcherWindow) openUpdateRelease() {
+	releaseURL := launcherReleasesURL + "/tag/" + window.updateTag
+	verb := utf16Pointer("open")
+	url := utf16Pointer(releaseURL)
+	result, _, _ := procShellExecute.Call(window.window, uintptr(unsafe.Pointer(verb)), uintptr(unsafe.Pointer(url)), 0, 0, 1)
+	runtime.KeepAlive(verb)
+	runtime.KeepAlive(url)
+	if result <= 32 {
+		showLauncherError(window.window, fmt.Errorf("could not open the release page.\n\n%s", releaseURL))
 	}
 }
 
